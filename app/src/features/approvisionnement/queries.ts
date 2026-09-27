@@ -58,7 +58,12 @@ export function useApprovisionnements(source: SourceAppro) {
 
 export function useSourceTotals(source: SourceAppro) {
   const db = useDb();
-  return useQuery({ queryKey: approKeys.totals(source), queryFn: () => getSourceTotals(db, source) });
+  return useQuery({
+    queryKey: approKeys.totals(source),
+    queryFn: () => getSourceTotals(db, source),
+    // Switching sides keeps the current totals on screen until the new ones are read.
+    placeholderData: keepPreviousData,
+  });
 }
 
 /** Absent id (a purchase being created) = no query. */

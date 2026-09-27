@@ -1,5 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+import type { SourceAppro } from '../db/approvisionnement';
+
 // Route names are ASCII identifiers; the French labels shown to the user are
 // set in each navigator's `options`.
 export type TabParamList = {
@@ -27,6 +29,8 @@ export type RootStackParamList = {
   SiteForm: { siteId?: number };
   /** No venteId = a new sale. */
   VenteForm: { siteId: number; venteId?: number };
+  /** No approId = a new purchase, on the side given by `source`. */
+  ApproForm: { source: SourceAppro; approId?: number };
 };
 
 declare global {

@@ -7,6 +7,12 @@ import { millimesToInput } from '../../utils/currency';
 
 export type ModePaiement = 'comptant' | 'credit';
 
+/** The two ledgers, in his words: 'interne' = de notre société, 'externe' = hors société. */
+export const SOURCES: { value: SourceAppro; label: string }[] = [
+  { value: 'interne', label: 'De notre société' },
+  { value: 'externe', label: 'Hors société' },
+];
+
 /** What the form holds: amounts and the quantity exactly as typed. */
 export interface ApproFormState {
   source: SourceAppro;

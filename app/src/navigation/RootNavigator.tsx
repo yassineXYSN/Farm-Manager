@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { ApproFormScreen } from '../features/approvisionnement/ApproFormScreen';
 import { CaisseDetailScreen } from '../features/caisses/CaisseDetailScreen';
 import { CaisseFormScreen } from '../features/caisses/CaisseFormScreen';
 import { TransactionFormScreen } from '../features/caisses/TransactionFormScreen';
@@ -47,6 +48,13 @@ export function RootNavigator() {
         name="VenteForm"
         component={VenteFormScreen}
         options={({ route }) => ({ title: route.params.venteId === undefined ? 'Nouvelle vente' : 'Modifier la vente' })}
+      />
+      <Stack.Screen
+        name="ApproForm"
+        component={ApproFormScreen}
+        options={({ route }) => ({
+          title: route.params.approId === undefined ? 'Nouvel approvisionnement' : "Modifier l'achat",
+        })}
       />
     </Stack.Navigator>
   );
