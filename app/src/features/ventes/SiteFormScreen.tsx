@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
@@ -7,6 +7,7 @@ import { confirmDestructive } from '../../components/confirm';
 import { ErrorText } from '../../components/ErrorText';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
+import { RecordUnavailable } from '../../components/RecordUnavailable';
 import { TextField } from '../../components/TextField';
 import type { SiteInfo } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
@@ -22,12 +23,29 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SiteForm'>;
 export function SiteFormScreen({ navigation, route }: Props) {
   const { siteId } = route.params;
   const site = useSite(siteId);
+  // Once loaded, keep the site even if it is deleted: the screen is leaving
+  // anyway, and must not flash "n'existe plus" on the way out.
+  const loaded = useRef<SiteInfo | null>(null);
+  if (site.data) {
+    loaded.current = site.data;
+  }
 
   if (siteId !== undefined && site.isPending) {
     return <Loading />;
   }
+  if (siteId !== undefined && !loaded.current) {
+    // Never fall back to an empty "new site" form while editing.
+    return (
+      <RecordUnavailable
+        missingTitle="Ce site n'existe plus"
+        missingMessage="Il a été supprimé."
+        error={site.error}
+        onBack={() => navigation.goBack()}
+      />
+    );
+  }
   // Mounted once the site is known, so the field starts from its name.
-  return <SiteForm site={site.data ?? null} navigation={navigation} />;
+  return <SiteForm site={loaded.current} navigation={navigation} />;
 }
 
 function SiteForm({ site, navigation }: { site: SiteInfo | null; navigation: Props['navigation'] }) {

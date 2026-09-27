@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
@@ -7,6 +7,7 @@ import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { confirmDestructive } from '../../components/confirm';
 import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
+import { RecordUnavailable } from '../../components/RecordUnavailable';
 import { TextField } from '../../components/TextField';
 import type { CaisseResume } from '../../db/caisses';
 import type { RootStackParamList } from '../../navigation/types';
@@ -22,12 +23,29 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CaisseForm'>;
 export function CaisseFormScreen({ navigation, route }: Props) {
   const { caisseId } = route.params;
   const caisse = useCaisse(caisseId);
+  // Once loaded, keep the caisse even if it is deleted: the screen is leaving
+  // anyway, and must not flash "n'existe plus" on the way out.
+  const loaded = useRef<CaisseResume | null>(null);
+  if (caisse.data) {
+    loaded.current = caisse.data;
+  }
 
   if (caisseId !== undefined && caisse.isPending) {
     return <Loading />;
   }
+  if (caisseId !== undefined && !loaded.current) {
+    // Never fall back to an empty "new caisse" form while editing.
+    return (
+      <RecordUnavailable
+        missingTitle="Cette caisse n'existe plus"
+        missingMessage="Elle a été supprimée."
+        error={caisse.error}
+        onBack={() => navigation.goBack()}
+      />
+    );
+  }
   // Mounted once the caisse is known, so the fields start from its values.
-  return <CaisseForm caisse={caisse.data ?? null} navigation={navigation} />;
+  return <CaisseForm caisse={loaded.current} navigation={navigation} />;
 }
 
 function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navigation: Props['navigation'] }) {

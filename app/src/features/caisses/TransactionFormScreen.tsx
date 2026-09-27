@@ -16,10 +16,10 @@ import { Chip } from '../../components/Chip';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
-import { EmptyState } from '../../components/EmptyState';
 import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
 import { PickerField } from '../../components/PickerField';
+import { RecordUnavailable } from '../../components/RecordUnavailable';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Rubrique } from '../../db/rubriques';
@@ -74,12 +74,12 @@ export function TransactionFormScreen({ navigation, route }: Props) {
   }
   if (editing && !loaded.current) {
     return (
-      <View style={styles.screen}>
-        <EmptyState icon="file-remove-outline" title="Cette opération n'existe plus" message="Elle a été supprimée." />
-        <View style={styles.content}>
-          <BigButton label="Retour" onPress={() => navigation.goBack()} />
-        </View>
-      </View>
+      <RecordUnavailable
+        missingTitle="Cette opération n'existe plus"
+        missingMessage="Elle a été supprimée."
+        error={existing.error}
+        onBack={() => navigation.goBack()}
+      />
     );
   }
   const original = loaded.current;
@@ -348,7 +348,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl },
   group: { gap: spacing.sm },
   label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },

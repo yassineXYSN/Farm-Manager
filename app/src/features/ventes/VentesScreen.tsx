@@ -32,12 +32,15 @@ export function VentesScreen() {
           <RefreshControl refreshing={sites.isRefetching} onRefresh={() => sites.refetch()} colors={[colors.primary]} />
         }
         ListHeaderComponent={sites.isError ? <ErrorText message={errorMessage(sites.error)} /> : null}
+        // An empty state under a loading error would claim there is nothing.
         ListEmptyComponent={
-          <EmptyState
-            icon="fruit-grapes-outline"
-            title="Aucun site de vente"
-            message="Créez votre premier site, par exemple Mehrine ou Borj Touta."
-          />
+          sites.isError ? null : (
+            <EmptyState
+              icon="fruit-grapes-outline"
+              title="Aucun site de vente"
+              message="Créez votre premier site, par exemple Mehrine ou Borj Touta."
+            />
+          )
         }
         renderItem={({ item }) => (
           <SiteCard site={item} onPress={() => navigation.navigate('SiteDetail', { siteId: item.id })} />

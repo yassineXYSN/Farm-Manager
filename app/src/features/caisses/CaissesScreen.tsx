@@ -32,12 +32,15 @@ export function CaissesScreen() {
           <RefreshControl refreshing={caisses.isRefetching} onRefresh={() => caisses.refetch()} colors={[colors.primary]} />
         }
         ListHeaderComponent={caisses.isError ? <ErrorText message={errorMessage(caisses.error)} /> : null}
+        // An empty state under a loading error would claim there is nothing.
         ListEmptyComponent={
-          <EmptyState
-            icon="cash-register"
-            title="Aucune caisse"
-            message="Créez votre première caisse, par exemple Céréales ou Vignes."
-          />
+          caisses.isError ? null : (
+            <EmptyState
+              icon="cash-register"
+              title="Aucune caisse"
+              message="Créez votre première caisse, par exemple Céréales ou Vignes."
+            />
+          )
         }
         renderItem={({ item }) => (
           <CaisseCard caisse={item} onPress={() => navigation.navigate('CaisseDetail', { caisseId: item.id })} />

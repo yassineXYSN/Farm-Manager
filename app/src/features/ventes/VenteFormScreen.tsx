@@ -7,11 +7,11 @@ import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
-import { EmptyState } from '../../components/EmptyState';
 import { ErrorText } from '../../components/ErrorText';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
 import { OptionalDateField } from '../../components/OptionalDateField';
+import { RecordUnavailable } from '../../components/RecordUnavailable';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Vente } from '../../db/ventes';
@@ -53,12 +53,12 @@ export function VenteFormScreen({ navigation, route }: Props) {
   }
   if (editing && !loaded.current) {
     return (
-      <View style={styles.screen}>
-        <EmptyState icon="file-remove-outline" title="Cette vente n'existe plus" message="Elle a été supprimée." />
-        <View style={styles.content}>
-          <BigButton label="Retour" onPress={() => navigation.goBack()} />
-        </View>
-      </View>
+      <RecordUnavailable
+        missingTitle="Cette vente n'existe plus"
+        missingMessage="Elle a été supprimée."
+        error={existing.error}
+        onBack={() => navigation.goBack()}
+      />
     );
   }
   const original = loaded.current;
@@ -273,7 +273,6 @@ function CreditState({ vente }: { vente: Vente }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.lg },
   group: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
