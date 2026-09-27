@@ -80,12 +80,10 @@ demoable state after each phase.
       sites card, site cascade delete, database check 6/6. Every table
       compared before/after: his "Vigne" caisse, rubriques and everything
       else unchanged; only the check's diagnostic ping was added, plus the
-      test client "Test Kefi" — clients are never deleted today (see the
-      open item below).
-- [ ] Clients left with no sale (a deleted test, a typo): decide whether
-      they are removed with their last sale or only hidden from the
-      suggestions — pending the son's answer; "Test Kefi" is still in the
-      phone's `clients` table until then.
+      test client "Test Kefi", which led to decision R7 (next item).
+- [x] Clients left with no sale (a deleted test, a typo) are removed with
+      their last sale (decision R7); migration 3 removed the walkthrough's
+      "Test Kefi" from the phone.
 
 ## Phase 4 — Approvisionnement module
 - [ ] Two-tab screen: "De notre société" / "Hors société", same list/detail
@@ -100,6 +98,8 @@ demoable state after each phase.
 - [ ] Deleting an approvisionnement whose credit has repayments cascades
       after a confirmation naming them (decision R6): switch
       `deleteApprovisionnement` to `deleteCreditForSource`, as `deleteVente`.
+- [ ] A fournisseur left with no approvisionnement and no credit is removed
+      with the last one (decision R7, as clients).
 
 ## Phase 5 — Crédits unifiés
 - [ ] Schema for standalone credits (decision R2): give `migrate.ts` a

@@ -63,6 +63,7 @@ export async function deleteSite(db: Db, id: number): Promise<void> {
     await db.runAsync(`DELETE FROM credits WHERE id IN (${SITE_CREDITS})`, [id]);
     await db.runAsync('DELETE FROM ventes WHERE site_id = ?', [id]);
     await db.runAsync('DELETE FROM sites_vente WHERE id = ?', [id]);
+    await deleteOrphanClients(db);
   });
 }
 
@@ -98,6 +99,21 @@ export interface Client {
   id: number;
   nom: string;
   telephone: string | null;
+}
+
+/**
+ * Clients exist only through the sales and credits that name them (decision
+ * R7): one nothing refers to any more — its last sale deleted, a typo
+ * corrected — is removed, so it stops being suggested. Runs inside the
+ * caller's transaction.
+ */
+async function deleteOrphanClients(db: Db): Promise<void> {
+  await db.runAsync(
+    `DELETE FROM clients
+      WHERE NOT EXISTS (SELECT 1 FROM ventes WHERE client_id = clients.id)
+        AND NOT EXISTS (SELECT 1 FROM credits WHERE client_id = clients.id)`,
+    [],
+  );
 }
 
 /** The client with this name (any case), created if new. */
@@ -246,6 +262,7 @@ export async function updateVente(db: Db, id: number, input: VenteInput): Promis
         WHERE id = ?`,
       [input.date, v.montant, v.credit, v.clientId, v.note, id],
     );
+    await deleteOrphanClients(db);
   });
 }
 
@@ -254,6 +271,7 @@ export async function deleteVente(db: Db, id: number): Promise<void> {
   await db.withTransactionAsync(async () => {
     await deleteCreditForSource(db, { type: 'vente', id });
     await db.runAsync('DELETE FROM ventes WHERE id = ?', [id]);
+    await deleteOrphanClients(db);
   });
 }
 

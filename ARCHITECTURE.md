@@ -184,7 +184,9 @@ Notes:
 - Dates are `TEXT 'YYYY-MM-DD'` (a day, no time — his sheets never record a
   time); `created_at` is an ISO timestamp.
 - `rubriques` and `fournisseurs`/`clients` are user-extensible lookup tables,
-  never hardcoded as an enum in code. The default rubriques are seeded once
+  never hardcoded as an enum in code. Clients (and, from Phase 4,
+  fournisseurs) are created by the entries that name them and removed with
+  the last one (R7). The default rubriques are seeded once
   by a migration (list and merged spelling variants in
   `src/db/seed/rubriques.ts`), so a default he deletes stays deleted.
   Deleting a rubrique keeps its entries, which become "sans rubrique" (a
@@ -383,6 +385,12 @@ Confirmed by the son on 2026-09-27, while designing Phase 3:
   déjà reçus (3 000,000 DT) seront aussi supprimés."). Editing a sale still
   never drops repayments: its credit cannot be lowered below what was
   repaid, nor removed. Phase 4 applies the same rule to approvisionnements.
+- **R7. A client exists only while a sale or a credit names them.** When a
+  sale or a site is deleted, or a sale's client is changed or removed, a
+  client left with no sale and no credit is deleted too, so a typo or a
+  deleted test never lingers in the suggestions. Migration 3 removed the
+  ones already orphaned (the Phase 3 walkthrough's test client). Phase 4
+  applies the same rule to fournisseurs.
 
 ## Open questions / assumptions to confirm with the user later
 

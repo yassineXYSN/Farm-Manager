@@ -359,4 +359,52 @@ describe('ventes', () => {
     ).rejects.toThrow();
     expect(await listCredits(db)).toEqual([]);
   });
+
+  describe('clients left without any sale (decision R7)', () => {
+    const clientNoms = async () => (await listClients(db)).map((client) => client.nom);
+    const onCredit = (clientNom: string) => ({
+      date: '2026-08-22',
+      montantMillimes: 1000 * DT,
+      montantCreditMillimes: 1000 * DT,
+      clientNom,
+    });
+
+    it('forgets a client once their last sale is deleted', async () => {
+      const vente = await createVente(db, mehrine, onCredit('Kefii'));
+
+      await deleteVente(db, vente);
+
+      expect(await clientNoms()).toEqual([]);
+    });
+
+    it('keeps a client who still has another sale', async () => {
+      const first = await createVente(db, mehrine, onCredit('Kefi'));
+      await createVente(db, mehrine, onCredit('Kefi'));
+
+      await deleteVente(db, first);
+
+      expect(await clientNoms()).toEqual(['Kefi']);
+    });
+
+    it('forgets the client of a sale changed to comptant or to another client', async () => {
+      const vente = await createVente(db, mehrine, onCredit('Kefii'));
+      await updateVente(db, vente, onCredit('Kefi'));
+      expect(await clientNoms()).toEqual(['Kefi']);
+
+      await updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1000 * DT });
+
+      expect(await clientNoms()).toEqual([]);
+    });
+
+    it("forgets the clients of a deleted site, but keeps those buying on another site", async () => {
+      const borjTouta = await createSite(db, 'Borj Touta');
+      await createVente(db, mehrine, onCredit('Kefi'));
+      await createVente(db, mehrine, onCredit('Chokri'));
+      await createVente(db, borjTouta, onCredit('Kefi'));
+
+      await deleteSite(db, mehrine);
+
+      expect(await clientNoms()).toEqual(['Kefi']);
+    });
+  });
 });
