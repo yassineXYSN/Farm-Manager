@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { createCaisse, deleteCaisse, getCaisse, listCaisses, updateCaisse, type CaisseInput } from '../../db/caisses';
 import {
@@ -111,6 +111,8 @@ export function useTransactions(caisseId: number, filter: TransactionFilter) {
     queryKey: caisseKeys.transactions(caisseId, filter),
     queryFn: () => listTransactions(db, caisseId, filter),
     select: newestFirst,
+    // Changing a filter keeps the current rows on screen until the new ones are read.
+    placeholderData: keepPreviousData,
   });
 }
 
