@@ -11,6 +11,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorText } from '../../components/ErrorText';
 import { HeaderIconButton } from '../../components/HeaderIconButton';
 import { Loading } from '../../components/Loading';
+import { ScreenFooter } from '../../components/ScreenFooter';
 import type { CaisseResume } from '../../db/caisses';
 import type { TransactionFilter } from '../../db/transactions';
 import { plural } from '../../db/validate';
@@ -139,13 +140,13 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
           />
         }
       />
-      <View style={styles.footer}>
+      <ScreenFooter>
         <BigButton
           icon="plus"
           label="Nouvelle opération"
           onPress={() => navigation.navigate('TransactionForm', { caisseId })}
         />
-      </View>
+      </ScreenFooter>
 
       <RubriquePicker
         visible={picker === 'rubrique'}
@@ -222,5 +223,4 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   filterTotals: { fontSize: fontSize.label, fontWeight: '600', color: colors.text, lineHeight: 21 },
   separator: { height: 1, backgroundColor: colors.border },
-  footer: { padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
 });

@@ -7,6 +7,7 @@ import { BigButton } from '../../components/BigButton';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
+import { ScreenFooter } from '../../components/ScreenFooter';
 import type { CaisseResume } from '../../db/caisses';
 import { plural } from '../../db/validate';
 import { colors, fontSize, radius, spacing } from '../../theme';
@@ -42,9 +43,9 @@ export function CaissesScreen() {
           <CaisseCard caisse={item} onPress={() => navigation.navigate('CaisseDetail', { caisseId: item.id })} />
         )}
       />
-      <View style={styles.footer}>
+      <ScreenFooter>
         <BigButton icon="plus" label="Nouvelle caisse" onPress={() => navigation.navigate('CaisseForm', {})} />
-      </View>
+      </ScreenFooter>
     </View>
   );
 }
@@ -98,5 +99,4 @@ const styles = StyleSheet.create({
   soldeBlock: { alignItems: 'flex-end' },
   soldeLabel: { fontSize: 13, color: colors.textMuted },
   solde: { fontSize: fontSize.body },
-  footer: { padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
 });

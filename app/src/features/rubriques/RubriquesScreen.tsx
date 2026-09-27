@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
+import { ScreenFooter } from '../../components/ScreenFooter';
 import { confirmDestructive } from '../../components/confirm';
 import { EmptyState } from '../../components/EmptyState';
 import { Loading } from '../../components/Loading';
@@ -151,7 +152,7 @@ export function RubriquesScreen() {
           </Pressable>
         )}
       />
-      <View style={styles.footer}>
+      <ScreenFooter>
         <BigButton
           icon="plus"
           label="Nouvelle rubrique"
@@ -160,7 +161,7 @@ export function RubriquesScreen() {
             setStep('create');
           }}
         />
-      </View>
+      </ScreenFooter>
 
       <SelectModal
         visible={step === 'actions'}
@@ -227,5 +228,4 @@ const styles = StyleSheet.create({
   detail: { fontSize: fontSize.label, color: colors.textMuted },
   separator: { height: 1, backgroundColor: colors.border },
   label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
-  footer: { padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
 });

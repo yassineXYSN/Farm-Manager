@@ -11,6 +11,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
@@ -122,6 +123,8 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
   const createRubrique = useCreateRubrique();
   const apporteurs = useApporteurs();
   const busy = save.isPending || remove.isPending;
+  // Edge to edge: the last button must scroll clear of the system navigation bar.
+  const bottomInset = useSafeAreaInsets().bottom;
 
   useEffect(() => {
     if (!savedMessage) {
@@ -206,7 +209,11 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
+        keyboardShouldPersistTaps="handled"
+      >
         {savedMessage ? (
           <Text style={styles.saved} accessibilityLiveRegion="polite">
             Opération enregistrée. Vous pouvez saisir la suivante.
@@ -317,7 +324,7 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
       <Modal visible={viewerOpen} animationType="fade" onRequestClose={() => setViewerOpen(false)} statusBarTranslucent>
         <View style={styles.viewer}>
           {form.photoUri ? <Image source={{ uri: form.photoUri }} style={styles.viewerImage} resizeMode="contain" /> : null}
-          <View style={styles.viewerFooter}>
+          <View style={[styles.viewerFooter, { paddingBottom: spacing.xl + bottomInset }]}>
             <BigButton label="Fermer" variant="secondary" onPress={() => setViewerOpen(false)} />
           </View>
         </View>
