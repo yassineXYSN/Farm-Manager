@@ -24,7 +24,8 @@ import {
 } from '../../db/transactions';
 import type { Db } from '../../db/types';
 import { useDb } from '../../db/useDb';
-import { deletePhotos, persistPhoto } from '../../utils/photos';
+import { saveWithPhoto } from '../../utils/photoSave';
+import { deletePhotos } from '../../utils/photos';
 
 // React Query over the caisse repositories. Every mutation invalidates both
 // prefixes below: a local query costs next to nothing, and a stale solde on
@@ -145,33 +146,15 @@ export interface SaveTransactionArgs {
   previousPhotoUri: string | null;
 }
 
-/**
- * A new photo is copied into the photos folder before the entry is written,
- * and removed again if the write fails; the photo it replaces is deleted only
- * once the entry no longer points to it.
- */
+/** Writes the entry with its photo (see saveWithPhoto for the file rules). */
 async function saveTransaction(db: Db, { caisseId, id, input, previousPhotoUri }: SaveTransactionArgs) {
-  const picked = input.photoUri ?? null;
-  const isNewPhoto = picked !== null && picked !== previousPhotoUri;
-  const photoUri = isNewPhoto ? await persistPhoto(picked) : picked;
-  let savedId: number;
-  try {
+  return saveWithPhoto(input.photoUri ?? null, previousPhotoUri, async (photoUri) => {
     if (id === undefined) {
-      savedId = await createTransaction(db, caisseId, { ...input, photoUri });
-    } else {
-      await updateTransaction(db, id, { ...input, photoUri });
-      savedId = id;
+      return createTransaction(db, caisseId, { ...input, photoUri });
     }
-  } catch (error) {
-    if (isNewPhoto && photoUri) {
-      deletePhotos([photoUri]);
-    }
-    throw error;
-  }
-  if (previousPhotoUri && previousPhotoUri !== photoUri) {
-    deletePhotos([previousPhotoUri]);
-  }
-  return savedId;
+    await updateTransaction(db, id, { ...input, photoUri });
+    return id;
+  });
 }
 
 export function useSaveTransaction() {
