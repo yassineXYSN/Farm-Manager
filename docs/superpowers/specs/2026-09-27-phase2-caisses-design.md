@@ -72,7 +72,8 @@ error shows a generic message plus the technical detail.
 - `rubriques.ts`: `listRubriquesAvecUsage`, `mergeRubrique(from, into)`,
   `deleteRubrique` unassigns instead of refusing.
 - `transactions.ts`: filter `rubriqueId: null` = "sans rubrique" (absent =
-  no filter); `getDerniereTransaction(caisseId)`; `getTransaction(id)`;
+  no filter); `getLastEntryKind(caisseId)` (entrée/dépense of the last
+  entry typed, for the form's default); `getTransaction(id)`;
   `deleteTransaction` returns the removed photo URI.
 - `caisses.ts`: `getCaisse(id)` (same shape as a list entry);
   `deleteCaisse` returns the photo URIs of the removed entries.
