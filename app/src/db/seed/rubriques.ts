@@ -59,7 +59,7 @@ export function normalizeLabel(label: string): string {
     .trim();
 }
 
-/** The default rubrique a spelling from the old sheets belongs to (for the legacy import). */
+/** The default rubrique a spelling from the old sheets belongs to (the seed test checks every spelling has one). */
 export function findDefaultRubrique(label: string): DefaultRubrique | undefined {
   const wanted = normalizeLabel(label);
   return DEFAULT_RUBRIQUES.find((rubrique) =>

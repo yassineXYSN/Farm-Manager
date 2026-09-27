@@ -97,10 +97,11 @@ modules and how they map to the old Excel sheets:
    Build a "export full backup" (JSON) and "restore from backup" flow early,
    not as a last-minute add-on. Also offer an Excel export so the farmer can
    still share a spreadsheet with others (e.g. an accountant) if needed.
-5. **One-time legacy import is a nice-to-have, not required for v1** — a
-   screen to import historical data from the two reference Excel files'
-   structure, so the farmer doesn't lose his 2025-2026 season history. Only
-   build after the core app works; don't let it block anything.
+5. **No legacy import** (decided 2026-09-27, `ARCHITECTURE.md` →
+   "Resolved decisions" R2). The farmer restarts his bookkeeping fresh each
+   season, so there is no history, balance or debt to import. `reference/`
+   is only a reference for field names and category values — don't build
+   an importer for it.
 
 ## Working conventions
 

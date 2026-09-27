@@ -47,7 +47,10 @@ demoable state after each phase.
 - [ ] Delete/edit recalculates solde correctly — test explicitly.
 
 ## Phase 3 — Ventes module
-- [ ] Sites de vente list (create/rename/delete a site).
+- [ ] Sites de vente list (create/rename/delete a site). Deleting a site
+      cascades after a confirmation showing how many ventes go with it —
+      including credits that already have repayments (decision R3; Phase 1's
+      `deleteSite` still refuses those and must change).
 - [ ] Site detail: daily sales list with running totals (mirrors "Total en
       dinars" column from the reference file). Show **"Total ventes"** first,
       then **"Total encaissé"** (cash collected, repayments included).
@@ -69,6 +72,15 @@ demoable state after each phase.
       `credits` (type='fournisseur').
 
 ## Phase 5 — Crédits unifiés
+- [ ] Schema for standalone credits (decision R2): give `migrate.ts` a
+      per-migration "foreign keys off" option (`PRAGMA foreign_keys = OFF`
+      before the transaction, `foreign_key_check` before commit), then a
+      migration rebuilding `credits` with nullable `source_type`/`source_id`
+      (both or neither) and a `motif` column. Test it on a database that
+      already has credits with repayments.
+- [ ] Standalone credits: create/edit/delete a credit not tied to a vente
+      or approvisionnement (client or fournisseur side, name, montant,
+      motif, optional due date), repaid like any other credit.
 - [ ] List screen: all open/partial credits, both types, sorted by due date,
       overdue ones visually flagged.
 - [ ] Credit detail: history of partial payments, "enregistrer un paiement"
@@ -105,8 +117,8 @@ demoable state after each phase.
       merge).
 - [ ] Excel export per caisse (Date/Désignation/Rubrique/Entrée/Dépenses/
       Solde layout, matching the original look).
-- [ ] (Optional, only after everything else works) Legacy importer reading
-      the two files in `reference/` into the new schema.
+- ~~Legacy importer for the two files in `reference/`~~ — dropped
+  (decision R2): the farmer restarts fresh each season, nothing to import.
 
 ## Phase 9 — Polish
 - [ ] Empty states for every list (no caisses yet, no ventes yet, etc.) with

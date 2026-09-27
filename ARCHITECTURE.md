@@ -161,6 +161,11 @@ credits
   date_creation, date_echeance nullable,
   statut ['ouvert' | 'partiel' | 'solde'],
   created_at
+  -- Phase 5 adds standalone credits (not tied to a vente/appro, e.g. "Kefi
+  -- owes 1700 DT" entered directly). Schema v1 has source_type/source_id
+  -- NOT NULL, so Phase 5 starts with a migration rebuilding this table:
+  -- source_type/source_id nullable (both or neither), plus a `motif` text
+  -- column saying what the debt is for. See "Resolved decisions" → R2.
 
 paiements_credit
   id, credit_id FK, date, montant_millimes INTEGER, note nullable, created_at
@@ -186,9 +191,13 @@ Notes:
 - `statut` on `credits` is derived from `montant_paye` vs `montant_total` —
   keep it as a stored column for fast list filtering, but always recompute it
   in the same transaction that inserts a `paiements_credit` row, never let it
-  drift independently. A credit that already has payments cannot be deleted
-  or reduced below what was paid (the linked vente/approvisionnement is
-  protected the same way).
+  drift independently. When editing a single vente/approvisionnement, its
+  credit cannot be reduced below what was already repaid.
+- **Deleting a container cascades** (resolved decision R3): deleting a
+  caisse, a site de vente, or anything else with entries under it deletes
+  everything inside — entries, their linked credits and repayments, their
+  photo files — after a confirmation dialog that states how many entries
+  will be removed. It is never "blocked until empty".
 - Site totals for Ventes, shown in this order on the site screen:
   **Total ventes** = Σ montant (value sold), then **Total encaissé** =
   Σ (montant − montant_credit) + Σ repayments on that site's credits (cash
@@ -231,11 +240,10 @@ Notes:
 - **Excel export:** generate a workbook mirroring the familiar
   Date/Désignation/Rubrique/Entrée/Dépenses/Solde layout per caisse, so the
   farmer (or an accountant) can still open something Excel-shaped if wanted.
-- **Legacy import (nice-to-have, later phase):** a guided importer reading
-  `reference/caisse 2025 - 2026.xlsx` and `reference/vente vigne 2026.xlsx`
-  structure (sheet per caisse/site, fixed header row) into the new schema,
-  so the 2025-2026 season isn't lost. Build and test against the actual
-  reference files.
+- **No legacy import** (resolved decision R2): the farmer restarts his
+  bookkeeping fresh each season, so there is no 2025-2026 history, balance
+  or debt to carry into the app. `reference/` is a reference for field
+  names and category values only, not data to migrate.
 
 ## Navigation / screens map
 
@@ -251,7 +259,7 @@ Notes:
   overdue/upcoming, record a partial payment.
 - **Statistiques:** per-module charts + a global overview.
 - **Paramètres:** manage rubriques/fournisseurs/clients, backup/restore,
-  Excel export, (later) legacy import.
+  Excel export.
 
 ## Reference workbooks (inspected in Phase 0)
 
@@ -324,6 +332,44 @@ Reproduce with `python scripts/inspect_reference.py`. What the two files in
   dates (03/09 10 830, 05/09 3 800, 08/09 5 930): money moving between
   ledgers is entered twice, once in each workbook.
 
+## Resolved decisions
+
+Confirmed by the son on 2026-09-27 (they were raised at the end of Phase 1).
+
+- **R1. Approvisionnements can be partially à crédit**, like ventes. Kept
+  as built in Phase 1: `montant_credit_millimes` is the part still owed;
+  "comptant" just means 0 owed.
+- **R2. Standalone credits: yes. Legacy import: no.** A credit not tied to an
+  in-app vente/approvisionnement (a verbal or off-app debt such as "Kefi
+  owes 1700 DT") is a general feature, built in Phase 5 with the Crédits
+  screens. The farmer restarts his bookkeeping fresh each season, so there
+  is no 2025-2026 debt, balance or history to import: the Phase 8 legacy
+  importer is dropped, and `reference/` stays a reference for field names
+  and category values only.
+  *Schema check:* schema v1 does **not** yet allow a standalone credit
+  (`credits.source_type` and `source_id` are `NOT NULL`). Nothing else
+  blocks it: repayments and statut work off the credit id, and site totals
+  and vente/appro lists only join credits with `source_type = 'vente'` /
+  `'approvisionnement'`, so standalone credits cannot leak into them.
+  SQLite cannot drop a `NOT NULL` in place, so Phase 5 rebuilds the table.
+  A probe on 2026-09-27 showed a plain rebuild inside the migration
+  transaction fails at `COMMIT` when repayments exist, even with
+  `defer_foreign_keys`: the repayments orphaned by `DROP TABLE credits`
+  stay counted after the rename. SQLite's documented procedure works:
+  `PRAGMA foreign_keys = OFF` *before* the transaction, rebuild,
+  `PRAGMA foreign_key_check` must return nothing, commit, then
+  `foreign_keys = ON`. So Phase 5 first gives `migrate.ts` a
+  per-migration "foreign keys off" option, then adds the rebuild migration.
+- **R3. Deleting a container cascades after a confirmation that shows how
+  many entries go with it** — a caisse, a site, or anything with entries
+  under it. Not blocked until empty. `deleteCaisse` already cascades;
+  `deleteSite` (Phase 1) still refuses when one of its credits has been
+  repaid, and changes to cascade in Phase 3.
+- **R4. The 5 unmerged rubrique pairs stay separate**: Électricité / STEG,
+  Eau / Irrigation, Fumier / Engrais, Équipement / Matériel, Loyer /
+  Location. The farmer renames, merges or deletes rubriques himself in the
+  app.
+
 ## Open questions / assumptions to confirm with the user later
 
 - Exact business distinction between "approvisionnement de notre société"
@@ -366,8 +412,10 @@ with the farmer and update this list.
    Sondage, Station, Loyer, Dépenses extra…) as defaults he can delete.
    Full list and merges: `src/db/seed/rubriques.ts`. Note that
    "main-d'œuvre" and "Manœuvre" are both used in the same `céréales` sheet
-   and are merged on the son's instruction. *Ask:* which defaults to delete,
-   whether any merge is wrong, and whether "électricité" should join "STEG".
+   and are merged on the son's instruction. The five pairs left unmerged
+   (Électricité / STEG, Eau / Irrigation, …) stay separate — resolved, R4.
+   *Ask:* which defaults to delete and whether any merge is wrong — he can
+   now fix either himself in the app (R4).
 4. ⏳ **What a vente's amount means.** Excel's "vente du jour" is cash
    received (repayments included). *Built as:* each vente records the full
    value sold (`montant`) and the unpaid part (`montant_credit`); repayments
