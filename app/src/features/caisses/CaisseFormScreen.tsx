@@ -1,8 +1,9 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
+import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { confirmDestructive } from '../../components/confirm';
 import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
@@ -10,7 +11,7 @@ import { TextField } from '../../components/TextField';
 import type { CaisseResume } from '../../db/caisses';
 import { plural } from '../../db/validate';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, spacing } from '../../theme';
+import { spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 import { useCaisse, useDeleteCaisse, useSaveCaisse } from './queries';
 
@@ -73,7 +74,7 @@ function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navig
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAwareScreen>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <TextField
           label="Nom de la caisse"
@@ -101,11 +102,10 @@ function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navig
           />
         ) : null}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.lg },
 });

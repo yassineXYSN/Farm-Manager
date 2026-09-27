@@ -2,9 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import {
   Image,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
+import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
 import { EmptyState } from '../../components/EmptyState';
@@ -208,7 +207,7 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAwareScreen>
       <ScrollView
         ref={scroll}
         contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
@@ -329,7 +328,7 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
           </View>
         </View>
       </Modal>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 
