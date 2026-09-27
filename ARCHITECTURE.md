@@ -219,6 +219,77 @@ Notes:
 - **Paramètres:** manage rubriques/fournisseurs/clients, backup/restore,
   Excel export, (later) legacy import.
 
+## Reference workbooks (inspected in Phase 0)
+
+Reproduce with `python scripts/inspect_reference.py`. What the two files in
+`reference/` actually contain:
+
+### `caisse 2025 - 2026.xlsx`
+
+- Sheets `céréales`, `Vignes`, `SGR`, `Caisse`, plus an empty `Feuil1`.
+  Each has a title ("CAISSE PROJET CEREALES ABOUDA & AMINE DEPENSES ET
+  RECETTES"), a season line ("SAISON 2025-2026 du 15-09-2025") and the
+  header `Date | Désignation | Rubrique | Entrée | Dépenses | Solde` (row 7;
+  `SGR` is on row 11, shifted to columns D–J).
+- Solde is a formula chain `=Entrée − Dépenses + Solde(row above)`: a
+  running balance in row order, as the data model assumes.
+- Amounts are dinars with 3 decimals (format `#,##0.000`, i.e. millimes).
+- About half the rows have an **empty Date**, meaning "same day as the row
+  above". Anything importing these sheets must carry the date forward.
+- `céréales` (192 rows), `Vignes` (409) and `SGR` (64) contain **only
+  dépenses — not a single entrée**. Their solde just goes negative
+  (−162 886, −336 184.5 and −103 752 DT).
+- `Caisse` (titled "Alimentation caisse") contains **only entrées**: 47 rows,
+  602 842 DT, rubrique always "alimentation caisse". An unlabeled column E
+  says **who put the money in** (`association`, `Amine`, `Abouda`); column I
+  holds a free-text origin ("espece", "Ben Jdidia", "chèque sscc", "virement…").
+- The `Caisse` footer reconciles everything: total alimentation − (dépenses
+  céréales + dépenses vignes) = "reste", + solde SGR = "TOTAL CAISSES"
+  (19.5 DT). It also splits results between the two partners ("Part de
+  Amine", "Part de Abouda", "Bénéfice" ÷ 2, "Avances").
+- Each project sheet ends with a "Répartition des dépenses" table: SUMIFS
+  over a *different*, tidier category list (Matériels, Gasoil, Main d'œuvre,
+  Location Engins, Réparation, Achats Divers, Dépenses extra, Engrais,
+  Entretien, Pièces de rechange, STEG, construction, Transport, Semences,
+  pesticides, loyer, frais Moisson, Zaket; `Vignes` adds Eau d'irrigation,
+  plantes, palissage, plantation, sondage, station). The rows use other
+  spellings, so these SUMIFS mostly return 0 — in `céréales` only 3 495 of
+  162 886 DT gets categorized. **The per-rubrique breakdown he wanted is
+  broken in Excel today**; a rubrique picker in the app fixes it.
+- Rubriques actually typed in the rows (raw spellings, trailing spaces and
+  typos included): `céréales` — Manœuvre 45, reparation et entretien 30,
+  mazout 26, divers 22 (+ "divert" 3), main-d'œuvre 15, location 9, zakat 3,
+  transport 2, steg, eau pour ttt, investissement, ammonitre, électricité.
+  `Vignes` — manœuvres 134, reparation et entretien 90, divers 68, mazout 25,
+  construction depot 17, zakat 13, irrigation 10, equipement 4, fumier 4,
+  alimentation caisse am Md 2, fertilisation, location engin, matériel,
+  palissage, steg, amenagement studio, eau. `SGR` — none at all (rubrique
+  must stay optional).
+
+### `vente vigne 2026.xlsx`
+
+- Site sheets `Mehrine` and `Borj Touta`: `Date | vente du jour en dinars |
+  Credit | Total en dinars | Total credits en dinars | Persone` (row 2).
+  "Total en dinars" is the running sum of "vente du jour". "Total credits
+  en dinars" is never filled in; "Persone" once.
+- **The Credit column is free text**: "kefi :1700 d", "chokri belhadj
+  :1100", "remboursement kefi 1700", "après paiement ouvriers", once a bare
+  number (240). Name, amount, repayments and unrelated notes all share it —
+  this is the credit-tracking pain point in the flesh.
+- A day with only "kefi :1700 d" and no vente du jour, and repayment rows
+  ("remboursement kefi 6300") whose amount **is** in vente du jour, show that
+  **"vente du jour" = cash received that day, repayments included.**
+- `Borj Touta` has stray keystrokes far to the right (N1=3, AM1="4r(＾▽＾)",
+  AN1=36204540…). Only columns B–G are meaningful.
+- A third sheet, **`Depense recette`**, is not covered by this document:
+  "MONTANT DU RECETTE" = total of both sites (359 495 DT), then a
+  DATE / DESIGANTION / MONTANT list of where the grape money went — Amine,
+  Abouda, zakat, "alientation caisse", "caisse 2027 (Ben Jdidia)" — and
+  "RESTE EN CAISSE" = recette − that list (7 985 DT). The "alientation
+  caisse" amounts reappear as entrées in the `Caisse` sheet on the same
+  dates (03/09 10 830, 05/09 3 800, 08/09 5 930): money moving between
+  ledgers is entered twice, once in each workbook.
+
 ## Open questions / assumptions to confirm with the user later
 
 - Exact business distinction between "approvisionnement de notre société"
@@ -230,3 +301,46 @@ Notes:
   approvisionnement — included as optional fields since useful for stats,
   but not in his original three requested fields (produit, valeur, num bon
   de livraison).
+
+Raised by the reference workbooks (see "Reference workbooks" above). Each
+has a working assumption so the build keeps moving:
+
+- **Funding caisse vs project caisses.** In Excel, money comes in through
+  one "Alimentation caisse" sheet and goes out through per-project sheets,
+  so every project caisse has a negative solde. *Assumption:* keep the same
+  shape — separate caisses, negative soldes allowed — and add a consolidated
+  "Total caisses" (sum of every solde, the footer's 19.5 DT) to the
+  Accueil dashboard in Phase 7. *Ask:* is that consolidated figure the one he
+  actually watches?
+- **Who funded an entrée ("apporteur").** The `Caisse` sheet records who put
+  the money in (association / Amine / Abouda) in an unlabeled column, and
+  the footer totals it per person. The `transactions` table has nowhere to
+  put this. *Assumption:* add an optional `apporteur` text column to
+  `transactions` in Phase 1 (cheap, needed to reproduce those totals). The
+  partner profit split ("Part de chacun", "Bénéfice" ÷ 2, "Avances") is
+  **not** planned. *Ask:* do they want that split in the app?
+- **Transfers between ledgers.** Moving money from the grape recette into the
+  Alimentation caisse is typed twice today. *Assumption:* v1 keeps it manual
+  (an entrée in one caisse, a dépense in the other). A linked "virement entre
+  caisses" can come later if he wants it.
+- **Which rubriques to seed.** There are two lists: what he actually types
+  (with spelling variants) and the tidier list in the "Répartition des
+  dépenses" footers. *Assumption:* seed the typed ones with variants merged
+  (mazout/"mazout ", divers/"divert", Manœuvre/manœuvres, trailing spaces
+  dropped) plus the footer categories not already covered (Semences, Engrais,
+  Pesticides, Pièces de rechange, STEG, Transport, Construction, Palissage,
+  Plantation, Loyer, Frais moisson, Eau d'irrigation…). "manœuvre" and
+  "main-d'œuvre" stay separate since both are used in the same sheet.
+  *Ask:* let him prune the list once he sees it.
+- **What a vente's amount means.** Excel's "vente du jour" is cash received
+  (repayments included). The app model records a sale's full value
+  (`montant`) with the unpaid part in `montant_credit`, and repayments as
+  `paiements_credit` rows, so each number lives in one place. *Assumption:*
+  site screens show both "Total ventes" (value sold) and "Total encaissé"
+  (cash in, repayments included — the Excel figure). Free-text notes like
+  "après paiement ouvriers" go in `note`. *Ask:* which total he expects to
+  see first.
+- **`Depense recette`.** *Assumption:* no dedicated module; he creates a
+  caisse such as "Recette vente vignes" and records the distributions as
+  dépenses. *Ask:* whether the recette should instead be fed automatically
+  from the Ventes totals.
