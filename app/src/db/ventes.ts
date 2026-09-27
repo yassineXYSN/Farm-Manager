@@ -1,7 +1,10 @@
+import { deleteOrphanClients, findOrCreateClient } from './contreparties';
 import { deleteCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
 import { DomainError } from './errors';
 import type { Db } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText, requiredText } from './validate';
+
+export { findOrCreateClient, listClients, type Client } from './contreparties';
 
 // --- Sites de vente ---
 
@@ -91,49 +94,6 @@ export async function getSite(db: Db, id: number): Promise<SiteInfo | null> {
       WHERE s.id = ?`,
     [id, id, id],
   );
-}
-
-// --- Clients ---
-
-export interface Client {
-  id: number;
-  nom: string;
-  telephone: string | null;
-}
-
-/**
- * Clients exist only through the sales and credits that name them (decision
- * R7): one nothing refers to any more — its last sale deleted, a typo
- * corrected — is removed, so it stops being suggested. Runs inside the
- * caller's transaction.
- */
-async function deleteOrphanClients(db: Db): Promise<void> {
-  await db.runAsync(
-    `DELETE FROM clients
-      WHERE NOT EXISTS (SELECT 1 FROM ventes WHERE client_id = clients.id)
-        AND NOT EXISTS (SELECT 1 FROM credits WHERE client_id = clients.id)`,
-    [],
-  );
-}
-
-/** The client with this name (any case), created if new. */
-export async function findOrCreateClient(db: Db, nom: string): Promise<number> {
-  const trimmed = requiredText(nom, 'Indiquez le nom du client.');
-  const existing = await db.getFirstAsync<{ id: number }>('SELECT id FROM clients WHERE nom = ? COLLATE NOCASE', [
-    trimmed,
-  ]);
-  if (existing) {
-    return existing.id;
-  }
-  const { lastInsertRowId } = await db.runAsync('INSERT INTO clients (nom, created_at) VALUES (?, ?)', [
-    trimmed,
-    nowIso(),
-  ]);
-  return lastInsertRowId;
-}
-
-export async function listClients(db: Db): Promise<Client[]> {
-  return db.getAllAsync<Client>('SELECT id, nom, telephone FROM clients ORDER BY nom COLLATE NOCASE', []);
 }
 
 // --- Ventes ---

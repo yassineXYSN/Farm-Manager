@@ -1,57 +1,13 @@
+import { deleteOrphanFournisseurs, findOrCreateFournisseur } from './contreparties';
 import { deleteCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
 import { DomainError } from './errors';
 import type { Db } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText, requiredText } from './validate';
 
+export { findOrCreateFournisseur, listFournisseurs, type Fournisseur } from './contreparties';
+
 /** 'interne' = "de notre société", 'externe' = "hors société" (see ARCHITECTURE.md → Open questions). */
 export type SourceAppro = 'interne' | 'externe';
-
-// --- Fournisseurs ---
-
-export interface Fournisseur {
-  id: number;
-  nom: string;
-  telephone: string | null;
-  adresse: string | null;
-}
-
-/**
- * Fournisseurs exist only through the purchases and credits that name them
- * (decision R7): one nothing refers to any more is removed, so a typo stops
- * being suggested. Runs inside the caller's transaction.
- */
-async function deleteOrphanFournisseurs(db: Db): Promise<void> {
-  await db.runAsync(
-    `DELETE FROM fournisseurs
-      WHERE NOT EXISTS (SELECT 1 FROM approvisionnements WHERE fournisseur_id = fournisseurs.id)
-        AND NOT EXISTS (SELECT 1 FROM credits WHERE fournisseur_id = fournisseurs.id)`,
-    [],
-  );
-}
-
-/** The fournisseur with this name (any case), created if new. */
-export async function findOrCreateFournisseur(db: Db, nom: string): Promise<number> {
-  const trimmed = requiredText(nom, 'Indiquez le nom du fournisseur.');
-  const existing = await db.getFirstAsync<{ id: number }>(
-    'SELECT id FROM fournisseurs WHERE nom = ? COLLATE NOCASE',
-    [trimmed],
-  );
-  if (existing) {
-    return existing.id;
-  }
-  const { lastInsertRowId } = await db.runAsync('INSERT INTO fournisseurs (nom, created_at) VALUES (?, ?)', [
-    trimmed,
-    nowIso(),
-  ]);
-  return lastInsertRowId;
-}
-
-export async function listFournisseurs(db: Db): Promise<Fournisseur[]> {
-  return db.getAllAsync<Fournisseur>(
-    'SELECT id, nom, telephone, adresse FROM fournisseurs ORDER BY nom COLLATE NOCASE',
-    [],
-  );
-}
 
 // --- Approvisionnements ---
 
