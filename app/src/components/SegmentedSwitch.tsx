@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.sm,
   },
-  label: { fontSize: fontSize.body, fontWeight: '700' },
+  label: { fontSize: fontSize.body, fontWeight: '700', textAlign: 'center' },
 });
