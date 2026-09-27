@@ -6,6 +6,9 @@ import { TransactionFormScreen } from '../features/caisses/TransactionFormScreen
 import { RubriquesScreen } from '../features/rubriques/RubriquesScreen';
 import { ParametresScreen } from '../features/settings/ParametresScreen';
 import { StatistiquesScreen } from '../features/stats/StatistiquesScreen';
+import { SiteDetailScreen } from '../features/ventes/SiteDetailScreen';
+import { SiteFormScreen } from '../features/ventes/SiteFormScreen';
+import { VenteFormScreen } from '../features/ventes/VenteFormScreen';
 import { fontSize } from '../theme';
 import { TabNavigator } from './TabNavigator';
 import type { RootStackParamList } from './types';
@@ -33,6 +36,18 @@ export function RootNavigator() {
         })}
       />
       <Stack.Screen name="Rubriques" component={RubriquesScreen} />
+      {/* The site's name replaces this title once loaded. */}
+      <Stack.Screen name="SiteDetail" component={SiteDetailScreen} options={{ title: 'Site' }} />
+      <Stack.Screen
+        name="SiteForm"
+        component={SiteFormScreen}
+        options={({ route }) => ({ title: route.params.siteId === undefined ? 'Nouveau site' : 'Modifier le site' })}
+      />
+      <Stack.Screen
+        name="VenteForm"
+        component={VenteFormScreen}
+        options={({ route }) => ({ title: route.params.venteId === undefined ? 'Nouvelle vente' : 'Modifier la vente' })}
+      />
     </Stack.Navigator>
   );
 }

@@ -22,6 +22,11 @@ export type RootStackParamList = {
   /** No transactionId = a new entry. */
   TransactionForm: { caisseId: number; transactionId?: number };
   Rubriques: undefined;
+  SiteDetail: { siteId: number };
+  /** No siteId = a new site. */
+  SiteForm: { siteId?: number };
+  /** No venteId = a new sale. */
+  VenteForm: { siteId: number; venteId?: number };
 };
 
 declare global {
