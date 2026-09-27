@@ -1,4 +1,4 @@
-import { removeCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
+import { deleteCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
 import { DomainError } from './errors';
 import type { Db } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText, requiredText } from './validate';
@@ -13,6 +13,20 @@ export interface Fournisseur {
   nom: string;
   telephone: string | null;
   adresse: string | null;
+}
+
+/**
+ * Fournisseurs exist only through the purchases and credits that name them
+ * (decision R7): one nothing refers to any more is removed, so a typo stops
+ * being suggested. Runs inside the caller's transaction.
+ */
+async function deleteOrphanFournisseurs(db: Db): Promise<void> {
+  await db.runAsync(
+    `DELETE FROM fournisseurs
+      WHERE NOT EXISTS (SELECT 1 FROM approvisionnements WHERE fournisseur_id = fournisseurs.id)
+        AND NOT EXISTS (SELECT 1 FROM credits WHERE fournisseur_id = fournisseurs.id)`,
+    [],
+  );
 }
 
 /** The fournisseur with this name (any case), created if new. */
@@ -74,10 +88,37 @@ export interface ApprovisionnementLigne {
   creditId: number | null;
   creditStatut: CreditStatut | null;
   creditResteMillimes: number | null;
+  creditPayeMillimes: number | null;
+  creditDateEcheance: string | null;
+  /** Repayments already made on its credit (0 without credit). */
+  nbRemboursements: number;
   photoUri: string | null;
   ocrRawText: string | null;
   note: string | null;
 }
+
+export interface SourceTotals {
+  /** Value bought on this side. */
+  totalMillimes: number;
+  /** Still owed to suppliers on this side. */
+  resteACreditMillimes: number;
+  nbAchats: number;
+}
+
+const APPRO_COLUMNS = `
+  a.id, a.source, a.date, a.produit, a.quantite, a.unite, a.valeur_millimes AS valeurMillimes,
+  a.num_bon_livraison AS numBonLivraison, a.fournisseur_id AS fournisseurId, f.nom AS fournisseurNom,
+  a.montant_credit_millimes AS montantCreditMillimes,
+  c.id AS creditId, c.statut AS creditStatut,
+  c.montant_total_millimes - c.montant_paye_millimes AS creditResteMillimes,
+  c.montant_paye_millimes AS creditPayeMillimes, c.date_echeance AS creditDateEcheance,
+  (SELECT COUNT(*) FROM paiements_credit p WHERE p.credit_id = c.id) AS nbRemboursements,
+  a.photo_uri AS photoUri, a.ocr_raw_text AS ocrRawText, a.note`;
+
+const APPRO_FROM = `
+  FROM approvisionnements a
+  LEFT JOIN fournisseurs f ON f.id = a.fournisseur_id
+  LEFT JOIN credits c ON c.source_type = 'approvisionnement' AND c.source_id = a.id`;
 
 async function prepare(db: Db, input: ApprovisionnementInput) {
   const valeur = input.valeurMillimes;
@@ -172,30 +213,60 @@ export async function updateApprovisionnement(db: Db, id: number, input: Approvi
         WHERE id = ?`,
       [...p.columns, id],
     );
+    await deleteOrphanFournisseurs(db);
   });
 }
 
-/** Refused if its credit has already received repayments. */
-export async function deleteApprovisionnement(db: Db, id: number): Promise<void> {
+/**
+ * Deletes the purchase with its credit and any repayments already made
+ * (decision R6). Returns its photo, so the caller can remove the file.
+ */
+export async function deleteApprovisionnement(db: Db, id: number): Promise<string | null> {
+  let photoUri: string | null = null;
   await db.withTransactionAsync(async () => {
-    await removeCreditForSource(db, { type: 'approvisionnement', id });
+    const row = await db.getFirstAsync<{ photoUri: string | null }>(
+      'SELECT photo_uri AS photoUri FROM approvisionnements WHERE id = ?',
+      [id],
+    );
+    photoUri = row?.photoUri ?? null;
+    await deleteCreditForSource(db, { type: 'approvisionnement', id });
     await db.runAsync('DELETE FROM approvisionnements WHERE id = ?', [id]);
+    await deleteOrphanFournisseurs(db);
   });
+  return photoUri;
 }
 
 export async function listApprovisionnements(db: Db, source: SourceAppro): Promise<ApprovisionnementLigne[]> {
   return db.getAllAsync<ApprovisionnementLigne>(
-    `SELECT a.id, a.source, a.date, a.produit, a.quantite, a.unite, a.valeur_millimes AS valeurMillimes,
-            a.num_bon_livraison AS numBonLivraison, a.fournisseur_id AS fournisseurId, f.nom AS fournisseurNom,
-            a.montant_credit_millimes AS montantCreditMillimes,
-            c.id AS creditId, c.statut AS creditStatut,
-            c.montant_total_millimes - c.montant_paye_millimes AS creditResteMillimes,
-            a.photo_uri AS photoUri, a.ocr_raw_text AS ocrRawText, a.note
-       FROM approvisionnements a
-       LEFT JOIN fournisseurs f ON f.id = a.fournisseur_id
-       LEFT JOIN credits c ON c.source_type = 'approvisionnement' AND c.source_id = a.id
-      WHERE a.source = ?
-      ORDER BY a.date, a.id`,
+    `SELECT ${APPRO_COLUMNS} ${APPRO_FROM} WHERE a.source = ? ORDER BY a.date, a.id`,
     [source],
   );
+}
+
+export async function getApprovisionnement(db: Db, id: number): Promise<ApprovisionnementLigne | null> {
+  return db.getFirstAsync<ApprovisionnementLigne>(`SELECT ${APPRO_COLUMNS} ${APPRO_FROM} WHERE a.id = ?`, [id]);
+}
+
+export async function getSourceTotals(db: Db, source: SourceAppro): Promise<SourceTotals> {
+  const row = await db.getFirstAsync<SourceTotals>(
+    `SELECT ifnull(SUM(a.valeur_millimes), 0) AS totalMillimes,
+            ifnull(SUM(c.montant_total_millimes - c.montant_paye_millimes), 0) AS resteACreditMillimes,
+            COUNT(a.id) AS nbAchats
+       FROM approvisionnements a
+       LEFT JOIN credits c ON c.source_type = 'approvisionnement' AND c.source_id = a.id
+      WHERE a.source = ?`,
+    [source],
+  );
+  return row ?? { totalMillimes: 0, resteACreditMillimes: 0, nbAchats: 0 };
+}
+
+/** Products already bought, each once, the most recently bought first — for suggestions. */
+export async function listProduits(db: Db): Promise<string[]> {
+  const rows = await db.getAllAsync<{ produit: string }>(
+    `SELECT produit FROM approvisionnements a
+      WHERE id = (SELECT MAX(id) FROM approvisionnements b WHERE b.produit = a.produit COLLATE NOCASE)
+      ORDER BY id DESC`,
+    [],
+  );
+  return rows.map((row) => row.produit);
 }
