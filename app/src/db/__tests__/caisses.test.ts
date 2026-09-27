@@ -1,5 +1,5 @@
 import { createMigratedTestDb, type TestDb } from '../../test-utils/createMigratedTestDb';
-import { createCaisse, deleteCaisse, listCaisses, updateCaisse } from '../caisses';
+import { createCaisse, deleteCaisse, getCaisse, listCaisses, updateCaisse } from '../caisses';
 import { DomainError } from '../errors';
 import { createRubrique, listRubriques } from '../rubriques';
 import { createTransaction, listTransactions } from '../transactions';
@@ -79,5 +79,32 @@ describe('caisses', () => {
     expect(await listCaisses(db)).toEqual([]);
     expect(await listTransactions(db, sgr)).toEqual([]);
     expect((await listRubriques(db, { caisseId: sgr })).map((r) => r.nom)).not.toContain('Topographe');
+  });
+
+  it('reads one caisse with its totals', async () => {
+    const vignes = await createCaisse(db, { nom: 'Vignes' });
+    await createCaisse(db, { nom: 'Céréales' });
+    await createTransaction(db, vignes, { date: '2026-01-01', designation: 'a', depenseMillimes: 3000 });
+
+    expect(await getCaisse(db, vignes)).toEqual({
+      id: vignes,
+      nom: 'Vignes',
+      description: null,
+      totalEntreesMillimes: 0,
+      totalDepensesMillimes: 3000,
+      soldeMillimes: -3000,
+      nbOperations: 1,
+    });
+    expect(await getCaisse(db, 999)).toBeNull();
+  });
+
+  it('returns the photos of the entries it deletes, so their files can be removed', async () => {
+    const vignes = await createCaisse(db, { nom: 'Vignes' });
+    const autre = await createCaisse(db, { nom: 'Autre' });
+    await createTransaction(db, vignes, { date: '2026-01-01', designation: 'a', depenseMillimes: 1, photoUri: 'file:///a.jpg' });
+    await createTransaction(db, vignes, { date: '2026-01-01', designation: 'b', depenseMillimes: 1 });
+    await createTransaction(db, autre, { date: '2026-01-01', designation: 'c', depenseMillimes: 1, photoUri: 'file:///c.jpg' });
+
+    expect(await deleteCaisse(db, vignes)).toEqual(['file:///a.jpg']);
   });
 });

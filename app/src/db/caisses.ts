@@ -46,27 +46,40 @@ export async function updateCaisse(db: Db, id: number, input: CaisseInput): Prom
 
 /**
  * Deletes the caisse, all its entries and its own rubriques. Irreversible:
- * the screen must confirm first, showing `nbOperations`.
+ * the screen must confirm first, showing `nbOperations`. Returns the photos
+ * of the deleted entries, so the caller can remove their files.
  */
-export async function deleteCaisse(db: Db, id: number): Promise<void> {
+export async function deleteCaisse(db: Db, id: number): Promise<string[]> {
+  let photos: string[] = [];
   await db.withTransactionAsync(async () => {
+    const rows = await db.getAllAsync<{ photoUri: string }>(
+      'SELECT photo_uri AS photoUri FROM transactions WHERE caisse_id = ? AND photo_uri IS NOT NULL',
+      [id],
+    );
+    photos = rows.map((row) => row.photoUri);
     await db.runAsync('DELETE FROM transactions WHERE caisse_id = ?', [id]);
     await db.runAsync('DELETE FROM rubriques WHERE caisse_id = ?', [id]);
     await db.runAsync('DELETE FROM caisses WHERE id = ?', [id]);
   });
+  return photos;
 }
 
+const RESUME = (where: string) => `
+  SELECT c.id, c.nom, c.description,
+         ifnull(SUM(t.entree_millimes), 0) AS totalEntreesMillimes,
+         ifnull(SUM(t.depense_millimes), 0) AS totalDepensesMillimes,
+         ifnull(SUM(t.entree_millimes - t.depense_millimes), 0) AS soldeMillimes,
+         COUNT(t.id) AS nbOperations
+    FROM caisses c
+    LEFT JOIN transactions t ON t.caisse_id = c.id
+   ${where}
+   GROUP BY c.id
+   ORDER BY c.id`;
+
 export async function listCaisses(db: Db): Promise<CaisseResume[]> {
-  return db.getAllAsync<CaisseResume>(
-    `SELECT c.id, c.nom, c.description,
-            ifnull(SUM(t.entree_millimes), 0) AS totalEntreesMillimes,
-            ifnull(SUM(t.depense_millimes), 0) AS totalDepensesMillimes,
-            ifnull(SUM(t.entree_millimes - t.depense_millimes), 0) AS soldeMillimes,
-            COUNT(t.id) AS nbOperations
-       FROM caisses c
-       LEFT JOIN transactions t ON t.caisse_id = c.id
-      GROUP BY c.id
-      ORDER BY c.id`,
-    [],
-  );
+  return db.getAllAsync<CaisseResume>(RESUME(''), []);
+}
+
+export async function getCaisse(db: Db, id: number): Promise<CaisseResume | null> {
+  return db.getFirstAsync<CaisseResume>(RESUME('WHERE c.id = ?'), [id]);
 }

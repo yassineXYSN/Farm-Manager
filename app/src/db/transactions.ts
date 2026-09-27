@@ -14,7 +14,7 @@ export interface TransactionInput {
   photoUri?: string | null;
 }
 
-export interface TransactionAvecSolde {
+export interface Transaction {
   id: number;
   caisseId: number;
   date: string;
@@ -26,15 +26,25 @@ export interface TransactionAvecSolde {
   apporteur: string | null;
   note: string | null;
   photoUri: string | null;
+}
+
+export interface TransactionAvecSolde extends Transaction {
   /** Running balance of the caisse after this entry. */
   soldeMillimes: number;
 }
 
 export interface TransactionFilter {
-  rubriqueId?: number;
+  /** A rubrique id, or null for the entries without a rubrique; absent = all. */
+  rubriqueId?: number | null;
   from?: string;
   to?: string;
 }
+
+const COLUMNS = `
+  t.id, t.caisse_id AS caisseId, t.date, t.designation,
+  t.rubrique_id AS rubriqueId, r.nom AS rubriqueNom,
+  t.entree_millimes AS entreeMillimes, t.depense_millimes AS depenseMillimes,
+  t.apporteur, t.note, t.photo_uri AS photoUri`;
 
 function toColumns(input: TransactionInput): SqlValue[] {
   const entree = input.entreeMillimes ?? 0;
@@ -68,17 +78,54 @@ export async function createTransaction(db: Db, caisseId: number, input: Transac
 }
 
 export async function updateTransaction(db: Db, id: number, input: TransactionInput): Promise<void> {
-  await db.runAsync(
+  const { changes } = await db.runAsync(
     `UPDATE transactions
         SET date = ?, designation = ?, rubrique_id = ?, entree_millimes = ?, depense_millimes = ?,
             apporteur = ?, note = ?, photo_uri = ?
       WHERE id = ?`,
     [...toColumns(input), id],
   );
+  if (changes === 0) {
+    throw new DomainError("Cette opération n'existe plus : elle a été supprimée entre-temps.");
+  }
 }
 
-export async function deleteTransaction(db: Db, id: number): Promise<void> {
-  await db.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
+/** Returns the photo of the deleted entry, so the caller can remove its file. */
+export async function deleteTransaction(db: Db, id: number): Promise<string | null> {
+  let photoUri: string | null = null;
+  await db.withTransactionAsync(async () => {
+    const row = await db.getFirstAsync<{ photoUri: string | null }>(
+      'SELECT photo_uri AS photoUri FROM transactions WHERE id = ?',
+      [id],
+    );
+    photoUri = row?.photoUri ?? null;
+    await db.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
+  });
+  return photoUri;
+}
+
+export async function getTransaction(db: Db, id: number): Promise<Transaction | null> {
+  return db.getFirstAsync<Transaction>(
+    `SELECT ${COLUMNS} FROM transactions t LEFT JOIN rubriques r ON r.id = t.rubrique_id WHERE t.id = ?`,
+    [id],
+  );
+}
+
+/**
+ * Whether the last entry typed in this caisse (not the latest by date) was an
+ * entrée or a dépense, so a new entry can default to the same. Memo lines
+ * with no amount are ignored; null when there is nothing to go by.
+ */
+export async function getLastEntryKind(db: Db, caisseId: number): Promise<'entree' | 'depense' | null> {
+  const row = await db.getFirstAsync<{ kind: 'entree' | 'depense' }>(
+    `SELECT CASE WHEN entree_millimes > 0 THEN 'entree' ELSE 'depense' END AS kind
+       FROM transactions
+      WHERE caisse_id = ? AND (entree_millimes > 0 OR depense_millimes > 0)
+      ORDER BY id DESC
+      LIMIT 1`,
+    [caisseId],
+  );
+  return row?.kind ?? null;
 }
 
 /**
@@ -91,23 +138,34 @@ export async function listTransactions(
   caisseId: number,
   { rubriqueId, from, to }: TransactionFilter = {},
 ): Promise<TransactionAvecSolde[]> {
+  const where: string[] = [];
+  const params: SqlValue[] = [caisseId];
+  if (rubriqueId === null) {
+    where.push('rubriqueId IS NULL');
+  } else if (rubriqueId !== undefined) {
+    where.push('rubriqueId = ?');
+    params.push(rubriqueId);
+  }
+  if (from) {
+    where.push('date >= ?');
+    params.push(from);
+  }
+  if (to) {
+    where.push('date <= ?');
+    params.push(to);
+  }
   return db.getAllAsync<TransactionAvecSolde>(
     `SELECT * FROM (
-       SELECT t.id, t.caisse_id AS caisseId, t.date, t.designation,
-              t.rubrique_id AS rubriqueId, r.nom AS rubriqueNom,
-              t.entree_millimes AS entreeMillimes, t.depense_millimes AS depenseMillimes,
-              t.apporteur, t.note, t.photo_uri AS photoUri,
+       SELECT ${COLUMNS},
               SUM(t.entree_millimes - t.depense_millimes)
                 OVER (ORDER BY t.date, t.id ROWS UNBOUNDED PRECEDING) AS soldeMillimes
          FROM transactions t
          LEFT JOIN rubriques r ON r.id = t.rubrique_id
         WHERE t.caisse_id = ?
      )
-     WHERE (? IS NULL OR rubriqueId = ?)
-       AND (? IS NULL OR date >= ?)
-       AND (? IS NULL OR date <= ?)
+     ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY date, id`,
-    [caisseId, rubriqueId ?? null, rubriqueId ?? null, from ?? null, from ?? null, to ?? null, to ?? null],
+    params,
   );
 }
 

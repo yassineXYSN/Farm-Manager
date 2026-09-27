@@ -5,6 +5,8 @@ import { listRubriques, renameRubrique } from '../rubriques';
 import {
   createTransaction,
   deleteTransaction,
+  getLastEntryKind,
+  getTransaction,
   listApporteurs,
   listTransactions,
   updateTransaction,
@@ -174,5 +176,68 @@ describe('transactions and the running solde', () => {
 
     expect((await listTransactions(db, cereales))[0].apporteur).toBe('Amine');
     expect(await listApporteurs(db)).toEqual(['Amine', 'association']);
+  });
+
+  it('filters the entries without a rubrique, keeping their true solde', async () => {
+    await add({ date: '2026-01-01', designation: 'avec', rubriqueId: rubrique['Mazout'], depenseMillimes: 1 * DT });
+    await add({ date: '2026-01-02', designation: 'sans', depenseMillimes: 2 * DT });
+
+    const sans = await listTransactions(db, cereales, { rubriqueId: null });
+
+    expect(sans.map((row) => [row.designation, row.soldeMillimes / DT])).toEqual([['sans', -3]]);
+    expect(await listTransactions(db, cereales, { rubriqueId: undefined })).toHaveLength(2);
+  });
+
+  it('reads one entry back for editing', async () => {
+    const id = await add({
+      date: '2026-01-01',
+      designation: 'gasoil',
+      rubriqueId: rubrique['Mazout'],
+      depenseMillimes: 1500,
+      note: 'bidon',
+      photoUri: 'file:///docs/photos/p.jpg',
+    });
+
+    expect(await getTransaction(db, id)).toEqual({
+      id,
+      caisseId: cereales,
+      date: '2026-01-01',
+      designation: 'gasoil',
+      rubriqueId: rubrique['Mazout'],
+      rubriqueNom: 'Mazout',
+      entreeMillimes: 0,
+      depenseMillimes: 1500,
+      apporteur: null,
+      note: 'bidon',
+      photoUri: 'file:///docs/photos/p.jpg',
+    });
+    expect(await getTransaction(db, 999)).toBeNull();
+  });
+
+  it('tells the kind of the last entry typed, whatever its date, ignoring memo lines', async () => {
+    expect(await getLastEntryKind(db, cereales)).toBeNull();
+
+    await add({ date: '2026-05-01', designation: 'alimentation', entreeMillimes: 1 * DT });
+    expect(await getLastEntryKind(db, cereales)).toBe('entree');
+
+    await add({ date: '2026-01-01', designation: 'antidatée', depenseMillimes: 1 * DT });
+    await add({ date: '2026-06-01', designation: 'mémo' });
+    expect(await getLastEntryKind(db, cereales)).toBe('depense');
+  });
+
+  it('returns the photo of a deleted entry so its file can be removed', async () => {
+    const id = await add({ date: '2026-01-01', designation: 'x', depenseMillimes: 1, photoUri: 'file:///docs/photos/p.jpg' });
+
+    expect(await deleteTransaction(db, id)).toBe('file:///docs/photos/p.jpg');
+    expect(await deleteTransaction(db, id)).toBeNull();
+  });
+
+  it('refuses to update an entry deleted in the meantime', async () => {
+    const id = await add({ date: '2026-01-01', designation: 'x', depenseMillimes: 1 });
+    await deleteTransaction(db, id);
+
+    await expect(updateTransaction(db, id, { date: '2026-01-01', designation: 'y', depenseMillimes: 2 })).rejects.toThrow(
+      DomainError,
+    );
   });
 });
