@@ -83,6 +83,17 @@ export function switchType(state: TransactionFormState, type: TypeOperation, rub
   return { ...state, type, rubriqueId: fits ? state.rubriqueId : null };
 }
 
+/**
+ * Clears the rubrique if it no longer exists: "Gérer les rubriques" can
+ * delete or merge away the selected one while the form is open.
+ */
+export function dropMissingRubrique(state: TransactionFormState, rubriques: Rubrique[]): TransactionFormState {
+  if (state.rubriqueId === null || rubriques.some((rubrique) => rubrique.id === state.rubriqueId)) {
+    return state;
+  }
+  return { ...state, rubriqueId: null };
+}
+
 /** After "Enregistrer et ajouter une autre": same type and day, the rest cleared. */
 export function nextAfterSave(state: TransactionFormState): TransactionFormState {
   return emptyTransactionForm(state.type, state.date);

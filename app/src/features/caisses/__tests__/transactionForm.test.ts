@@ -1,6 +1,7 @@
 import type { Rubrique } from '../../../db/rubriques';
 import type { Transaction } from '../../../db/transactions';
 import {
+  dropMissingRubrique,
   emptyTransactionForm,
   fromTransaction,
   isFilterActive,
@@ -145,6 +146,18 @@ describe('rubriques and the entry type', () => {
       type: 'depense',
       rubriqueId: null,
     });
+  });
+
+  it('forgets a rubrique deleted or merged away while the form was open', () => {
+    // "Gérer les rubriques" can remove the selected one mid-entry; saving its
+    // id would fail on the foreign key with a technical error.
+    expect(dropMissingRubrique({ ...base, rubriqueId: 99 }, rubriques)).toMatchObject({ rubriqueId: null });
+  });
+
+  it('keeps a rubrique that still exists, and no rubrique as it is', () => {
+    const withMazout = { ...base, rubriqueId: 1 };
+    expect(dropMissingRubrique(withMazout, rubriques)).toBe(withMazout);
+    expect(dropMissingRubrique(base, rubriques)).toBe(base);
   });
 
   it('keeps a two-way rubrique when switching', () => {

@@ -41,6 +41,7 @@ import {
 } from './queries';
 import { RubriquePicker } from './RubriquePicker';
 import {
+  dropMissingRubrique,
   emptyTransactionForm,
   fromTransaction,
   nextAfterSave,
@@ -134,6 +135,11 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
   }, [savedMessage]);
 
   const update = (changes: Partial<TransactionFormState>) => setForm((current) => ({ ...current, ...changes }));
+
+  // The rubriques list refreshes after any change made from "Gérer les rubriques".
+  useEffect(() => {
+    setForm((current) => dropMissingRubrique(current, rubriques));
+  }, [rubriques]);
 
   const offered = rubriquesPour(rubriques, form.type);
   const selectedRubrique = rubriques.find((rubrique) => rubrique.id === form.rubriqueId);
