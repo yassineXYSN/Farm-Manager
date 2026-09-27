@@ -59,18 +59,33 @@ demoable state after each phase.
       were unchanged by the upgrade (compared table by table).
 
 ## Phase 3 — Ventes module
-- [ ] Sites de vente list (create/rename/delete a site). Deleting a site
-      cascades after a confirmation showing how many ventes go with it —
-      including credits that already have repayments (decision R3; Phase 1's
-      `deleteSite` still refuses those and must change).
-- [ ] Site detail: daily sales list with running totals (mirrors "Total en
+- [x] Sites de vente list (create/rename/delete a site). Deleting a site
+      cascades after a confirmation stating its ventes, client credits and
+      repayments (decision R3); deleting one sale with repayments cascades
+      too, naming them (R6).
+- [x] Site detail: daily sales list with running totals (mirrors "Total en
       dinars" column from the reference file). Show **"Total ventes"** first,
-      then **"Total encaissé"** (cash collected, repayments included).
-- [ ] Add sale entry: montant (full value sold), optional credit portion +
-      client name/picker. Repayments are recorded against the linked credit,
-      not as a new vente.
-- [ ] Confirm a credit-bearing sale correctly creates a linked row in
-      `credits` (type='client').
+      then **"Total encaissé"** (cash collected, repayments included), then
+      "Reste à crédit".
+- [x] Add sale entry: montant (full value sold), optional credit portion +
+      client name with suggestions, optional due date. Repayments are
+      recorded against the linked credit from Phase 5 (R5); Phase 3 shows
+      the credit read-only.
+- [x] Confirm a credit-bearing sale correctly creates a linked row in
+      `credits` (type='client') — hook test + checked in the phone's database.
+- [x] On-device check (Galaxy A34, same dev client, Metro only): walkthrough
+      on a "Test site" — cash sale, credit sale with due date, returning
+      client via suggestion, "ajouter une autre", French errors, back-dated
+      sale, edit to Comptant (its credit row removed), delete sale, keyboard,
+      sites card, site cascade delete, database check 6/6. Every table
+      compared before/after: his "Vigne" caisse, rubriques and everything
+      else unchanged; only the check's diagnostic ping was added, plus the
+      test client "Test Kefi" — clients are never deleted today (see the
+      open item below).
+- [ ] Clients left with no sale (a deleted test, a typo): decide whether
+      they are removed with their last sale or only hidden from the
+      suggestions — pending the son's answer; "Test Kefi" is still in the
+      phone's `clients` table until then.
 
 ## Phase 4 — Approvisionnement module
 - [ ] Two-tab screen: "De notre société" / "Hors société", same list/detail
