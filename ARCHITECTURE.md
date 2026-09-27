@@ -365,13 +365,24 @@ Confirmed by the son on 2026-09-27 (they were raised at the end of Phase 1).
   per-migration "foreign keys off" option, then adds the rebuild migration.
 - **R3. Deleting a container cascades after a confirmation that shows how
   many entries go with it** — a caisse, a site, or anything with entries
-  under it. Not blocked until empty. `deleteCaisse` already cascades;
-  `deleteSite` (Phase 1) still refuses when one of its credits has been
-  repaid, and changes to cascade in Phase 3.
+  under it. Not blocked until empty. `deleteCaisse` cascades (Phase 1);
+  `deleteSite` cascades to its ventes, their credits and repayments since
+  Phase 3.
 - **R4. The 5 unmerged rubrique pairs stay separate**: Électricité / STEG,
   Eau / Irrigation, Fumier / Engrais, Équipement / Matériel, Loyer /
   Location. The farmer renames, merges or deletes rubriques himself in the
   app.
+
+Confirmed by the son on 2026-09-27, while designing Phase 3:
+
+- **R5. Repayments are recorded from Phase 5**, with the Crédits screens.
+  Phase 3 shows a sale's credit read-only (reste à payer, statut); until
+  then Total encaissé only counts what was paid on the day.
+- **R6. Deleting a single sale whose credit already has repayments
+  cascades** after a confirmation that names them ("Les 2 remboursements
+  déjà reçus (3 000,000 DT) seront aussi supprimés."). Editing a sale still
+  never drops repayments: its credit cannot be lowered below what was
+  repaid, nor removed. Phase 4 applies the same rule to approvisionnements.
 
 ## Open questions / assumptions to confirm with the user later
 

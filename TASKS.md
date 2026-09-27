@@ -82,6 +82,9 @@ demoable state after each phase.
       `montant_credit_millimes`, comptant = 0.
 - [ ] Confirm a credit-bearing entry correctly creates a linked row in
       `credits` (type='fournisseur').
+- [ ] Deleting an approvisionnement whose credit has repayments cascades
+      after a confirmation naming them (decision R6): switch
+      `deleteApprovisionnement` to `deleteCreditForSource`, as `deleteVente`.
 
 ## Phase 5 — Crédits unifiés
 - [ ] Schema for standalone credits (decision R2): give `migrate.ts` a

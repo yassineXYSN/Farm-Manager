@@ -1,4 +1,4 @@
-import { removeCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
+import { deleteCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
 import { DomainError } from './errors';
 import type { Db } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText, requiredText } from './validate';
@@ -10,7 +10,23 @@ export interface SiteResume {
   nom: string;
   totalVentesMillimes: number;
   nbVentes: number;
+  /** Still owed by clients on this site's sales. */
+  resteACreditMillimes: number;
 }
+
+/** What deleting a site would take with it, for the confirmation. */
+export interface SiteInfo {
+  id: number;
+  nom: string;
+  nbVentes: number;
+  nbCredits: number;
+  nbRemboursements: number;
+}
+
+// The credits of a site's ventes, as a subquery on a site id parameter.
+const SITE_CREDITS = `
+  SELECT c.id FROM credits c JOIN ventes v ON v.id = c.source_id
+   WHERE c.source_type = 'vente' AND v.site_id = ?`;
 
 async function siteName(db: Db, nom: string, exceptId: number | null) {
   const trimmed = requiredText(nom, 'Donnez un nom au site.');
@@ -37,25 +53,14 @@ export async function renameSite(db: Db, id: number, nom: string): Promise<void>
 }
 
 /**
- * Deletes the site, its ventes and their unpaid credits. Irreversible: the
- * screen must confirm first. Refused if any of its credits was repaid.
+ * Deletes the site with its ventes, their credits and the repayments already
+ * received (decision R3). Irreversible: the screen confirms first with the
+ * counts from `getSite`.
  */
 export async function deleteSite(db: Db, id: number): Promise<void> {
   await db.withTransactionAsync(async () => {
-    const repaid = await db.getFirstAsync<{ id: number }>(
-      `SELECT c.id FROM credits c JOIN ventes v ON v.id = c.source_id
-        WHERE c.source_type = 'vente' AND v.site_id = ? AND c.montant_paye_millimes > 0`,
-      [id],
-    );
-    if (repaid) {
-      throw new DomainError(
-        "Des ventes à crédit de ce site ont déjà reçu des remboursements. Supprimez-les d'abord depuis Crédits.",
-      );
-    }
-    await db.runAsync(
-      `DELETE FROM credits WHERE source_type = 'vente' AND source_id IN (SELECT id FROM ventes WHERE site_id = ?)`,
-      [id],
-    );
+    await db.runAsync(`DELETE FROM paiements_credit WHERE credit_id IN (${SITE_CREDITS})`, [id]);
+    await db.runAsync(`DELETE FROM credits WHERE id IN (${SITE_CREDITS})`, [id]);
     await db.runAsync('DELETE FROM ventes WHERE site_id = ?', [id]);
     await db.runAsync('DELETE FROM sites_vente WHERE id = ?', [id]);
   });
@@ -63,10 +68,27 @@ export async function deleteSite(db: Db, id: number): Promise<void> {
 
 export async function listSites(db: Db): Promise<SiteResume[]> {
   return db.getAllAsync<SiteResume>(
-    `SELECT s.id, s.nom, ifnull(SUM(v.montant_millimes), 0) AS totalVentesMillimes, COUNT(v.id) AS nbVentes
-       FROM sites_vente s LEFT JOIN ventes v ON v.site_id = s.id
-      GROUP BY s.id ORDER BY s.id`,
+    `SELECT s.id, s.nom,
+            (SELECT ifnull(SUM(montant_millimes), 0) FROM ventes WHERE site_id = s.id) AS totalVentesMillimes,
+            (SELECT COUNT(*) FROM ventes WHERE site_id = s.id) AS nbVentes,
+            (SELECT ifnull(SUM(c.montant_total_millimes - c.montant_paye_millimes), 0)
+               FROM credits c JOIN ventes v ON v.id = c.source_id
+              WHERE c.source_type = 'vente' AND v.site_id = s.id) AS resteACreditMillimes
+       FROM sites_vente s
+      ORDER BY s.id`,
     [],
+  );
+}
+
+export async function getSite(db: Db, id: number): Promise<SiteInfo | null> {
+  return db.getFirstAsync<SiteInfo>(
+    `SELECT s.id, s.nom,
+            (SELECT COUNT(*) FROM ventes WHERE site_id = s.id) AS nbVentes,
+            (SELECT COUNT(*) FROM (${SITE_CREDITS})) AS nbCredits,
+            (SELECT COUNT(*) FROM paiements_credit WHERE credit_id IN (${SITE_CREDITS})) AS nbRemboursements
+       FROM sites_vente s
+      WHERE s.id = ?`,
+    [id, id, id],
   );
 }
 
@@ -112,7 +134,8 @@ export interface VenteInput {
   note?: string | null;
 }
 
-export interface VenteLigne {
+/** A sale and the state of its credit, if any. */
+export interface Vente {
   id: number;
   siteId: number;
   date: string;
@@ -124,9 +147,29 @@ export interface VenteLigne {
   creditId: number | null;
   creditStatut: CreditStatut | null;
   creditResteMillimes: number | null;
+  creditPayeMillimes: number | null;
+  creditDateEcheance: string | null;
+  /** Repayments already received on its credit (0 without credit). */
+  nbRemboursements: number;
+}
+
+export interface VenteLigne extends Vente {
   /** Running Total ventes of the site, like the Excel "Total en dinars" column. */
   totalVentesCumuleMillimes: number;
 }
+
+const VENTE_COLUMNS = `
+  v.id, v.site_id AS siteId, v.date, v.montant_millimes AS montantMillimes,
+  v.montant_credit_millimes AS montantCreditMillimes, v.client_id AS clientId, cl.nom AS clientNom, v.note,
+  c.id AS creditId, c.statut AS creditStatut,
+  c.montant_total_millimes - c.montant_paye_millimes AS creditResteMillimes,
+  c.montant_paye_millimes AS creditPayeMillimes, c.date_echeance AS creditDateEcheance,
+  (SELECT COUNT(*) FROM paiements_credit p WHERE p.credit_id = c.id) AS nbRemboursements`;
+
+const VENTE_FROM = `
+  FROM ventes v
+  LEFT JOIN clients cl ON cl.id = v.client_id
+  LEFT JOIN credits c ON c.source_type = 'vente' AND c.source_id = v.id`;
 
 export interface SiteTotals {
   /** Value sold — shown first on the site screen. */
@@ -206,24 +249,23 @@ export async function updateVente(db: Db, id: number, input: VenteInput): Promis
   });
 }
 
-/** Refused if its credit has already received repayments. */
+/** Deletes the sale with its credit and any repayments already received (decision R6). */
 export async function deleteVente(db: Db, id: number): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await removeCreditForSource(db, { type: 'vente', id });
+    await deleteCreditForSource(db, { type: 'vente', id });
     await db.runAsync('DELETE FROM ventes WHERE id = ?', [id]);
   });
 }
 
+export async function getVente(db: Db, id: number): Promise<Vente | null> {
+  return db.getFirstAsync<Vente>(`SELECT ${VENTE_COLUMNS} ${VENTE_FROM} WHERE v.id = ?`, [id]);
+}
+
 export async function listVentes(db: Db, siteId: number): Promise<VenteLigne[]> {
   return db.getAllAsync<VenteLigne>(
-    `SELECT v.id, v.site_id AS siteId, v.date, v.montant_millimes AS montantMillimes,
-            v.montant_credit_millimes AS montantCreditMillimes, v.client_id AS clientId, cl.nom AS clientNom,
-            v.note, c.id AS creditId, c.statut AS creditStatut,
-            c.montant_total_millimes - c.montant_paye_millimes AS creditResteMillimes,
+    `SELECT ${VENTE_COLUMNS},
             SUM(v.montant_millimes) OVER (ORDER BY v.date, v.id ROWS UNBOUNDED PRECEDING) AS totalVentesCumuleMillimes
-       FROM ventes v
-       LEFT JOIN clients cl ON cl.id = v.client_id
-       LEFT JOIN credits c ON c.source_type = 'vente' AND c.source_id = v.id
+       ${VENTE_FROM}
       WHERE v.site_id = ?
       ORDER BY v.date, v.id`,
     [siteId],

@@ -6,7 +6,9 @@ import {
   createVente,
   deleteSite,
   deleteVente,
+  getSite,
   getSiteTotals,
+  getVente,
   listClients,
   listSites,
   listVentes,
@@ -27,6 +29,9 @@ describe('ventes', () => {
   afterEach(() => {
     db.close();
   });
+
+  const count = async (table: string) =>
+    (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`, []))!.n;
 
   it('records a cash sale without opening a credit', async () => {
     await createVente(db, mehrine, { date: '2026-08-13', montantMillimes: 1500 * DT });
@@ -139,8 +144,78 @@ describe('ventes', () => {
         clientNom: 'Kefi',
       }),
     ).rejects.toThrow(DomainError);
-    await expect(deleteVente(db, vente)).rejects.toThrow(DomainError);
     expect((await getCredit(db, credit.id))?.credit.montantTotalMillimes).toBe(1700 * DT);
+  });
+
+  it('refuses an edit that would drop a repaid credit, even to comptant', async () => {
+    const vente = await createVente(db, mehrine, {
+      date: '2026-08-22',
+      montantMillimes: 1700 * DT,
+      montantCreditMillimes: 1700 * DT,
+      clientNom: 'Kefi',
+    });
+    const [credit] = await listCredits(db);
+    await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
+
+    await expect(updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1700 * DT })).rejects.toThrow(DomainError);
+    expect(await count('paiements_credit')).toBe(1);
+  });
+
+  it('deletes a sale together with its credit and the repayments already received', async () => {
+    const vente = await createVente(db, mehrine, {
+      date: '2026-08-22',
+      montantMillimes: 1700 * DT,
+      montantCreditMillimes: 1700 * DT,
+      clientNom: 'Kefi',
+    });
+    const [credit] = await listCredits(db);
+    await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
+
+    await deleteVente(db, vente);
+
+    expect([await count('ventes'), await count('credits'), await count('paiements_credit')]).toEqual([0, 0, 0]);
+  });
+
+  it('reads one sale with its credit details for editing', async () => {
+    const vente = await createVente(db, mehrine, {
+      date: '2026-08-22',
+      montantMillimes: 1700 * DT,
+      montantCreditMillimes: 1200 * DT,
+      clientNom: 'Kefi',
+      dateEcheance: '2026-09-30',
+      note: 'raisin',
+    });
+    const [credit] = await listCredits(db);
+    await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 200 * DT });
+
+    expect(await getVente(db, vente)).toEqual({
+      id: vente,
+      siteId: mehrine,
+      date: '2026-08-22',
+      montantMillimes: 1700 * DT,
+      montantCreditMillimes: 1200 * DT,
+      clientId: expect.any(Number),
+      clientNom: 'Kefi',
+      note: 'raisin',
+      creditId: credit.id,
+      creditStatut: 'partiel',
+      creditResteMillimes: 1000 * DT,
+      creditPayeMillimes: 200 * DT,
+      creditDateEcheance: '2026-09-30',
+      nbRemboursements: 1,
+    });
+    expect(await getVente(db, 999)).toBeNull();
+  });
+
+  it('reads a cash sale with no credit details', async () => {
+    const vente = await createVente(db, mehrine, { date: '2026-08-13', montantMillimes: 1500 * DT });
+
+    expect(await getVente(db, vente)).toMatchObject({
+      creditId: null,
+      creditPayeMillimes: null,
+      creditDateEcheance: null,
+      nbRemboursements: 0,
+    });
   });
 
   it('deletes a sale and its unpaid credit together', async () => {
@@ -214,14 +289,46 @@ describe('ventes', () => {
         totalEncaisseMillimes: 2900 * DT,
         resteACreditMillimes: 0,
       });
+    });
+
+    it('lists each site with what is still owed on it', async () => {
+      const borjTouta = await createSite(db, 'Borj Touta');
+      await createVente(db, borjTouta, { date: '2026-08-13', montantMillimes: 2900 * DT });
+
       expect(await listSites(db)).toEqual([
-        { id: mehrine, nom: 'Mehrine', totalVentesMillimes: 7200 * DT, nbVentes: 3 },
-        { id: borjTouta, nom: 'Borj Touta', totalVentesMillimes: 2900 * DT, nbVentes: 1 },
+        { id: mehrine, nom: 'Mehrine', totalVentesMillimes: 7200 * DT, nbVentes: 3, resteACreditMillimes: 1000 * DT },
+        { id: borjTouta, nom: 'Borj Touta', totalVentesMillimes: 2900 * DT, nbVentes: 1, resteACreditMillimes: 0 },
       ]);
     });
 
-    it('refuses to delete a site whose credits already received repayments', async () => {
-      await expect(deleteSite(db, mehrine)).rejects.toThrow(DomainError);
+    it('counts what deleting the site would remove', async () => {
+      expect(await getSite(db, mehrine)).toEqual({
+        id: mehrine,
+        nom: 'Mehrine',
+        nbVentes: 3,
+        nbCredits: 2,
+        nbRemboursements: 1,
+      });
+      expect(await getSite(db, 999)).toBeNull();
+    });
+
+    it('deletes a site with its sales, their credits and repayments, and nothing of another site', async () => {
+      const borjTouta = await createSite(db, 'Borj Touta');
+      await createVente(db, borjTouta, {
+        date: '2026-08-13',
+        montantMillimes: 2900 * DT,
+        montantCreditMillimes: 900 * DT,
+        clientNom: 'Kefi',
+      });
+      const [borjCredit] = (await listCredits(db)).filter((c) => c.montantTotalMillimes === 900 * DT);
+      await recordPaiement(db, borjCredit.id, { date: '2026-08-20', montantMillimes: 100 * DT });
+
+      await deleteSite(db, mehrine);
+
+      expect((await listSites(db)).map((site) => site.nom)).toEqual(['Borj Touta']);
+      expect((await listCredits(db, { includeSoldes: true })).map((c) => c.id)).toEqual([borjCredit.id]);
+      expect(await count('paiements_credit')).toBe(1);
+      expect(await count('ventes')).toBe(1);
     });
   });
 

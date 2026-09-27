@@ -121,7 +121,7 @@ export async function syncCreditForSource(db: Db, source: CreditSource, spec: Cr
   );
 }
 
-/** Removes the credit of a vente / approvisionnement being deleted; refused once repayments exist. */
+/** Removes the credit linked to a vente / approvisionnement; refused once repayments exist (an edit never drops them). */
 export async function removeCreditForSource(db: Db, source: CreditSource): Promise<void> {
   const existing = await findForSource(db, source);
   if (!existing) {
@@ -130,6 +130,20 @@ export async function removeCreditForSource(db: Db, source: CreditSource): Promi
   if (existing.paye > 0) {
     throw new DomainError(REMBOURSEMENTS_PROTEGES);
   }
+  await db.runAsync('DELETE FROM credits WHERE id = ?', [existing.id]);
+}
+
+/**
+ * Deletes the credit of a vente / approvisionnement that is itself being
+ * deleted, repayments included (decision R6: the delete was confirmed with
+ * the repayments named). Runs inside the caller's transaction.
+ */
+export async function deleteCreditForSource(db: Db, source: CreditSource): Promise<void> {
+  const existing = await findForSource(db, source);
+  if (!existing) {
+    return;
+  }
+  await db.runAsync('DELETE FROM paiements_credit WHERE credit_id = ?', [existing.id]);
   await db.runAsync('DELETE FROM credits WHERE id = ?', [existing.id]);
 }
 
