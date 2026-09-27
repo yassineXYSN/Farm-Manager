@@ -1,4 +1,21 @@
-import { formatDateFr, isIsoDate, isoToLocalDate, todayIso, yesterdayIso } from '../dates';
+import { daysBetween, formatDateFr, isIsoDate, isoToLocalDate, localDateTime, todayIso, yesterdayIso } from '../dates';
+
+describe('daysBetween', () => {
+  it('counts whole days forward and back, across months and a clock change', () => {
+    expect(daysBetween('2026-09-27', '2026-09-27')).toBe(0);
+    expect(daysBetween('2026-09-27', '2026-09-28')).toBe(1);
+    expect(daysBetween('2026-09-27', '2026-10-05')).toBe(8);
+    expect(daysBetween('2026-09-27', '2026-09-22')).toBe(-5);
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+  });
+});
+
+describe('localDateTime', () => {
+  it('is that day at that time on the phone clock, some days earlier if asked', () => {
+    expect(localDateTime('2026-10-05', 8, 0)).toEqual(new Date(2026, 9, 5, 8, 0));
+    expect(localDateTime('2026-10-02', 21, 15, -3)).toEqual(new Date(2026, 8, 29, 21, 15));
+  });
+});
 
 describe('isIsoDate', () => {
   it('accepts a real calendar day', () => {

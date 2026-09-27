@@ -34,3 +34,19 @@ export function isoToLocalDate(isoDate: string): Date {
   const [year, month, day] = isoDate.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
+
+/** Whole days from one day to another: 1 for the next day, −1 for the day before. */
+export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
+  // Counted on UTC midnights, so a clock change in between never makes a 23- or 25-hour day.
+  const [from, to] = [fromIsoDate, toIsoDate].map((isoDate) => {
+    const [year, month, day] = isoDate.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  });
+  return Math.round((to - from) / 86_400_000);
+}
+
+/** That day at heure:minute on the phone's clock, `offsetDays` days later (or earlier when negative). */
+export function localDateTime(isoDate: string, heure: number, minute: number, offsetDays = 0): Date {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day + offsetDays, heure, minute);
+}
