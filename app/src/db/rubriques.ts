@@ -1,7 +1,7 @@
 import { DomainError } from './errors';
 import { normalizeLabel, type Sens } from './seed/rubriques';
 import type { Db } from './types';
-import { nowIso, plural, requiredText } from './validate';
+import { nowIso, requiredText } from './validate';
 
 export type { Sens };
 
@@ -12,6 +12,13 @@ export interface Rubrique {
   /** null = available in every caisse */
   caisseId: number | null;
 }
+
+export interface RubriqueAvecUsage extends Rubrique {
+  nbOperations: number;
+}
+
+// SQLite would sort "Électricité" after "Zakat"; compare without accents instead.
+const byNom = (a: { nom: string }, b: { nom: string }) => normalizeLabel(a.nom).localeCompare(normalizeLabel(b.nom));
 
 export interface RubriqueFilter {
   /** Also include the rubriques specific to this caisse. */
@@ -28,8 +35,19 @@ export async function listRubriques(db: Db, { caisseId, sens }: RubriqueFilter =
         AND (? IS NULL OR sens = ? OR sens = 'les_deux')`,
     [caisseId ?? null, sens ?? null, sens ?? null],
   );
-  // SQLite would sort "Électricité" after "Zakat"; compare without accents instead.
-  return rows.sort((a, b) => normalizeLabel(a.nom).localeCompare(normalizeLabel(b.nom)));
+  return rows.sort(byNom);
+}
+
+/** Every rubrique, with how many entries use it (for the Rubriques screen). */
+export async function listRubriquesAvecUsage(db: Db): Promise<RubriqueAvecUsage[]> {
+  const rows = await db.getAllAsync<RubriqueAvecUsage>(
+    `SELECT r.id, r.nom, r.sens, r.caisse_id AS caisseId, COUNT(t.id) AS nbOperations
+       FROM rubriques r
+       LEFT JOIN transactions t ON t.rubrique_id = r.id
+      GROUP BY r.id`,
+    [],
+  );
+  return rows.sort(byNom);
 }
 
 async function assertNameFree(db: Db, nom: string, caisseId: number | null, exceptId: number | null) {
@@ -74,17 +92,56 @@ export async function renameRubrique(db: Db, id: number, nouveauNom: string): Pr
   await db.runAsync('UPDATE rubriques SET nom = ? WHERE id = ?', [nom, id]);
 }
 
-/** Only unused rubriques can be deleted; a used one should be renamed instead. */
-export async function deleteRubrique(db: Db, id: number): Promise<void> {
-  const usage = await db.getFirstAsync<{ count: number }>(
-    'SELECT COUNT(*) AS count FROM transactions WHERE rubrique_id = ?',
+async function getRubrique(db: Db, id: number): Promise<Rubrique> {
+  const rubrique = await db.getFirstAsync<Rubrique>(
+    'SELECT id, nom, sens, caisse_id AS caisseId FROM rubriques WHERE id = ?',
     [id],
   );
-  const count = usage?.count ?? 0;
-  if (count > 0) {
-    throw new DomainError(
-      `Cette rubrique est utilisée par ${plural(count, 'opération')}. Renommez-la plutôt que de la supprimer.`,
-    );
+  if (!rubrique) {
+    throw new Error(`rubrique ${id} not found`);
   }
-  await db.runAsync('DELETE FROM rubriques WHERE id = ?', [id]);
+  return rubrique;
+}
+
+/**
+ * Moves every entry of `fromId` to `intoId`, then deletes `fromId`. The
+ * target becomes two-way if the two were on different sides. Returns the
+ * number of entries moved.
+ */
+export async function mergeRubrique(db: Db, fromId: number, intoId: number): Promise<number> {
+  if (fromId === intoId) {
+    throw new DomainError('Choisissez une autre rubrique.');
+  }
+  let moved = 0;
+  await db.withTransactionAsync(async () => {
+    const from = await getRubrique(db, fromId);
+    const into = await getRubrique(db, intoId);
+    // A caisse's own rubrique must never end up on another caisse's entries.
+    if (into.caisseId !== null && into.caisseId !== from.caisseId) {
+      throw new DomainError(`La rubrique « ${into.nom} » est propre à une autre caisse.`);
+    }
+    const sens: Sens = from.sens === into.sens ? into.sens : 'les_deux';
+    ({ changes: moved } = await db.runAsync('UPDATE transactions SET rubrique_id = ? WHERE rubrique_id = ?', [
+      intoId,
+      fromId,
+    ]));
+    await db.runAsync('UPDATE rubriques SET sens = ? WHERE id = ?', [sens, intoId]);
+    await db.runAsync('DELETE FROM rubriques WHERE id = ?', [fromId]);
+  });
+  return moved;
+}
+
+/**
+ * Deletes the rubrique. Its entries are kept, "sans rubrique": a rubrique is
+ * a label on money records, never a container of them. Returns how many.
+ */
+export async function deleteRubrique(db: Db, id: number): Promise<number> {
+  let unassigned = 0;
+  await db.withTransactionAsync(async () => {
+    ({ changes: unassigned } = await db.runAsync('UPDATE transactions SET rubrique_id = NULL WHERE rubrique_id = ?', [
+      id,
+    ]));
+    await db.runAsync('DELETE FROM rubriques WHERE id = ?', [id]);
+  });
+  return unassigned;
 }

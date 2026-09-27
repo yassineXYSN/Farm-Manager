@@ -45,6 +45,8 @@ demoable state after each phase.
 - [ ] Add/edit transaction form (date, désignation, rubrique picker with
       "add new" inline, entrée/dépense, optional note, optional photo).
 - [ ] Delete/edit recalculates solde correctly — test explicitly.
+- [ ] Rubriques screen (from Paramètres and the rubrique picker): rename,
+      merge, delete — used ones leave their entries "sans rubrique" (R4).
 
 ## Phase 3 — Ventes module
 - [ ] Sites de vente list (create/rename/delete a site). Deleting a site

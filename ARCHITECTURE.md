@@ -186,8 +186,11 @@ Notes:
 - `rubriques` and `fournisseurs`/`clients` are user-extensible lookup tables,
   never hardcoded as an enum in code. The default rubriques are seeded once
   by a migration (list and merged spelling variants in
-  `src/db/seed/rubriques.ts`), so a default he deletes stays deleted. A
-  rubrique still used by transactions cannot be deleted (rename it instead).
+  `src/db/seed/rubriques.ts`), so a default he deletes stays deleted.
+  Deleting a rubrique keeps its entries, which become "sans rubrique" (a
+  rubrique is a label, not a container); merging moves its entries into
+  another rubrique, which becomes two-way if the two were on different
+  sides (decision R4, Phase 2).
 - `statut` on `credits` is derived from `montant_paye` vs `montant_total` —
   keep it as a stored column for fast list filtering, but always recompute it
   in the same transaction that inserts a `paiements_credit` row, never let it
