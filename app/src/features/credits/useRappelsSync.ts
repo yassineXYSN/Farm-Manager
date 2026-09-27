@@ -53,16 +53,17 @@ export function useRappelsSync(): void {
       return;
     }
     const rappels = planifierRappels(credits.data, settings.data, new Date());
-    if (permission.data.status === 'undetermined') {
-      // Asked the first time there is something to remind him of, wherever it was entered.
-      if (rappels.length > 0 && !asked.current) {
-        asked.current = true;
-        void askPermission();
-      }
+    const { status, canAskAgain } = permission.data;
+    if (status === 'granted') {
+      syncRappels(rappels).catch((error: unknown) => console.warn('Rappels non programmés', error));
       return;
     }
-    if (permission.data.status === 'granted') {
-      syncRappels(rappels).catch((error: unknown) => console.warn('Rappels non programmés', error));
+    // Asked when there is something to remind him of, wherever it was entered, at most
+    // once while the app is open. Android 13+ reports "denied", not "undetermined",
+    // until the first answer: what matters is whether it still lets the app ask.
+    if (rappels.length > 0 && canAskAgain && !asked.current) {
+      asked.current = true;
+      void askPermission();
     }
   }, [credits.data, settings.data, permission.data, askPermission]);
 }

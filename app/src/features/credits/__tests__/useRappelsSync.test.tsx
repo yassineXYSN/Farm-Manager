@@ -98,6 +98,30 @@ it('asks for permission once there is something to remind of, then schedules', a
   expect(mockRequest).toHaveBeenCalledTimes(1);
 });
 
+it('asks on Android 13+, which reports notifications off, not undetermined, before the first question', async () => {
+  mockRead.mockResolvedValue({ status: 'denied', canAskAgain: true });
+  mockRequest.mockResolvedValue({ status: 'granted', canAskAgain: true });
+  await createStandaloneCredit(mockDb, kefi(inDays(10)));
+
+  await renderSync();
+
+  await waitFor(() => expect(mockSync).toHaveBeenCalledWith([expect.anything()]));
+  expect(mockRequest).toHaveBeenCalledTimes(1);
+});
+
+it('asks only once while the app is open, even if he says no', async () => {
+  mockRead.mockResolvedValue({ status: 'denied', canAskAgain: true });
+  mockRequest.mockResolvedValue({ status: 'denied', canAskAgain: true });
+  const id = await createStandaloneCredit(mockDb, kefi(inDays(10)));
+  const { result } = await renderSync();
+  await waitFor(() => expect(mockRequest).toHaveBeenCalledTimes(1));
+
+  await act(() => result.current.pay.mutateAsync({ creditId: id, input: { date: todayIso(), montantMillimes: 100_000 } }));
+
+  expect(mockRequest).toHaveBeenCalledTimes(1);
+  expect(mockSync).not.toHaveBeenCalled();
+});
+
 it('does not ask while there is nothing to remind of', async () => {
   mockRead.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
   await createStandaloneCredit(mockDb, kefi(null));
