@@ -56,6 +56,7 @@ describe('schema', () => {
       'credits',
       'fournisseurs',
       'paiements_credit',
+      'parametres',
       'rubriques',
       'sites_vente',
       'transactions',
