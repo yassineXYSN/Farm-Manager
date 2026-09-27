@@ -18,22 +18,25 @@ demoable state after each phase.
 - [x] Decide + set up state layer (React Query or context+hooks).
 
 ## Phase 1 — Data layer
-- [ ] All money stored as whole millimes (`INTEGER`, columns suffixed
+- [x] All money stored as whole millimes (`INTEGER`, columns suffixed
       `_millimes`), never REAL dinars — see `ARCHITECTURE.md` → "Data model".
-- [ ] `utils/currency.ts`: the single place that parses typed dinars into
+- [x] `utils/currency.ts`: the single place that parses typed dinars into
       millimes and formats millimes for display ("1 500,250 DT"). Unit-tested.
-- [ ] Create SQLite schema/migrations for all tables in `ARCHITECTURE.md` →
+- [x] Create SQLite schema/migrations for all tables in `ARCHITECTURE.md` →
       "Data model" (including the optional `apporteur` on `transactions`).
-- [ ] Build repository functions per module (`db/caisses.ts`, `db/ventes.ts`,
+- [x] Build repository functions per module (`db/caisses.ts`, `db/ventes.ts`,
       `db/approvisionnement.ts`, `db/credits.ts`, `db/rubriques.ts`).
-- [ ] Seed `rubriques` with the categories seen in `reference/caisse 2025 -
+- [x] Seed `rubriques` with the categories seen in `reference/caisse 2025 -
       2026.xlsx` (mazout, manœuvre, location, réparation et entretien,
       alimentation caisse, divers, etc.) as defaults, not hardcoded enums —
       spelling variants merged into one rubrique each, plus the extra
       "Répartition des dépenses" categories (open question 3).
-- [ ] Unit-test the running-solde calculation (order by date then id,
+- [x] Unit-test the running-solde calculation (order by date then id,
       cumulative sum) against a small fixture — this number is the whole
       point of the app, get it right and keep it right through edits/deletes.
+- [x] On-device check: Paramètres → "Vérifier la base de données" also replays
+      the solde / ventes / crédit scenarios on a scratch in-memory database
+      with the phone's own SQLite (6/6 on the Galaxy A34).
 
 ## Phase 2 — Caisses module
 - [ ] Caisses list screen (create/rename/delete a caisse).

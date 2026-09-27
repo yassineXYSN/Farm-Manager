@@ -23,11 +23,24 @@ export function ParametresScreen() {
         {check.isSuccess && (
           <View style={styles.result}>
             <Text style={styles.ok}>Base de données OK</Text>
-            <Text style={styles.line}>Écriture et lecture réussies (n° {check.data.id})</Text>
+            <Text style={styles.line}>Écriture et lecture réussies (n° {check.data.roundTrip.id})</Text>
             <Text style={styles.line}>
-              {check.data.totalPings} vérification(s) enregistrée(s) sur ce téléphone
+              {check.data.roundTrip.totalPings} vérification(s) enregistrée(s) sur ce téléphone
             </Text>
-            <Text style={styles.muted}>SQLite {check.data.sqliteVersion}</Text>
+            <Text style={styles.line}>
+              Contrôle des calculs : {check.data.checks.filter((c) => c.ok).length}/{check.data.checks.length} réussis
+            </Text>
+            {check.data.checks
+              .filter((c) => !c.ok)
+              .map((c) => (
+                <Text key={c.label} style={styles.error}>
+                  Échec : {c.label} — {c.detail}
+                </Text>
+              ))}
+            <Text style={styles.muted}>
+              Schéma v{check.data.info.schemaVersion} · {check.data.info.nbRubriques} rubriques · SQLite{' '}
+              {check.data.roundTrip.sqliteVersion}
+            </Text>
           </View>
         )}
         {check.isError && <Text style={styles.error}>Erreur : {check.error.message}</Text>}

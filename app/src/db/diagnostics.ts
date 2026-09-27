@@ -40,3 +40,15 @@ export async function runSqliteRoundTrip(db: Db, now = new Date()): Promise<Roun
 
   return { id: row.id, createdAt: row.created_at, totalPings: row.total, sqliteVersion: row.version };
 }
+
+export interface DatabaseInfo {
+  schemaVersion: number;
+  nbRubriques: number;
+}
+
+/** Shows at a glance whether the migrations ran on this phone. */
+export async function getDatabaseInfo(db: Db): Promise<DatabaseInfo> {
+  const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
+  const rubriques = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM rubriques', []);
+  return { schemaVersion: version?.user_version ?? 0, nbRubriques: rubriques?.count ?? 0 };
+}

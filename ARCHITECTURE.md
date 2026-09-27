@@ -69,13 +69,18 @@ gestion-ferme-app/
   app/                         # Expo app (app.json, App.tsx, etc.)
     src/
       db/                      # SQLite schema, migrations, repositories
-        schema.ts
-        migrations/
+        types.ts               # the Db interface repositories take (expo-sqlite or better-sqlite3 in Jest)
+        client.ts              # open + configure + migrate
+        migrate.ts             # PRAGMA user_version migration runner
+        migrations/            # 001_schema.ts, 002_seed_rubriques.ts, … (append only)
+        seed/rubriques.ts      # default rubriques + merged spelling variants
         caisses.ts
-        ventes.ts
-        approvisionnement.ts
-        credits.ts
+        transactions.ts        # caisse entries + running solde
         rubriques.ts
+        ventes.ts              # sites, clients, ventes, site totals
+        approvisionnement.ts   # fournisseurs, approvisionnements
+        credits.ts             # credits linked to ventes/appro, repayments
+        diagnostics.ts, selfTest.ts   # Paramètres → "Vérifier la base de données"
         backup.ts
       features/
         caisses/               # screens + components for the caisse module
