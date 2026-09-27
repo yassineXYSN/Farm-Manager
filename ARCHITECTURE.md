@@ -490,3 +490,20 @@ with the farmer and update this list.
    transfers by hand on both sides as he does now. *Ask:* whether the
    recette should be fed automatically from the Ventes totals, and whether a
    linked "virement entre caisses" is worth building.
+
+Raised by the Phase 5 walkthrough on the Galaxy A34 (2026-09-28):
+
+6. ⏳ **A reminder can arrive up to an hour late.** Android schedules the
+   credit reminders as inexact alarms (the app does not hold the exact-alarm
+   permission): the 08:00 reminder of a due date showed a window of
+   08:00–09:00 on the A34; short-range ones came within two minutes.
+   *Built as:* inexact. *Ask:* is "some time between 8 and 9" fine, or
+   should the app ask Android for exact alarms (a one-time "Alarmes et
+   rappels" permission the farmer would grant in the phone's settings)?
+7. ⏳ **The phone runs the development build.** The dev client loads the
+   app's code from Metro on this computer over USB, so the app only works
+   while Metro runs, and any code change reaches his phone at once — Phase
+   5's migrations reached it that way before the walkthrough's snapshot (no
+   harm: his data was intact). *Ask:* install a standalone release build
+   (code inside the APK, updated only when the son decides) now rather than
+   in Phase 9?
