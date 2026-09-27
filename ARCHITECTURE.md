@@ -89,7 +89,7 @@ gestion-ferme-app/
       components/              # shared UI (buttons, inputs, list rows...)
       utils/
         ocr/                   # field-extraction heuristics over raw OCR text
-        currency.ts             # dinar formatting helpers
+        currency.ts             # millimes <-> dinars: the only conversion point
         dates.ts
       types/
     assets/
@@ -102,63 +102,92 @@ IF NOT EXISTS, so the schema can evolve safely):
 
 ```
 caisses
-  id, nom, description, created_at
+  id, nom (unique), description nullable, created_at
 
 rubriques
-  id, nom, sens ['entree' | 'depense' | 'les_deux'], caisse_id (nullable = global)
+  id, nom, sens ['entree' | 'depense' | 'les_deux'], caisse_id (nullable = global),
+  created_at
 
 transactions
   id, caisse_id FK, date, designation, rubrique_id FK nullable,
-  entree REAL default 0, depense REAL default 0, note, photo_uri nullable,
-  created_at
+  entree_millimes INTEGER default 0, depense_millimes INTEGER default 0,
+  apporteur nullable,                    -- who put the money in: "association", "Amine", "Abouda"…
+  note nullable, photo_uri nullable, created_at
+  -- a row has an entrée or a dépense (or neither, for a memo line), never both
   -- solde is NOT stored; compute as a running sum ordered by (date, id)
   -- per caisse, so edits/deletes never leave a stale balance.
 
 sites_vente
-  id, nom, created_at
+  id, nom (unique), created_at
 
 clients
-  id, nom, telephone nullable
+  id, nom (unique), telephone nullable, created_at
 
 ventes
-  id, site_id FK, date, montant REAL, client_id FK nullable,
-  montant_credit REAL default 0, note, created_at
-  -- montant_credit > 0 spins up a linked row in `credits` (type='client')
+  id, site_id FK, date, montant_millimes INTEGER, client_id FK nullable,
+  montant_credit_millimes INTEGER default 0, note nullable, created_at
+  -- montant = full value of what was sold; montant_credit = the part not
+  -- paid on the day (0 ≤ credit ≤ montant). Cash on the day = montant − credit.
+  -- montant_credit > 0 requires a client and spins up a linked row in
+  -- `credits` (type='client'). Repayments are `paiements_credit` rows
+  -- against that credit — never a new vente.
 
 fournisseurs
-  id, nom, telephone nullable, adresse nullable
+  id, nom (unique), telephone nullable, adresse nullable, created_at
 
 approvisionnements
   id, source ['interne' | 'externe'],   -- "de notre société" / "hors société"
-  date, produit, quantite nullable, unite nullable, valeur REAL,
-  num_bon_livraison nullable, fournisseur_id FK nullable,
-  mode_paiement ['comptant' | 'credit'], photo_uri nullable,
-  ocr_raw_text nullable, created_at
-  -- mode_paiement = 'credit' spins up a linked row in `credits` (type='fournisseur')
+  date, produit, quantite REAL nullable, unite nullable,
+  valeur_millimes INTEGER, num_bon_livraison nullable, fournisseur_id FK nullable,
+  montant_credit_millimes INTEGER default 0,   -- 0 = comptant, = valeur = tout à crédit
+  photo_uri nullable, ocr_raw_text nullable, note nullable, created_at
+  -- montant_credit > 0 requires a fournisseur and spins up a linked row in
+  -- `credits` (type='fournisseur'). Replaces the earlier binary
+  -- mode_paiement column: CLAUDE.md requires that "any sale or procurement
+  -- entry can be partially or fully à crédit". The form can still offer a
+  -- comptant / crédit switch; "comptant" just means credit = 0.
 
 credits
   id, type ['client' | 'fournisseur'],
   contrepartie_nom,                      -- denormalized name snapshot at creation time
   client_id FK nullable, fournisseur_id FK nullable,
-  source_type ['vente' | 'approvisionnement'], source_id,
-  montant_total REAL, montant_paye REAL default 0,
+  source_type ['vente' | 'approvisionnement'], source_id,   -- unique pair
+  montant_total_millimes INTEGER, montant_paye_millimes INTEGER default 0,
   date_creation, date_echeance nullable,
   statut ['ouvert' | 'partiel' | 'solde'],
   created_at
 
 paiements_credit
-  id, credit_id FK, date, montant, note, created_at
+  id, credit_id FK, date, montant_millimes INTEGER, note nullable, created_at
 ```
 
 Notes:
+- **Money is stored as whole millimes (INTEGER), never as REAL dinars.**
+  1 DT = 1000 millimes, matching the 3-decimal `#,##0.000` format of his
+  sheets. Integer sums are exact, so the running solde can never drift by a
+  rounding error, however many rows a caisse has. Every money column ends in
+  `_millimes`. The only place that converts between millimes and what the
+  user sees or types is `src/utils/currency.ts` (parse "1 500,250" →
+  1500250; format 1500250 → "1 500,250 DT"). Screens and repositories never
+  divide or multiply by 1000 themselves; repositories reject non-integer
+  amounts.
+- Dates are `TEXT 'YYYY-MM-DD'` (a day, no time — his sheets never record a
+  time); `created_at` is an ISO timestamp.
 - `rubriques` and `fournisseurs`/`clients` are user-extensible lookup tables,
-  seeded with the categories/names visible in the reference Excel files
-  (e.g. "mazout", "manœuvre", "location", "réparation et entretien",
-  "alimentation caisse") but never hardcoded as an enum in code.
+  never hardcoded as an enum in code. The default rubriques are seeded once
+  by a migration (list and merged spelling variants in
+  `src/db/seed/rubriques.ts`), so a default he deletes stays deleted. A
+  rubrique still used by transactions cannot be deleted (rename it instead).
 - `statut` on `credits` is derived from `montant_paye` vs `montant_total` —
   keep it as a stored column for fast list filtering, but always recompute it
   in the same transaction that inserts a `paiements_credit` row, never let it
-  drift independently.
+  drift independently. A credit that already has payments cannot be deleted
+  or reduced below what was paid (the linked vente/approvisionnement is
+  protected the same way).
+- Site totals for Ventes, shown in this order on the site screen:
+  **Total ventes** = Σ montant (value sold), then **Total encaissé** =
+  Σ (montant − montant_credit) + Σ repayments on that site's credits (cash
+  actually collected — the figure his Excel "Total en dinars" tracked).
 - Every entity that can carry a photo (`transactions`, `approvisionnements`)
   stores a local file URI under the app's document directory, not the image
   bytes in SQLite.
@@ -302,45 +331,50 @@ Reproduce with `python scripts/inspect_reference.py`. What the two files in
   but not in his original three requested fields (produit, valeur, num bon
   de livraison).
 
-Raised by the reference workbooks (see "Reference workbooks" above). Each
-has a working assumption so the build keeps moving:
+Raised by the reference workbooks (see "Reference workbooks" above).
+**Points 1–5 are all ⏳ pending confirmation from the farmer.** The son
+approved building on these assumptions in the meantime; revisit each one
+with the farmer and update this list.
 
-- **Funding caisse vs project caisses.** In Excel, money comes in through
-  one "Alimentation caisse" sheet and goes out through per-project sheets,
-  so every project caisse has a negative solde. *Assumption:* keep the same
-  shape — separate caisses, negative soldes allowed — and add a consolidated
-  "Total caisses" (sum of every solde, the footer's 19.5 DT) to the
-  Accueil dashboard in Phase 7. *Ask:* is that consolidated figure the one he
-  actually watches?
-- **Who funded an entrée ("apporteur").** The `Caisse` sheet records who put
-  the money in (association / Amine / Abouda) in an unlabeled column, and
-  the footer totals it per person. The `transactions` table has nowhere to
-  put this. *Assumption:* add an optional `apporteur` text column to
-  `transactions` in Phase 1 (cheap, needed to reproduce those totals). The
-  partner profit split ("Part de chacun", "Bénéfice" ÷ 2, "Avances") is
-  **not** planned. *Ask:* do they want that split in the app?
-- **Transfers between ledgers.** Moving money from the grape recette into the
-  Alimentation caisse is typed twice today. *Assumption:* v1 keeps it manual
-  (an entrée in one caisse, a dépense in the other). A linked "virement entre
-  caisses" can come later if he wants it.
-- **Which rubriques to seed.** There are two lists: what he actually types
-  (with spelling variants) and the tidier list in the "Répartition des
-  dépenses" footers. *Assumption:* seed the typed ones with variants merged
-  (mazout/"mazout ", divers/"divert", Manœuvre/manœuvres, trailing spaces
-  dropped) plus the footer categories not already covered (Semences, Engrais,
-  Pesticides, Pièces de rechange, STEG, Transport, Construction, Palissage,
-  Plantation, Loyer, Frais moisson, Eau d'irrigation…). "manœuvre" and
-  "main-d'œuvre" stay separate since both are used in the same sheet.
-  *Ask:* let him prune the list once he sees it.
-- **What a vente's amount means.** Excel's "vente du jour" is cash received
-  (repayments included). The app model records a sale's full value
-  (`montant`) with the unpaid part in `montant_credit`, and repayments as
-  `paiements_credit` rows, so each number lives in one place. *Assumption:*
-  site screens show both "Total ventes" (value sold) and "Total encaissé"
-  (cash in, repayments included — the Excel figure). Free-text notes like
-  "après paiement ouvriers" go in `note`. *Ask:* which total he expects to
-  see first.
-- **`Depense recette`.** *Assumption:* no dedicated module; he creates a
-  caisse such as "Recette vente vignes" and records the distributions as
-  dépenses. *Ask:* whether the recette should instead be fed automatically
-  from the Ventes totals.
+1. ⏳ **Funding caisse vs project caisses.** In Excel, money comes in
+   through one "Alimentation caisse" sheet and goes out through per-project
+   sheets, so every project caisse has a negative solde. *Built as:* the same
+   shape — separate caisses, negative soldes allowed — plus a consolidated
+   "Total caisses" (sum of every solde, the footer's 19.5 DT) on the Accueil
+   dashboard in Phase 7. *Ask:* is that consolidated figure the one he
+   actually watches?
+2. ⏳ **Who funded an entrée ("apporteur") and the partner split.** The
+   `Caisse` sheet records who put the money in (association / Amine /
+   Abouda) in an unlabeled column, and the footer totals it per person.
+   *Built as:* an optional free-text `apporteur` column on `transactions`
+   (Phase 1). The partner profit split ("Part de chacun", "Bénéfice" ÷ 2,
+   "Avances") is **not built** — no screen until he confirms he wants it.
+   *Ask:* does he want the split in the app, and is free text right for the
+   apporteur or should it be a fixed list of partners?
+3. ⏳ **Rubrique names.** There are two lists: what he actually types (with
+   spelling variants) and the tidier list in the "Répartition des dépenses"
+   footers. *Built as:* one seeded rubrique per concept, with the variants
+   merged (e.g. mazout / Gasoil / Gazoil → "Mazout"; Manœuvre / manœuvres /
+   main-d'œuvre / Main d'oeuvre → "Manœuvre"; divers / divert / Achats
+   Divers → "Divers"), plus the footer categories he never typed (Semences,
+   Pesticides, Pièces de rechange, Frais moisson, Plantes, Plantation,
+   Sondage, Station, Loyer, Dépenses extra…) as defaults he can delete.
+   Full list and merges: `src/db/seed/rubriques.ts`. Note that
+   "main-d'œuvre" and "Manœuvre" are both used in the same `céréales` sheet
+   and are merged on the son's instruction. *Ask:* which defaults to delete,
+   whether any merge is wrong, and whether "électricité" should join "STEG".
+4. ⏳ **What a vente's amount means.** Excel's "vente du jour" is cash
+   received (repayments included). *Built as:* each vente records the full
+   value sold (`montant`) and the unpaid part (`montant_credit`); repayments
+   are `paiements_credit` rows against the linked credit, never new ventes.
+   The site screen shows **"Total ventes" first, then "Total encaissé"**
+   (value sold before cash collected — the son's call). Free-text notes like
+   "après paiement ouvriers" go in `note`. *Ask:* whether that order and
+   those two totals match how he reads his sheet.
+5. ⏳ **`Depense recette` and transfers between ledgers.** Moving money from
+   the grape recette into the Alimentation caisse is typed twice today.
+   *Built as:* no dedicated module; he creates a caisse such as "Recette
+   vente vignes", records the distributions as dépenses, and enters
+   transfers by hand on both sides as he does now. *Ask:* whether the
+   recette should be fed automatically from the Ventes totals, and whether a
+   linked "virement entre caisses" is worth building.

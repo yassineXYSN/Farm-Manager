@@ -18,13 +18,19 @@ demoable state after each phase.
 - [x] Decide + set up state layer (React Query or context+hooks).
 
 ## Phase 1 — Data layer
+- [ ] All money stored as whole millimes (`INTEGER`, columns suffixed
+      `_millimes`), never REAL dinars — see `ARCHITECTURE.md` → "Data model".
+- [ ] `utils/currency.ts`: the single place that parses typed dinars into
+      millimes and formats millimes for display ("1 500,250 DT"). Unit-tested.
 - [ ] Create SQLite schema/migrations for all tables in `ARCHITECTURE.md` →
-      "Data model".
+      "Data model" (including the optional `apporteur` on `transactions`).
 - [ ] Build repository functions per module (`db/caisses.ts`, `db/ventes.ts`,
       `db/approvisionnement.ts`, `db/credits.ts`, `db/rubriques.ts`).
 - [ ] Seed `rubriques` with the categories seen in `reference/caisse 2025 -
       2026.xlsx` (mazout, manœuvre, location, réparation et entretien,
-      alimentation caisse, divers, etc.) as defaults, not hardcoded enums.
+      alimentation caisse, divers, etc.) as defaults, not hardcoded enums —
+      spelling variants merged into one rubrique each, plus the extra
+      "Répartition des dépenses" categories (open question 3).
 - [ ] Unit-test the running-solde calculation (order by date then id,
       cumulative sum) against a small fixture — this number is the whole
       point of the app, get it right and keep it right through edits/deletes.
@@ -40,8 +46,11 @@ demoable state after each phase.
 ## Phase 3 — Ventes module
 - [ ] Sites de vente list (create/rename/delete a site).
 - [ ] Site detail: daily sales list with running totals (mirrors "Total en
-      dinars" column from the reference file).
-- [ ] Add sale entry: montant, optional credit portion + client name/picker.
+      dinars" column from the reference file). Show **"Total ventes"** first,
+      then **"Total encaissé"** (cash collected, repayments included).
+- [ ] Add sale entry: montant (full value sold), optional credit portion +
+      client name/picker. Repayments are recorded against the linked credit,
+      not as a new vente.
 - [ ] Confirm a credit-bearing sale correctly creates a linked row in
       `credits` (type='client').
 
@@ -50,7 +59,9 @@ demoable state after each phase.
       UI, filtered by `source`.
 - [ ] Add/edit entry form: date, produit, quantité/unité (optional), valeur,
       num bon de livraison, fournisseur (picker with inline add), mode de
-      paiement (comptant/crédit) with due date if crédit.
+      paiement (comptant/crédit) with due date if crédit. Crédit can be
+      partial (an amount paid up front, the rest à crédit) — stored as
+      `montant_credit_millimes`, comptant = 0.
 - [ ] Confirm a credit-bearing entry correctly creates a linked row in
       `credits` (type='fournisseur').
 
