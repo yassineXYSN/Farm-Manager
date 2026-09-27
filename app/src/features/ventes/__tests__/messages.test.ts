@@ -1,6 +1,5 @@
-import type { CreditStatut } from '../../../db/credits';
 import { formatDinars } from '../../../utils/currency';
-import { messageSupprimerSite, messageSupprimerVente, statutCreditLabel } from '../messages';
+import { messageSupprimerSite, messageSupprimerVente } from '../messages';
 
 describe('messageSupprimerVente', () => {
   it.each([
@@ -35,10 +34,4 @@ describe('messageSupprimerSite', () => {
   ])('reads well for %j', ([nbVentes, nbCredits, nbRemboursements], message) => {
     expect(messageSupprimerSite('Mehrine', { nbVentes, nbCredits, nbRemboursements })).toBe(message);
   });
-});
-
-it('names the state of a credit in his words', () => {
-  const statuts: CreditStatut[] = ['ouvert', 'partiel', 'solde'];
-
-  expect(statuts.map(statutCreditLabel)).toEqual(['À payer', 'Partiellement payé', 'Payé']);
 });

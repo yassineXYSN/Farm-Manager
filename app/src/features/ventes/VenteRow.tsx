@@ -6,7 +6,7 @@ import type { VenteLigne } from '../../db/ventes';
 import { colors, fontSize, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { formatDateFr } from '../../utils/dates';
-import { statutCreditLabel } from './messages';
+import { statutCreditLabel } from '../credits/messages';
 
 interface Props {
   item: VenteLigne;
