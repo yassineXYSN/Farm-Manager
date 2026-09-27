@@ -4,6 +4,9 @@ import { ApproFormScreen } from '../features/approvisionnement/ApproFormScreen';
 import { CaisseDetailScreen } from '../features/caisses/CaisseDetailScreen';
 import { CaisseFormScreen } from '../features/caisses/CaisseFormScreen';
 import { TransactionFormScreen } from '../features/caisses/TransactionFormScreen';
+import { CreditDetailScreen } from '../features/credits/CreditDetailScreen';
+import { CreditFormScreen } from '../features/credits/CreditFormScreen';
+import { PaiementFormScreen } from '../features/credits/PaiementFormScreen';
 import { RubriquesScreen } from '../features/rubriques/RubriquesScreen';
 import { ParametresScreen } from '../features/settings/ParametresScreen';
 import { StatistiquesScreen } from '../features/stats/StatistiquesScreen';
@@ -54,6 +57,20 @@ export function RootNavigator() {
         component={ApproFormScreen}
         options={({ route }) => ({
           title: route.params.approId === undefined ? 'Nouvel approvisionnement' : "Modifier l'achat",
+        })}
+      />
+      {/* The person's name replaces this title once loaded. */}
+      <Stack.Screen name="CreditDetail" component={CreditDetailScreen} options={{ title: 'Crédit' }} />
+      <Stack.Screen
+        name="CreditForm"
+        component={CreditFormScreen}
+        options={({ route }) => ({ title: route.params.creditId === undefined ? 'Nouveau crédit' : 'Modifier le crédit' })}
+      />
+      <Stack.Screen
+        name="PaiementForm"
+        component={PaiementFormScreen}
+        options={({ route }) => ({
+          title: route.params.paiementId === undefined ? 'Nouveau paiement' : 'Modifier le paiement',
         })}
       />
     </Stack.Navigator>

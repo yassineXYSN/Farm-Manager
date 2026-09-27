@@ -31,6 +31,11 @@ export type RootStackParamList = {
   VenteForm: { siteId: number; venteId?: number };
   /** No approId = a new purchase, on the side given by `source`. */
   ApproForm: { source: SourceAppro; approId?: number };
+  CreditDetail: { creditId: number };
+  /** A standalone credit; no creditId = a new one. */
+  CreditForm: { creditId?: number };
+  /** No paiementId = a new payment on that credit. */
+  PaiementForm: { creditId: number; paiementId?: number };
 };
 
 declare global {
