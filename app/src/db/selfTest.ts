@@ -1,6 +1,9 @@
 import { createApprovisionnement } from './approvisionnement';
 import { createCaisse } from './caisses';
-import { listCredits, recordPaiement } from './credits';
+import { configureDatabase } from './client';
+import { createStandaloneCredit, getCredit, listCredits, recordPaiement } from './credits';
+import { migrate } from './migrate';
+import { MIGRATIONS } from './migrations';
 import { listRubriques } from './rubriques';
 import { createTransaction, listTransactions } from './transactions';
 import type { Db } from './types';
@@ -16,6 +19,9 @@ const DT = 1000;
 
 const same = (actual: unknown, expected: unknown) => JSON.stringify(actual) === JSON.stringify(expected);
 
+const result = (label: string, actual: unknown, expected: unknown): SelfTestCheck =>
+  same(actual, expected) ? { label, ok: true } : { label, ok: false, detail: `${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}` };
+
 /**
  * Replays known scenarios through the real repositories and compares with the
  * expected numbers. Meant for a scratch database: on the phone it proves the
@@ -26,7 +32,7 @@ export async function runSelfTest(db: Db): Promise<SelfTestCheck[]> {
   const check = async (label: string, run: () => Promise<[unknown, unknown]>) => {
     try {
       const [actual, expected] = await run();
-      checks.push(same(actual, expected) ? { label, ok: true } : { label, ok: false, detail: `${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}` });
+      checks.push(result(label, actual, expected));
     } catch (error) {
       checks.push({ label, ok: false, detail: String(error) });
     }
@@ -104,5 +110,58 @@ export async function runSelfTest(db: Db): Promise<SelfTestCheck[]> {
     return [[credit.statut, after.statut, after.resteMillimes], ['ouvert', 'solde', 0]];
   });
 
+  await check('Crédit hors vente payé en deux fois', async () => {
+    const id = await createStandaloneCredit(db, {
+      type: 'client',
+      nom: 'Autotest personne',
+      montantMillimes: 1000 * DT,
+      motif: 'avance',
+      date: '2026-09-01',
+    });
+    await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 400 * DT });
+    const partiel = (await getCredit(db, id))?.credit;
+    await recordPaiement(db, id, { date: '2026-09-20', montantMillimes: 600 * DT });
+    const solde = (await getCredit(db, id))?.credit;
+    return [
+      [partiel?.statut, solde?.statut, solde?.resteMillimes, solde?.sourceType],
+      ['partiel', 'solde', 0, null],
+    ];
+  });
+
   return checks;
+}
+
+/**
+ * Replays migration 4 (the credits rebuild, decision R2) on a fresh database
+ * holding a credit with a repayment — the case that fails with foreign keys
+ * on — so the phone proves it with its own SQLite, whatever its own data.
+ */
+export async function checkCreditsRebuild(db: Db): Promise<SelfTestCheck> {
+  const label = 'Migration des crédits avec paiements';
+  try {
+    await configureDatabase(db);
+    await migrate(db, MIGRATIONS.slice(0, 3));
+    // Version 3's SQL: a credit sale of 1 700 DT with 700 DT repaid.
+    await db.execAsync(`
+      INSERT INTO sites_vente (id, nom, created_at) VALUES (1, 'Autotest site', '2026-09-27');
+      INSERT INTO clients (id, nom, created_at) VALUES (1, 'Autotest client', '2026-09-27');
+      INSERT INTO ventes (id, site_id, date, montant_millimes, client_id, montant_credit_millimes, created_at)
+        VALUES (1, 1, '2026-08-22', 1700000, 1, 1700000, '2026-09-27');
+      INSERT INTO credits (id, type, contrepartie_nom, client_id, source_type, source_id,
+                           montant_total_millimes, montant_paye_millimes, date_creation, statut, created_at)
+        VALUES (1, 'client', 'Autotest client', 1, 'vente', 1, 1700000, 700000, '2026-08-22', 'partiel', '2026-09-27');
+      INSERT INTO paiements_credit (id, credit_id, date, montant_millimes, created_at)
+        VALUES (1, 1, '2026-08-27', 700000, '2026-09-27');
+    `);
+    await migrate(db, MIGRATIONS);
+    const credit = await getCredit(db, 1);
+    const broken = await db.getAllAsync('PRAGMA foreign_key_check', []);
+    return result(
+      label,
+      [credit?.credit.montantPayeMillimes, credit?.credit.statut, credit?.paiements.length, broken.length],
+      [700 * DT, 'partiel', 1, 0],
+    );
+  } catch (error) {
+    return { label, ok: false, detail: String(error) };
+  }
 }

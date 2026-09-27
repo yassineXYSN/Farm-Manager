@@ -3,7 +3,7 @@ import { openDatabaseAsync } from 'expo-sqlite';
 
 import { initDatabase } from '../../db/client';
 import { getDatabaseInfo, runSqliteRoundTrip } from '../../db/diagnostics';
-import { runSelfTest } from '../../db/selfTest';
+import { checkCreditsRebuild, runSelfTest } from '../../db/selfTest';
 import { useDb } from '../../db/useDb';
 
 export function useDatabaseCheck() {
@@ -12,13 +12,17 @@ export function useDatabaseCheck() {
     mutationFn: async () => {
       const roundTrip = await runSqliteRoundTrip(db);
       const info = await getDatabaseInfo(db);
-      // The calculation checks run on a throwaway in-memory database, never on his data.
+      // The calculation checks run on throwaway in-memory databases, never on his data.
       const scratch = await openDatabaseAsync(':memory:');
+      const beforeRebuild = await openDatabaseAsync(':memory:');
       try {
         await initDatabase(scratch);
-        return { roundTrip, info, checks: await runSelfTest(scratch) };
+        const checks = await runSelfTest(scratch);
+        checks.push(await checkCreditsRebuild(beforeRebuild));
+        return { roundTrip, info, checks };
       } finally {
         await scratch.closeAsync();
+        await beforeRebuild.closeAsync();
       }
     },
   });
