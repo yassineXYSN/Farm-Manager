@@ -2,6 +2,7 @@ import type { Rubrique } from '../../../db/rubriques';
 import type { Transaction } from '../../../db/transactions';
 import {
   dropMissingRubrique,
+  dropMissingRubriqueFilter,
   emptyTransactionForm,
   fromTransaction,
   isFilterActive,
@@ -179,6 +180,26 @@ it('keeps the type and date for the next entry and clears the rest', () => {
   };
 
   expect(nextAfterSave(filled)).toEqual(emptyTransactionForm('entree', '2026-01-05'));
+});
+
+describe('dropMissingRubriqueFilter', () => {
+  const rubriques: Rubrique[] = [{ id: 1, nom: 'Mazout', sens: 'depense', caisseId: null }];
+
+  it('goes back to every rubrique when the filtered one was deleted or merged away', () => {
+    expect(dropMissingRubriqueFilter({ rubriqueId: 9, from: '2026-01-01' }, rubriques)).toEqual({
+      rubriqueId: undefined,
+      from: '2026-01-01',
+    });
+  });
+
+  it('keeps a rubrique that still exists, "sans rubrique" and no filter as they are', () => {
+    const mazout = { rubriqueId: 1 };
+    const sans = { rubriqueId: null };
+    const none = {};
+    expect(dropMissingRubriqueFilter(mazout, rubriques)).toBe(mazout);
+    expect(dropMissingRubriqueFilter(sans, rubriques)).toBe(sans);
+    expect(dropMissingRubriqueFilter(none, rubriques)).toBe(none);
+  });
 });
 
 describe('isFilterActive', () => {

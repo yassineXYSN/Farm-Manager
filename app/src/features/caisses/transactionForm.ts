@@ -94,6 +94,18 @@ export function nextAfterSave(state: TransactionFormState): TransactionFormState
   return emptyTransactionForm(state.type, state.date);
 }
 
+/**
+ * Goes back to every rubrique when the filtered one no longer exists (deleted
+ * or merged away from the Rubriques screen); "sans rubrique" is kept.
+ */
+export function dropMissingRubriqueFilter(filter: TransactionFilter, rubriques: Rubrique[]): TransactionFilter {
+  const { rubriqueId } = filter;
+  if (rubriqueId === undefined || rubriqueId === null || rubriques.some((rubrique) => rubrique.id === rubriqueId)) {
+    return filter;
+  }
+  return { ...filter, rubriqueId: undefined };
+}
+
 export function isFilterActive(filter: TransactionFilter): boolean {
   return filter.rubriqueId !== undefined || Boolean(filter.from) || Boolean(filter.to);
 }

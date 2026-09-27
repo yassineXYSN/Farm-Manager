@@ -23,7 +23,7 @@ import { errorMessage } from '../../utils/errors';
 import { useCaisse, useRubriques, useTransactions } from './queries';
 import { RubriquePicker } from './RubriquePicker';
 import { TransactionRow } from './TransactionRow';
-import { isFilterActive, sumTransactions } from './transactionForm';
+import { dropMissingRubriqueFilter, isFilterActive, sumTransactions } from './transactionForm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaisseDetail'>;
 
@@ -50,6 +50,14 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
       ),
     });
   }, [navigation, caisse.data?.nom, caisseId]);
+
+  // The filtered rubrique may be deleted or merged away from the Rubriques screen.
+  useEffect(() => {
+    if (rubriques.data) {
+      const current = rubriques.data;
+      setFilter((filter) => dropMissingRubriqueFilter(filter, current));
+    }
+  }, [rubriques.data]);
 
   // Deleted from elsewhere while this screen was open underneath.
   useEffect(() => {
