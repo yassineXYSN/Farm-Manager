@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ErrorText } from '../../components/ErrorText';
@@ -58,8 +58,14 @@ function NewRubrique({ onCreate, onManage }: { onCreate: (nom: string) => Promis
   const [nom, setNom] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  // Set synchronously: a quick double tap on "Ajouter" must not create twice.
+  const adding = useRef(false);
 
   const add = async () => {
+    if (adding.current) {
+      return;
+    }
+    adding.current = true;
     setBusy(true);
     setError(undefined);
     try {
@@ -68,6 +74,7 @@ function NewRubrique({ onCreate, onManage }: { onCreate: (nom: string) => Promis
     } catch (e) {
       setError(errorMessage(e));
     } finally {
+      adding.current = false;
       setBusy(false);
     }
   };

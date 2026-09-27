@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
@@ -46,6 +46,9 @@ export function RubriquesScreen() {
   const [selected, setSelected] = useState<RubriqueAvecUsage | null>(null);
   const [sens, setSens] = useState<Sens>('depense');
   const [promptError, setPromptError] = useState<string>();
+  // Set synchronously on the first tap: a quick double tap on "Ajouter" or
+  // "Renommer" must not run twice (the second would fail with "existe déjà").
+  const acting = useRef(false);
 
   if (rubriques.isPending) {
     return <Loading />;
@@ -94,25 +97,29 @@ export function RubriquesScreen() {
     }
   };
 
-  const onRename = async (nom: string) => {
-    if (!selected) {
+  const once = async (task: () => Promise<unknown>) => {
+    if (acting.current) {
       return;
     }
+    acting.current = true;
     try {
-      await rename.mutateAsync({ id: selected.id, nom });
+      await task();
       close();
     } catch (e) {
       setPromptError(errorMessage(e));
+    } finally {
+      acting.current = false;
     }
   };
 
-  const onCreate = async (nom: string) => {
-    try {
-      await create.mutateAsync({ nom, sens });
-      close();
-    } catch (e) {
-      setPromptError(errorMessage(e));
+  const onRename = (nom: string) => {
+    if (selected) {
+      void once(() => rename.mutateAsync({ id: selected.id, nom }));
     }
+  };
+
+  const onCreate = (nom: string) => {
+    void once(() => create.mutateAsync({ nom, sens }));
   };
 
   return (
