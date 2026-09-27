@@ -1,9 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Image,
-  Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +15,7 @@ import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
 import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
+import { PhotoField } from '../../components/PhotoField';
 import { PickerField } from '../../components/PickerField';
 import { RecordUnavailable } from '../../components/RecordUnavailable';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
@@ -30,7 +28,6 @@ import { colors, fontSize, radius, spacing } from '../../theme';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
-import { pickPhoto } from '../../utils/photos';
 import { suggestions } from '../../utils/suggestions';
 import {
   useApporteurs,
@@ -118,7 +115,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
   const [saveError, setSaveError] = useState<string>();
   const [savedMessage, setSavedMessage] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [viewerOpen, setViewerOpen] = useState(false);
   const scroll = useRef<ScrollView>(null);
   // Set synchronously on the first tap: React Query reports "pending" a tick
   // later, and a quick double tap must not save the entry twice.
@@ -214,13 +210,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
     }
   };
 
-  const takePhoto = async (source: 'camera' | 'galerie') => {
-    const uri = await pickPhoto(source);
-    if (uri) {
-      update({ photoUri: uri });
-    }
-  };
-
   return (
     <KeyboardAwareScreen>
       <ScrollView
@@ -281,21 +270,7 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
 
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
 
-        <View style={styles.group}>
-          <Text style={styles.label}>Photo du reçu (facultatif)</Text>
-          {form.photoUri ? (
-            <View style={styles.photoRow}>
-              <Pressable onPress={() => setViewerOpen(true)} accessibilityRole="imagebutton" accessibilityLabel="Voir la photo en grand">
-                <Image source={{ uri: form.photoUri }} style={styles.thumbnail} />
-              </Pressable>
-              <Chip icon="close" label="Retirer la photo" onPress={() => update({ photoUri: null })} />
-            </View>
-          ) : null}
-          <View style={styles.chips}>
-            <Chip icon="camera-outline" label={form.photoUri ? 'Reprendre' : 'Appareil photo'} onPress={() => takePhoto('camera')} />
-            <Chip icon="image-outline" label="Galerie" onPress={() => takePhoto('galerie')} />
-          </View>
-        </View>
+        <PhotoField label="Photo du reçu (facultatif)" value={form.photoUri} onChange={(photoUri) => update({ photoUri })} />
 
         {saveError ? <ErrorText message={saveError} /> : null}
 
@@ -335,14 +310,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
         }}
       />
 
-      <Modal visible={viewerOpen} animationType="fade" onRequestClose={() => setViewerOpen(false)} statusBarTranslucent>
-        <View style={styles.viewer}>
-          {form.photoUri ? <Image source={{ uri: form.photoUri }} style={styles.viewerImage} resizeMode="contain" /> : null}
-          <View style={[styles.viewerFooter, { paddingBottom: spacing.xl + bottomInset }]}>
-            <BigButton label="Fermer" variant="secondary" onPress={() => setViewerOpen(false)} />
-          </View>
-        </View>
-      </Modal>
     </KeyboardAwareScreen>
   );
 }
@@ -350,7 +317,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
 const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl },
   group: { gap: spacing.sm },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   saved: {
     fontSize: fontSize.body,
@@ -360,9 +326,4 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     padding: spacing.md,
   },
-  photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  thumbnail: { width: 120, height: 160, borderRadius: radius, backgroundColor: colors.border },
-  viewer: { flex: 1, backgroundColor: '#000000' },
-  viewerImage: { flex: 1 },
-  viewerFooter: { padding: spacing.md, paddingBottom: spacing.xl },
 });
