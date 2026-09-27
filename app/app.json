@@ -25,7 +25,15 @@
     },
     "plugins": [
       "expo-sqlite",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pour joindre la photo d'un reçu ou d'une facture à une opération.",
+          "cameraPermission": "Pour photographier un reçu ou une facture.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "gestionferme"
   }
