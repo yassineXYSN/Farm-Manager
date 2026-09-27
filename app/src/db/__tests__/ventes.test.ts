@@ -1,4 +1,5 @@
 import { createMigratedTestDb, type TestDb } from '../../test-utils/createMigratedTestDb';
+import { formatDinars } from '../../utils/currency';
 import { getCredit, listCredits, recordPaiement } from '../credits';
 import { DomainError } from '../errors';
 import {
@@ -157,7 +158,11 @@ describe('ventes', () => {
     const [credit] = await listCredits(db);
     await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
 
-    await expect(updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1700 * DT })).rejects.toThrow(DomainError);
+    await expect(updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1700 * DT })).rejects.toThrow(
+      new DomainError(
+        `Des remboursements ont déjà été reçus sur ce crédit (${formatDinars(1000 * DT)}) : il ne peut plus être retiré.`,
+      ),
+    );
     expect(await count('paiements_credit')).toBe(1);
   });
 

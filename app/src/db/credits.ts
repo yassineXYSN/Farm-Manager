@@ -55,9 +55,6 @@ export interface CreditSpec {
   dateEcheance: string | null;
 }
 
-const REMBOURSEMENTS_PROTEGES =
-  "Des remboursements sont déjà enregistrés sur ce crédit. Supprimez-les d'abord depuis Crédits.";
-
 async function findForSource(db: Db, source: CreditSource) {
   return db.getFirstAsync<{ id: number; paye: number }>(
     'SELECT id, montant_paye_millimes AS paye FROM credits WHERE source_type = ? AND source_id = ?',
@@ -128,7 +125,11 @@ export async function removeCreditForSource(db: Db, source: CreditSource): Promi
     return;
   }
   if (existing.paye > 0) {
-    throw new DomainError(REMBOURSEMENTS_PROTEGES);
+    // An edit never drops repayments already received; only deleting the entry
+    // itself does, after a confirmation that names them (R6).
+    throw new DomainError(
+      `Des remboursements ont déjà été reçus sur ce crédit (${formatDinars(existing.paye)}) : il ne peut plus être retiré.`,
+    );
   }
   await db.runAsync('DELETE FROM credits WHERE id = ?', [existing.id]);
 }
