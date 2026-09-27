@@ -7,9 +7,10 @@ interface Props {
   millimes: number;
   /**
    * entree = "+1 500,000 DT" in green, depense = "−1 500,000 DT" in red,
-   * solde = the signed balance, red only when negative.
+   * solde = the signed balance, red only when negative,
+   * vente = a sale's value, in green without a sign.
    */
-  kind: 'entree' | 'depense' | 'solde';
+  kind: 'entree' | 'depense' | 'solde' | 'vente';
   style?: StyleProp<TextStyle>;
 }
 
@@ -17,7 +18,11 @@ export function Amount({ millimes, kind, style }: Props) {
   const text =
     kind === 'entree' ? `+${formatDinars(millimes)}` : kind === 'depense' ? `−${formatDinars(millimes)}` : formatDinars(millimes);
   const color =
-    kind === 'entree' ? colors.success : kind === 'depense' || millimes < 0 ? colors.danger : colors.text;
+    kind === 'entree' || kind === 'vente'
+      ? colors.success
+      : kind === 'depense' || millimes < 0
+        ? colors.danger
+        : colors.text;
   return <Text style={[styles.amount, { color }, style]}>{text}</Text>;
 }
 
