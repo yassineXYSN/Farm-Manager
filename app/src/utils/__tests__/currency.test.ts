@@ -42,8 +42,8 @@ describe('formatDinars', () => {
     expect(formatDinars(1_500_250)).toBe(`1${NBSP}500,250${NBSP}DT`);
   });
 
-  it('keeps the sign of a negative solde', () => {
-    expect(formatDinars(-162_886_000)).toBe(`-162${NBSP}886,000${NBSP}DT`);
+  it('keeps the sign of a negative solde, with the same minus sign as a dépense (−, not -)', () => {
+    expect(formatDinars(-162_886_000)).toBe(`−162${NBSP}886,000${NBSP}DT`);
   });
 
   it('formats zero and sub-dinar amounts', () => {

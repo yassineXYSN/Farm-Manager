@@ -29,7 +29,8 @@ export function formatDinars(millimes: number, { unit = true }: { unit?: boolean
   if (!Number.isInteger(millimes)) {
     throw new Error(`formatDinars expects whole millimes, got ${millimes}`);
   }
-  const sign = millimes < 0 ? '-' : '';
+  // The typographic minus, the same sign the screens put before a dépense.
+  const sign = millimes < 0 ? '−' : '';
   const absolute = Math.abs(millimes);
   const whole = Math.floor(absolute / MILLIMES_PER_DINAR)
     .toString()
