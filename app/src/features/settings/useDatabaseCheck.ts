@@ -14,7 +14,8 @@ export function useDatabaseCheck() {
       const info = await getDatabaseInfo(db);
       // The calculation checks run on throwaway in-memory databases, never on his data.
       const scratch = await openDatabaseAsync(':memory:');
-      const beforeRebuild = await openDatabaseAsync(':memory:');
+      // A new connection: expo-sqlite would otherwise hand back `scratch`, already migrated.
+      const beforeRebuild = await openDatabaseAsync(':memory:', { useNewConnection: true });
       try {
         await initDatabase(scratch);
         const checks = await runSelfTest(scratch);
