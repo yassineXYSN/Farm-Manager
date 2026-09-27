@@ -3,27 +3,39 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, minTouchSize, radius, spacing } from '../theme';
 
+type Variant = 'primary' | 'secondary' | 'danger';
+
 interface Props {
   label: string;
   onPress: () => void;
   icon?: keyof typeof MaterialCommunityIcons.glyphMap;
   disabled?: boolean;
+  /** primary = filled green; secondary = outlined green; danger = outlined red (delete actions). */
+  variant?: Variant;
 }
 
-export function BigButton({ label, onPress, icon, disabled }: Props) {
+const foreground: Record<Variant, string> = {
+  primary: colors.onPrimary,
+  secondary: colors.primary,
+  danger: colors.danger,
+};
+
+export function BigButton({ label, onPress, icon, disabled, variant = 'primary' }: Props) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [
         styles.button,
-        pressed && styles.pressed,
+        styles[variant],
+        pressed && (variant === 'primary' ? styles.primaryPressed : styles.outlinedPressed),
         disabled && styles.disabled,
       ]}
     >
-      {icon && <MaterialCommunityIcons name={icon} size={24} color={colors.onPrimary} />}
-      <Text style={styles.label}>{label}</Text>
+      {icon && <MaterialCommunityIcons name={icon} size={24} color={foreground[variant]} />}
+      <Text style={[styles.label, { color: foreground[variant] }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -38,9 +50,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     borderRadius: radius,
-    backgroundColor: colors.primary,
   },
-  pressed: { backgroundColor: colors.primaryPressed },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.primary },
+  danger: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.danger },
+  primaryPressed: { backgroundColor: colors.primaryPressed },
+  outlinedPressed: { backgroundColor: colors.surfacePressed },
   disabled: { opacity: 0.5 },
-  label: { fontSize: fontSize.body, fontWeight: '600', color: colors.onPrimary },
+  label: { fontSize: fontSize.body, fontWeight: '600', textAlign: 'center' },
 });
