@@ -241,7 +241,9 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
 
         {/* What is owed on the saved sale; hidden once switched to Comptant, which would contradict it. */}
-        {credit && original && original.creditId !== null ? <CreditState vente={original} /> : null}
+        {credit && original && original.creditId !== null ? (
+          <CreditState vente={original} onOpen={(creditId) => navigation.navigate('CreditDetail', { creditId })} />
+        ) : null}
 
         {saveError ? <ErrorText message={saveError} /> : null}
 
@@ -262,15 +264,19 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   );
 }
 
-/** Read-only in Phase 3: repayments are recorded from the Crédits screens (Phase 5). */
-function CreditState({ vente }: { vente: Vente }) {
+/** What is still owed on the sale; repayments are recorded on its credit, in the Crédits screens. */
+function CreditState({ vente, onOpen }: { vente: Vente; onOpen: (creditId: number) => void }) {
   const paye = vente.creditPayeMillimes ?? 0;
+  const { creditId } = vente;
   return (
     <View style={styles.creditState}>
       <Text style={styles.creditStateText}>
         Reste à payer : {formatDinars(vente.creditResteMillimes ?? 0)}
         {paye > 0 ? ` · déjà remboursé : ${formatDinars(paye)}` : ''}
       </Text>
+      {creditId !== null ? (
+        <BigButton variant="secondary" icon="handshake-outline" label="Voir le crédit" onPress={() => onOpen(creditId)} />
+      ) : null}
     </View>
   );
 }
@@ -293,6 +299,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     backgroundColor: colors.surface,
     padding: spacing.md,
+    gap: spacing.md,
   },
   creditStateText: { fontSize: fontSize.body, fontWeight: '600', color: colors.danger },
 });

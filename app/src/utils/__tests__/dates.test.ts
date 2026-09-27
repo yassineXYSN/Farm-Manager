@@ -1,4 +1,20 @@
-import { daysBetween, formatDateFr, isIsoDate, isoToLocalDate, localDateTime, todayIso, yesterdayIso } from '../dates';
+import {
+  daysBetween,
+  formatDateFr,
+  formatHeure,
+  isIsoDate,
+  isoToLocalDate,
+  localDateTime,
+  todayIso,
+  yesterdayIso,
+} from '../dates';
+
+describe('formatHeure', () => {
+  it('writes a time of day as the phone shows it, on 24 hours', () => {
+    expect(formatHeure(8, 0)).toBe('08:00');
+    expect(formatHeure(21, 5)).toBe('21:05');
+  });
+});
 
 describe('daysBetween', () => {
   it('counts whole days forward and back, across months and a clock change', () => {

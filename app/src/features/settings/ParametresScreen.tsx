@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
 import { colors, fontSize, radius, spacing } from '../../theme';
+import { RappelsCard } from './RappelsCard';
 import { useDatabaseCheck } from './useDatabaseCheck';
 
 export function ParametresScreen() {
@@ -20,6 +21,7 @@ export function ParametresScreen() {
           onPress={() => navigation.navigate('Rubriques')}
         />
       </View>
+      <RappelsCard />
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Base de données</Text>
         <Text style={styles.muted}>

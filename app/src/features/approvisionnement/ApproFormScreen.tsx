@@ -305,7 +305,9 @@ function ApproForm({ original, initial, navigation }: FormProps) {
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
 
         {/* What is owed on the saved purchase; hidden once switched to Comptant, which would contradict it. */}
-        {credit && original && original.creditId !== null ? <CreditState achat={original} /> : null}
+        {credit && original && original.creditId !== null ? (
+          <CreditState achat={original} onOpen={(creditId) => navigation.navigate('CreditDetail', { creditId })} />
+        ) : null}
 
         {saveError ? <ErrorText message={saveError} /> : null}
 
@@ -326,15 +328,19 @@ function ApproForm({ original, initial, navigation }: FormProps) {
   );
 }
 
-/** Read-only until Phase 5: payments to the supplier are recorded from the Crédits screens. */
-function CreditState({ achat }: { achat: ApprovisionnementLigne }) {
+/** What is still owed on the purchase; payments to the supplier are recorded on its credit, in the Crédits screens. */
+function CreditState({ achat, onOpen }: { achat: ApprovisionnementLigne; onOpen: (creditId: number) => void }) {
   const paye = achat.creditPayeMillimes ?? 0;
+  const { creditId } = achat;
   return (
     <View style={styles.creditState}>
       <Text style={styles.creditStateText}>
         Reste à payer : {formatDinars(achat.creditResteMillimes ?? 0)}
         {paye > 0 ? ` · déjà payé : ${formatDinars(paye)}` : ''}
       </Text>
+      {creditId !== null ? (
+        <BigButton variant="secondary" icon="handshake-outline" label="Voir le crédit" onPress={() => onOpen(creditId)} />
+      ) : null}
     </View>
   );
 }
@@ -359,6 +365,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     backgroundColor: colors.surface,
     padding: spacing.md,
+    gap: spacing.md,
   },
   creditStateText: { fontSize: fontSize.body, fontWeight: '600', color: colors.danger },
 });

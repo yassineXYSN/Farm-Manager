@@ -50,3 +50,8 @@ export function localDateTime(isoDate: string, heure: number, minute: number, of
   const [year, month, day] = isoDate.split('-').map(Number);
   return new Date(year, month - 1, day + offsetDays, heure, minute);
 }
+
+/** 8, 0 → '08:00': a time of day on 24 hours, as the phone shows it. */
+export function formatHeure(heure: number, minute: number): string {
+  return `${pad(heure)}:${pad(minute)}`;
+}

@@ -1,7 +1,7 @@
 import type { RappelSettings } from '../../../db/parametres';
 import { formatDinars } from '../../../utils/currency';
 import { makeCredit } from '../../../test-utils/makeCredit';
-import { planifierRappels, titreRappel } from '../rappels';
+import { joursAvantLabel, planifierRappels, titreRappel } from '../rappels';
 
 const settings: RappelSettings = { joursAvant: 3, heure: 8, minute: 0 };
 // 27 September 2026, 10:00 on the phone's clock.
@@ -57,5 +57,11 @@ describe('titreRappel', () => {
     expect(titreRappel(makeCredit({ type: 'fournisseur', contrepartieNom: 'Station Agil', resteMillimes: 700_000 }))).toBe(
       `Nous devons ${formatDinars(700_000)} à Station Agil`,
     );
+  });
+});
+
+describe('joursAvantLabel', () => {
+  it('says how long before the due date, in his words', () => {
+    expect([0, 1, 3].map(joursAvantLabel)).toEqual(['Le jour même', '1 jour avant', '3 jours avant']);
   });
 });

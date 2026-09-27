@@ -1,5 +1,6 @@
 import type { Credit } from '../../db/credits';
 import type { RappelSettings } from '../../db/parametres';
+import { plural } from '../../db/validate';
 import { formatDinars } from '../../utils/currency';
 import { daysBetween, formatDateFr, localDateTime, todayIso } from '../../utils/dates';
 
@@ -54,4 +55,12 @@ export function planifierRappels(credits: Credit[], settings: RappelSettings, no
       },
     ];
   });
+}
+
+/** The reminder setting in his words: "Le jour même", "1 jour avant", "3 jours avant". */
+export function joursAvantLabel(joursAvant: number): string {
+  if (joursAvant === 0) {
+    return 'Le jour même';
+  }
+  return `${plural(joursAvant, 'jour')} avant`;
 }
