@@ -23,13 +23,13 @@ import { PickerField } from '../../components/PickerField';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Rubrique } from '../../db/rubriques';
-import { normalizeLabel } from '../../db/seed/rubriques';
 import type { Transaction } from '../../db/transactions';
 import type { RootStackParamList } from '../../navigation/types';
 import { colors, fontSize, radius, spacing } from '../../theme';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { pickPhoto } from '../../utils/photos';
+import { suggestions } from '../../utils/suggestions';
 import {
   useApporteurs,
   useCreateRubrique,
@@ -336,14 +336,6 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
       </Modal>
     </KeyboardAwareScreen>
   );
-}
-
-/** Up to 5 names already used, matching what is typed (case and accents ignored). */
-function suggestions(noms: string[], typed: string): string[] {
-  const wanted = normalizeLabel(typed);
-  return noms
-    .filter((nom) => normalizeLabel(nom).startsWith(wanted) && normalizeLabel(nom) !== wanted)
-    .slice(0, 5);
 }
 
 const styles = StyleSheet.create({

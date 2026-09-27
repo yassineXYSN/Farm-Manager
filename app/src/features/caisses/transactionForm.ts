@@ -1,6 +1,7 @@
 import type { Rubrique } from '../../db/rubriques';
 import type { Transaction, TransactionFilter, TransactionInput } from '../../db/transactions';
-import { millimesToInput, parseDinars } from '../../utils/currency';
+import { readAmount } from '../../utils/amountInput';
+import { millimesToInput } from '../../utils/currency';
 
 // The entry form's state and its conversion to what the repository takes,
 // kept free of React so every rule is unit-tested.
@@ -44,17 +45,11 @@ export function fromTransaction(entry: Transaction): TransactionFormState {
 const optional = (value: string) => value.trim() || null;
 
 export function toTransactionInput(state: TransactionFormState): TransactionFormResult {
-  const typed = state.montant.trim();
-  if (!typed) {
-    return { ok: false, errors: { montant: 'Indiquez le montant.' } };
+  const montant = readAmount(state.montant);
+  if (!montant.ok) {
+    return { ok: false, errors: { montant: montant.error } };
   }
-  const millimes = parseDinars(typed);
-  if (millimes === null) {
-    return { ok: false, errors: { montant: 'Montant invalide (exemple : 1 500,250).' } };
-  }
-  if (millimes === 0) {
-    return { ok: false, errors: { montant: 'Le montant doit être supérieur à zéro.' } };
-  }
+  const millimes = montant.millimes;
   const entree = state.type === 'entree';
   return {
     ok: true,
