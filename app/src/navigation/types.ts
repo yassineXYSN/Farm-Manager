@@ -10,10 +10,18 @@ export type TabParamList = {
   Credits: undefined;
 };
 
+// Detail and form screens live on the root stack, above the tabs, so any
+// screen can open them with a single navigate().
 export type RootStackParamList = {
   Onglets: NavigatorScreenParams<TabParamList>;
   Statistiques: undefined;
   Parametres: undefined;
+  CaisseDetail: { caisseId: number };
+  /** No caisseId = a new caisse. */
+  CaisseForm: { caisseId?: number };
+  /** No transactionId = a new entry. */
+  TransactionForm: { caisseId: number; transactionId?: number };
+  Rubriques: undefined;
 };
 
 declare global {

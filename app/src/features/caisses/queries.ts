@@ -63,9 +63,14 @@ export function useCaisses() {
   return useQuery({ queryKey: caisseKeys.list, queryFn: () => listCaisses(db) });
 }
 
-export function useCaisse(id: number) {
+/** Absent id (a caisse being created) = no query. */
+export function useCaisse(id: number | undefined) {
   const db = useDb();
-  return useQuery({ queryKey: caisseKeys.detail(id), queryFn: () => getCaisse(db, id) });
+  return useQuery({
+    queryKey: caisseKeys.detail(id ?? 0),
+    queryFn: () => getCaisse(db, id as number),
+    enabled: id !== undefined,
+  });
 }
 
 export function useSaveCaisse() {
