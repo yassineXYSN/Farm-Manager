@@ -13,8 +13,11 @@ export interface Credit {
   contrepartieNom: string;
   clientId: number | null;
   fournisseurId: number | null;
-  sourceType: CreditSource['type'];
-  sourceId: number;
+  /** Both null for a standalone credit, tied to no vente / approvisionnement (decision R2). */
+  sourceType: CreditSource['type'] | null;
+  sourceId: number | null;
+  /** What a standalone credit is for; null for a linked one. */
+  motif: string | null;
   montantTotalMillimes: number;
   montantPayeMillimes: number;
   resteMillimes: number;
@@ -33,7 +36,7 @@ export interface Paiement {
 
 const CREDIT_COLUMNS = `
   id, type, contrepartie_nom AS contrepartieNom, client_id AS clientId, fournisseur_id AS fournisseurId,
-  source_type AS sourceType, source_id AS sourceId,
+  source_type AS sourceType, source_id AS sourceId, motif,
   montant_total_millimes AS montantTotalMillimes, montant_paye_millimes AS montantPayeMillimes,
   montant_total_millimes - montant_paye_millimes AS resteMillimes,
   date_creation AS dateCreation, date_echeance AS dateEcheance, statut`;
