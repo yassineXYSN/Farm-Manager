@@ -1,0 +1,124 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+
+import { createApprovisionnement, type ApprovisionnementInput } from '../../../db/approvisionnement';
+import { listCredits, recordPaiement } from '../../../db/credits';
+import { createMigratedTestDb, type TestDb } from '../../../test-utils/createMigratedTestDb';
+import { deletePhotos } from '../../../utils/photos';
+import {
+  useApprovisionnement,
+  useApprovisionnements,
+  useDeleteApprovisionnement,
+  useReadApprovisionnement,
+  useSaveApprovisionnement,
+  useSourceTotals,
+} from '../queries';
+
+// The hooks run against a real in-memory SQLite database; only the photo
+// files (native) are faked.
+let mockDb: TestDb;
+jest.mock('../../../db/useDb', () => ({ useDb: () => mockDb }));
+jest.mock('../../../utils/photos', () => ({
+  persistPhoto: jest.fn(async (uri: string) => `file:///docs/photos/${uri.split('/').pop()}`),
+  deletePhotos: jest.fn(),
+}));
+
+function wrapper({ children }: { children: ReactNode }) {
+  // gcTime Infinity: no garbage-collection timers left running after a test.
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+const mazout: ApprovisionnementInput = {
+  source: 'externe',
+  date: '2026-09-10',
+  produit: 'Mazout',
+  valeurMillimes: 1_200_000,
+  fournisseurNom: 'Station Agil',
+};
+
+function renderSideHooks() {
+  return renderHook(
+    () => ({
+      externe: useApprovisionnements('externe'),
+      interne: useApprovisionnements('interne'),
+      totals: useSourceTotals('externe'),
+      save: useSaveApprovisionnement(),
+      remove: useDeleteApprovisionnement(),
+    }),
+    { wrapper },
+  );
+}
+
+beforeEach(async () => {
+  mockDb = await createMigratedTestDb();
+  jest.clearAllMocks();
+});
+
+afterEach(() => {
+  mockDb.close();
+});
+
+it('lists the newest purchase first on its own side and refreshes the totals, with the supplier credit opened', async () => {
+  await createApprovisionnement(mockDb, mazout);
+  const { result } = await renderSideHooks();
+  await waitFor(() => expect(result.current.externe.data).toHaveLength(1));
+
+  await act(() =>
+    result.current.save.mutateAsync({
+      input: { ...mazout, date: '2026-09-12', produit: 'Engrais', valeurMillimes: 3_000_000, montantCreditMillimes: 2_000_000 },
+      previousPhotoUri: null,
+    }),
+  );
+
+  await waitFor(() => expect(result.current.externe.data?.map((a) => a.produit)).toEqual(['Engrais', 'Mazout']));
+  expect(result.current.interne.data).toEqual([]);
+  expect(result.current.totals.data).toEqual({ totalMillimes: 4_200_000, resteACreditMillimes: 2_000_000, nbAchats: 2 });
+  expect(await listCredits(mockDb)).toEqual([
+    expect.objectContaining({ type: 'fournisseur', sourceType: 'approvisionnement', contrepartieNom: 'Station Agil' }),
+  ]);
+});
+
+it('copies the photo of the bon on save, and deletes it with the purchase', async () => {
+  const { result } = await renderSideHooks();
+
+  const id = await act(() =>
+    result.current.save.mutateAsync({ input: { ...mazout, photoUri: 'file:///cache/bl.jpg' }, previousPhotoUri: null }),
+  );
+  await waitFor(() => expect(result.current.externe.data?.[0].photoUri).toBe('file:///docs/photos/bl.jpg'));
+
+  await act(() => result.current.remove.mutateAsync(id));
+
+  expect(deletePhotos).toHaveBeenCalledWith(['file:///docs/photos/bl.jpg']);
+  await waitFor(() => expect(result.current.externe.data).toEqual([]));
+  expect(result.current.totals.data).toEqual({ totalMillimes: 0, resteACreditMillimes: 0, nbAchats: 0 });
+});
+
+it('moves a purchase to the other side when its side is changed', async () => {
+  const id = await createApprovisionnement(mockDb, mazout);
+  const { result } = await renderSideHooks();
+  await waitFor(() => expect(result.current.externe.data).toHaveLength(1));
+
+  await act(() => result.current.save.mutateAsync({ id, input: { ...mazout, source: 'interne' }, previousPhotoUri: null }));
+
+  await waitFor(() => expect(result.current.interne.data).toHaveLength(1));
+  expect(result.current.externe.data).toEqual([]);
+});
+
+it('reads a purchase afresh when asked, so a delete confirmation counts the latest repayments', async () => {
+  const id = await createApprovisionnement(mockDb, { ...mazout, montantCreditMillimes: 1_200_000 });
+  const { result } = await renderHook(
+    () => ({ opened: useApprovisionnement(id), read: useReadApprovisionnement() }),
+    { wrapper },
+  );
+  await waitFor(() => expect(result.current.opened.data?.nbRemboursements).toBe(0));
+  const [credit] = await listCredits(mockDb);
+  await recordPaiement(mockDb, credit.id, { date: '2026-09-20', montantMillimes: 500_000 });
+
+  const fresh = await act(() => result.current.read(id));
+
+  expect(fresh).toMatchObject({ nbRemboursements: 1, creditPayeMillimes: 500_000 });
+});
