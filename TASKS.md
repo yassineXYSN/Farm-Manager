@@ -145,8 +145,30 @@ demoable state after each phase.
       adjustable hour (default 3 days, 08:00 — R8) via `expo-notifications`,
       set in Paramètres; a tapped reminder opens its credit. Database check
       now 8 checks (standalone credit, credits rebuild on repaid credits).
-- [ ] On-device check (Galaxy A34, dev client rebuilt for
-      `expo-notifications`).
+- [x] On-device check (Galaxy A34, dev client rebuilt for
+      `expo-notifications`, installed in place): a standalone credit each
+      way ("Test Kefi" On nous doit, "Test Agil" Nous devons), French
+      errors, a payment above the reste refused, a partial payment, its
+      correction and deletion (credit reopened), full repayment with "Tout
+      le reste" (Payé, reminder cancelled, shown only with "Afficher les
+      soldés"), an overdue credit flagged in red in the list and the detail,
+      the permission asked and allowed, a reminder that fired (1 jour avant
+      at a chosen time: "Nous devons 500,000 DT à Test Agil — À payer avant
+      le 28/09/2026 — demain.") and, tapped from the list, opened its
+      credit; "Voir le crédit" from a credit sale on a "Test site", a
+      payment there updating Total encaissé; cascading deletes confirmed
+      first ("Les 2 paiements déjà reçus… seront aussi supprimés", site with
+      its credit and repayment), test clients and suppliers removed (R7);
+      database check 8/8. Every table compared before/after: unchanged
+      except the check's two diagnostic pings, `parametres` holding the
+      defaults (3 days, 08:00) and the AUTOINCREMENT counters. Found and
+      fixed on the phone: the permission was never asked on Android 13+,
+      the database check's rebuild got the already-migrated scratch
+      database (7/8), switch labels wrapped left-aligned. Note: migrations
+      4–5 had already reached the phone through a Metro left running from
+      an earlier session, before the pre-walkthrough snapshot; his data
+      matched Phase 4's end state (caisse "Vigne", site "L0", 30
+      rubriques).
 
 ## Phase 6 — Scan de facture (OCR)
 - [ ] Add camera capture + gallery/file picker entry point from the
