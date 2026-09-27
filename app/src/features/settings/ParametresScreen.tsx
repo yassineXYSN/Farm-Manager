@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
@@ -6,9 +7,19 @@ import { useDatabaseCheck } from './useDatabaseCheck';
 
 export function ParametresScreen() {
   const check = useDatabaseCheck();
+  const navigation = useNavigation();
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Rubriques</Text>
+        <Text style={styles.muted}>Renommez, fusionnez ou supprimez les rubriques des caisses.</Text>
+        <BigButton
+          icon="tag-multiple-outline"
+          label="Gérer les rubriques"
+          onPress={() => navigation.navigate('Rubriques')}
+        />
+      </View>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Base de données</Text>
         <Text style={styles.muted}>
