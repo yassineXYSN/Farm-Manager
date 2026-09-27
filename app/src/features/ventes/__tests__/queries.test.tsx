@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { listCredits, recordPaiement } from '../../../db/credits';
 import { createSite, createVente } from '../../../db/ventes';
 import { createMigratedTestDb, type TestDb } from '../../../test-utils/createMigratedTestDb';
-import { useDeleteVente, useSaveVente, useSites, useSiteTotals, useVentes } from '../queries';
+import { useDeleteVente, useReadVente, useSaveVente, useSites, useSiteTotals, useVente, useVentes } from '../queries';
 
 // The hooks run against a real in-memory SQLite database.
 let mockDb: TestDb;
@@ -120,4 +120,23 @@ it('refuses, in French, an edit that would drop repayments', async () => {
       result.current.save.mutateAsync({ siteId, id, input: { date: '2026-08-22', montantMillimes: 1_700_000 } }),
     ).rejects.toThrow('remboursements');
   });
+});
+
+it('reads a sale afresh when asked, so a delete confirmation counts the latest repayments', async () => {
+  const siteId = await createSite(mockDb, 'Mehrine');
+  const id = await createVente(mockDb, siteId, {
+    date: '2026-08-22',
+    montantMillimes: 1_700_000,
+    montantCreditMillimes: 1_700_000,
+    clientNom: 'Kefi',
+  });
+  const { result } = await renderHook(() => ({ opened: useVente(id), readVente: useReadVente() }), { wrapper });
+  await waitFor(() => expect(result.current.opened.data?.nbRemboursements).toBe(0));
+
+  // A repayment recorded while the form is open (from the Crédits screens, Phase 5).
+  const [credit] = await listCredits(mockDb);
+  await recordPaiement(mockDb, credit.id, { date: '2026-08-27', montantMillimes: 1_000_000 });
+
+  const fresh = await act(() => result.current.readVente(id));
+  expect(fresh).toMatchObject({ nbRemboursements: 1, creditPayeMillimes: 1_000_000 });
 });

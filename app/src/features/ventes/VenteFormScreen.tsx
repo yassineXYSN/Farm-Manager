@@ -24,7 +24,7 @@ import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
 import { suggestions } from '../../utils/suggestions';
 import { messageSupprimerVente } from './messages';
-import { useClients, useDeleteVente, useSaveVente, useVente } from './queries';
+import { useClients, useDeleteVente, useReadVente, useSaveVente, useVente } from './queries';
 import {
   emptyVenteForm,
   fromVente,
@@ -94,6 +94,7 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   const save = useSaveVente();
   const remove = useDeleteVente();
   const clients = useClients();
+  const readVente = useReadVente();
   const busy = save.isPending || remove.isPending;
   // Edge to edge: the last button must scroll clear of the system navigation bar.
   const bottomInset = useSafeAreaInsets().bottom;
@@ -144,9 +145,11 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
     if (!original || submitting.current) {
       return;
     }
+    // Counted now, not when the form opened: repayments may have come in since.
+    const current = (await readVente(original.id)) ?? original;
     const confirmed = await confirmDestructive({
       title: 'Supprimer la vente',
-      message: messageSupprimerVente(original),
+      message: messageSupprimerVente(current),
       confirmLabel: 'Supprimer',
     });
     if (!confirmed) {

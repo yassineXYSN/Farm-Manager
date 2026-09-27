@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { useDb } from '../../db/useDb';
 import {
@@ -102,6 +103,19 @@ export function useVentes(siteId: number) {
 export function useVente(id: number | undefined) {
   const db = useDb();
   return useQuery({ queryKey: venteKeys.vente(id), queryFn: () => getVente(db, id as number), enabled: id !== undefined });
+}
+
+/**
+ * Reads a sale from the database now, not from the cache: a delete
+ * confirmation must count the repayments received up to that moment.
+ */
+export function useReadVente() {
+  const db = useDb();
+  const client = useQueryClient();
+  return useCallback(
+    (id: number) => client.fetchQuery({ queryKey: venteKeys.vente(id), queryFn: () => getVente(db, id), staleTime: 0 }),
+    [client, db],
+  );
 }
 
 /** Names of the clients already entered, for suggestions. */
