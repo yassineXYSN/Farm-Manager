@@ -4,7 +4,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { configureDatabase, DATABASE_NAME } from './db/client';
+import { DATABASE_NAME, initDatabase } from './db/client';
 import { RootNavigator } from './navigation/RootNavigator';
 import { colors } from './theme';
 
@@ -32,7 +32,7 @@ const navigationTheme: Theme = {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SQLiteProvider databaseName={DATABASE_NAME} onInit={configureDatabase}>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
         <QueryClientProvider client={queryClient}>
           <NavigationContainer theme={navigationTheme}>
             <RootNavigator />
