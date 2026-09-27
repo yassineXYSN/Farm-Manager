@@ -10,8 +10,10 @@ import { Loading } from '../../components/Loading';
 import { TextField } from '../../components/TextField';
 import type { CaisseResume } from '../../db/caisses';
 import type { RootStackParamList } from '../../navigation/types';
+import { useConfirmLeave } from '../../navigation/useConfirmLeave';
 import { spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
+import { hasUnsavedChanges } from '../../utils/forms';
 import { messageSupprimerCaisse } from './messages';
 import { useCaisse, useDeleteCaisse, useSaveCaisse } from './queries';
 
@@ -31,6 +33,9 @@ export function CaisseFormScreen({ navigation, route }: Props) {
 function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navigation: Props['navigation'] }) {
   const [nom, setNom] = useState(caisse?.nom ?? '');
   const [description, setDescription] = useState(caisse?.description ?? '');
+  const allowLeave = useConfirmLeave(
+    hasUnsavedChanges({ nom: caisse?.nom ?? '', description: caisse?.description ?? '' }, { nom, description }),
+  );
   const [error, setError] = useState<string>();
   const save = useSaveCaisse();
   const remove = useDeleteCaisse();
@@ -40,6 +45,7 @@ function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navig
     setError(undefined);
     try {
       const id = await save.mutateAsync({ id: caisse?.id, input: { nom, description } });
+      allowLeave();
       if (caisse) {
         navigation.goBack();
       } else {
@@ -64,6 +70,7 @@ function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navig
     }
     try {
       await remove.mutateAsync(caisse.id);
+      allowLeave();
       navigation.popToTop();
     } catch (e) {
       setError(errorMessage(e));

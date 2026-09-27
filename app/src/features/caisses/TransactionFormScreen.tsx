@@ -25,9 +25,11 @@ import { TextField } from '../../components/TextField';
 import type { Rubrique } from '../../db/rubriques';
 import type { Transaction } from '../../db/transactions';
 import type { RootStackParamList } from '../../navigation/types';
+import { useConfirmLeave } from '../../navigation/useConfirmLeave';
 import { colors, fontSize, radius, spacing } from '../../theme';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
+import { hasUnsavedChanges } from '../../utils/forms';
 import { pickPhoto } from '../../utils/photos';
 import { suggestions } from '../../utils/suggestions';
 import {
@@ -109,6 +111,9 @@ const TYPES: { value: TypeOperation; label: string; color: string }[] = [
 
 function TransactionForm({ caisseId, original, initial, rubriques, navigation }: FormProps) {
   const [form, setForm] = useState(initial);
+  // What the form started from, or was reset to by "ajouter une autre".
+  const [baseline, setBaseline] = useState(initial);
+  const allowLeave = useConfirmLeave(hasUnsavedChanges(baseline, form));
   const [montantError, setMontantError] = useState<string>();
   const [saveError, setSaveError] = useState<string>();
   const [savedMessage, setSavedMessage] = useState(false);
@@ -169,10 +174,13 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
         previousPhotoUri: original?.photoUri ?? null,
       });
       if (another) {
-        setForm(nextAfterSave(form));
+        const next = nextAfterSave(form);
+        setForm(next);
+        setBaseline(next);
         setSavedMessage(true);
         scroll.current?.scrollTo({ y: 0, animated: true });
       } else {
+        allowLeave();
         navigation.goBack();
       }
     } catch (e) {
@@ -197,6 +205,7 @@ function TransactionForm({ caisseId, original, initial, rubriques, navigation }:
     submitting.current = true;
     try {
       await remove.mutateAsync(original.id);
+      allowLeave();
       navigation.goBack();
     } catch (e) {
       setSaveError(errorMessage(e));

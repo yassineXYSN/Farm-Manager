@@ -10,8 +10,10 @@ import { Loading } from '../../components/Loading';
 import { TextField } from '../../components/TextField';
 import type { SiteInfo } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
+import { useConfirmLeave } from '../../navigation/useConfirmLeave';
 import { spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
+import { hasUnsavedChanges } from '../../utils/forms';
 import { messageSupprimerSite } from './messages';
 import { useDeleteSite, useSaveSite, useSite } from './queries';
 
@@ -30,6 +32,7 @@ export function SiteFormScreen({ navigation, route }: Props) {
 
 function SiteForm({ site, navigation }: { site: SiteInfo | null; navigation: Props['navigation'] }) {
   const [nom, setNom] = useState(site?.nom ?? '');
+  const allowLeave = useConfirmLeave(hasUnsavedChanges({ nom: site?.nom ?? '' }, { nom }));
   const [error, setError] = useState<string>();
   const save = useSaveSite();
   const remove = useDeleteSite();
@@ -39,6 +42,7 @@ function SiteForm({ site, navigation }: { site: SiteInfo | null; navigation: Pro
     setError(undefined);
     try {
       const id = await save.mutateAsync({ id: site?.id, nom });
+      allowLeave();
       if (site) {
         navigation.goBack();
       } else {
@@ -63,6 +67,7 @@ function SiteForm({ site, navigation }: { site: SiteInfo | null; navigation: Pro
     }
     try {
       await remove.mutateAsync(site.id);
+      allowLeave();
       navigation.popToTop();
     } catch (e) {
       setError(errorMessage(e));

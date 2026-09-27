@@ -16,10 +16,12 @@ import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Vente } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
+import { useConfirmLeave } from '../../navigation/useConfirmLeave';
 import { colors, fontSize, radius, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
+import { hasUnsavedChanges } from '../../utils/forms';
 import { suggestions } from '../../utils/suggestions';
 import { messageSupprimerVente } from './messages';
 import { useClients, useDeleteVente, useSaveVente, useVente } from './queries';
@@ -79,6 +81,9 @@ const MODES: { value: ModePaiement; label: string; color: string }[] = [
 
 function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   const [form, setForm] = useState(initial);
+  // What the form started from, or was reset to by "ajouter une autre".
+  const [baseline, setBaseline] = useState(initial);
+  const allowLeave = useConfirmLeave(hasUnsavedChanges(baseline, form));
   const [errors, setErrors] = useState<VenteFormErrors>({});
   const [saveError, setSaveError] = useState<string>();
   const [savedMessage, setSavedMessage] = useState(false);
@@ -119,10 +124,13 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
     try {
       await save.mutateAsync({ siteId, id: original?.id, input: result.input });
       if (another) {
-        setForm(nextVenteAfterSave(form));
+        const next = nextVenteAfterSave(form);
+        setForm(next);
+        setBaseline(next);
         setSavedMessage(true);
         scroll.current?.scrollTo({ y: 0, animated: true });
       } else {
+        allowLeave();
         navigation.goBack();
       }
     } catch (e) {
@@ -147,6 +155,7 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
     submitting.current = true;
     try {
       await remove.mutateAsync(original.id);
+      allowLeave();
       navigation.goBack();
     } catch (e) {
       setSaveError(errorMessage(e));
