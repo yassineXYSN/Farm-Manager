@@ -39,14 +39,24 @@ demoable state after each phase.
       with the phone's own SQLite (6/6 on the Galaxy A34).
 
 ## Phase 2 — Caisses module
-- [ ] Caisses list screen (create/rename/delete a caisse).
-- [ ] Caisse detail: transaction list with running solde shown per row,
+- [x] Caisses list screen (create/rename/delete a caisse). Delete cascades
+      after a confirmation stating the number of opérations (R3).
+- [x] Caisse detail: transaction list with running solde shown per row,
       pull-to-refresh, filter by rubrique and date range.
-- [ ] Add/edit transaction form (date, désignation, rubrique picker with
+- [x] Add/edit transaction form (date, désignation, rubrique picker with
       "add new" inline, entrée/dépense, optional note, optional photo).
-- [ ] Delete/edit recalculates solde correctly — test explicitly.
-- [ ] Rubriques screen (from Paramètres and the rubrique picker): rename,
+- [x] Delete/edit recalculates solde correctly — test explicitly
+      (repository tests + hook tests in `features/caisses/__tests__/queries.test.tsx`
+      checking the list, the caisse card and the caisse list all refresh).
+- [x] Rubriques screen (from Paramètres and the rubrique picker): rename,
       merge, delete — used ones leave their entries "sans rubrique" (R4).
+- [x] On-device check (Galaxy A34, Android 16, dev client rebuilt with the
+      camera/photo and date picker modules): full walkthrough on a test
+      caisse — add, "ajouter une autre", back-dated entry, edit, delete,
+      filters, camera photo (file removed with its entry), rubrique
+      create/rename/merge/delete, triple tap = one entry, cascade delete —
+      then everything removed again. His 30 rubriques and existing data
+      were unchanged by the upgrade (compared table by table).
 
 ## Phase 3 — Ventes module
 - [ ] Sites de vente list (create/rename/delete a site). Deleting a site
@@ -127,7 +137,9 @@ demoable state after each phase.
       a clear call to action — the farmer is not a technical user.
 - [ ] French copy review — make sure every label matches his vocabulary
       (see `CLAUDE.md` glossary), not a literal translation of generic
-      English app copy.
+      English app copy. Note: Android's own dialogs (the calendar, the
+      camera permission, OK/Cancel of confirmations) follow the phone's
+      system language, which was English on the A34 in Phase 2.
 - [ ] App icon + app name for the home screen.
 - [ ] Full pass on a real Samsung device via the custom dev client,
       including the OCR flow end to end.
