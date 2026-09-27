@@ -1,0 +1,108 @@
+# Build plan
+
+Work phase by phase, in order. Don't start a phase until the previous one
+runs on a real device (or emulator) without crashing. Keep the app in a
+demoable state after each phase.
+
+## Phase 0 — Scaffolding
+- [ ] `npx create-expo-app` with TypeScript template.
+- [ ] Set up `expo prebuild` + a custom dev client so native modules (camera,
+      OCR, notifications) can be added in later phases without a rewrite.
+- [ ] Install navigation (`@react-navigation/native` + stack/bottom-tabs),
+      confirm empty tab shell runs on device.
+- [ ] Set up `expo-sqlite`, open a DB connection, verify a trivial
+      create-table/insert/select round-trip works on device.
+- [ ] Read both files in `reference/` with a script (Python/openpyxl or a
+      Node xlsx lib) and dump their structure to confirm understanding before
+      writing the schema — don't skip this, it's the ground truth.
+- [ ] Decide + set up state layer (React Query or context+hooks).
+
+## Phase 1 — Data layer
+- [ ] Create SQLite schema/migrations for all tables in `ARCHITECTURE.md` →
+      "Data model".
+- [ ] Build repository functions per module (`db/caisses.ts`, `db/ventes.ts`,
+      `db/approvisionnement.ts`, `db/credits.ts`, `db/rubriques.ts`).
+- [ ] Seed `rubriques` with the categories seen in `reference/caisse 2025 -
+      2026.xlsx` (mazout, manœuvre, location, réparation et entretien,
+      alimentation caisse, divers, etc.) as defaults, not hardcoded enums.
+- [ ] Unit-test the running-solde calculation (order by date then id,
+      cumulative sum) against a small fixture — this number is the whole
+      point of the app, get it right and keep it right through edits/deletes.
+
+## Phase 2 — Caisses module
+- [ ] Caisses list screen (create/rename/delete a caisse).
+- [ ] Caisse detail: transaction list with running solde shown per row,
+      pull-to-refresh, filter by rubrique and date range.
+- [ ] Add/edit transaction form (date, désignation, rubrique picker with
+      "add new" inline, entrée/dépense, optional note, optional photo).
+- [ ] Delete/edit recalculates solde correctly — test explicitly.
+
+## Phase 3 — Ventes module
+- [ ] Sites de vente list (create/rename/delete a site).
+- [ ] Site detail: daily sales list with running totals (mirrors "Total en
+      dinars" column from the reference file).
+- [ ] Add sale entry: montant, optional credit portion + client name/picker.
+- [ ] Confirm a credit-bearing sale correctly creates a linked row in
+      `credits` (type='client').
+
+## Phase 4 — Approvisionnement module
+- [ ] Two-tab screen: "De notre société" / "Hors société", same list/detail
+      UI, filtered by `source`.
+- [ ] Add/edit entry form: date, produit, quantité/unité (optional), valeur,
+      num bon de livraison, fournisseur (picker with inline add), mode de
+      paiement (comptant/crédit) with due date if crédit.
+- [ ] Confirm a credit-bearing entry correctly creates a linked row in
+      `credits` (type='fournisseur').
+
+## Phase 5 — Crédits unifiés
+- [ ] List screen: all open/partial credits, both types, sorted by due date,
+      overdue ones visually flagged.
+- [ ] Credit detail: history of partial payments, "enregistrer un paiement"
+      action, auto-updates `statut`.
+- [ ] Local notification reminder N days before `date_echeance` (configurable
+      default, e.g. 3 days) via `expo-notifications`.
+
+## Phase 6 — Scan de facture (OCR)
+- [ ] Add camera capture + gallery/file picker entry point from the
+      Approvisionnement add-entry form ("Scanner une facture").
+- [ ] Integrate `@react-native-ml-kit/text-recognition`, confirm it actually
+      returns text on a real device build (this needs the custom dev client
+      from Phase 0 — will NOT work in plain Expo Go).
+- [ ] Build `utils/ocr/extractFields.ts` heuristics (date, montant, num bon
+      de livraison, fournisseur candidate) per `ARCHITECTURE.md`.
+- [ ] Review/confirm screen: photo + pre-filled editable form, save only on
+      explicit confirm.
+- [ ] Test against a handful of real invoice photos (ask the user for a few
+      sample phone photos of real invoices if possible) — tune the
+      heuristics against real messiness, not just clean test cases.
+
+## Phase 7 — Statistiques
+- [ ] Per-caisse: totals, expense breakdown by rubrique (pie/bar), monthly
+      trend.
+- [ ] Ventes: totals per site, outstanding client credit, top debtors.
+- [ ] Approvisionnement: spend by source (interne/externe), by fournisseur,
+      by produit, monthly trend, outstanding payables.
+- [ ] Accueil/Dashboard: pulls the headline numbers from the above into one
+      screen.
+
+## Phase 8 — Backup / export / import
+- [ ] Full JSON backup export + share sheet.
+- [ ] Restore from JSON backup (with a clear warning about overwrite vs
+      merge).
+- [ ] Excel export per caisse (Date/Désignation/Rubrique/Entrée/Dépenses/
+      Solde layout, matching the original look).
+- [ ] (Optional, only after everything else works) Legacy importer reading
+      the two files in `reference/` into the new schema.
+
+## Phase 9 — Polish
+- [ ] Empty states for every list (no caisses yet, no ventes yet, etc.) with
+      a clear call to action — the farmer is not a technical user.
+- [ ] French copy review — make sure every label matches his vocabulary
+      (see `CLAUDE.md` glossary), not a literal translation of generic
+      English app copy.
+- [ ] App icon + app name for the home screen.
+- [ ] Full pass on a real Samsung device via the custom dev client,
+      including the OCR flow end to end.
+- [ ] Confirm the backup/restore flow actually round-trips real data before
+      calling this done — this is the safety net for the whole "local only,
+      no cloud" decision.
