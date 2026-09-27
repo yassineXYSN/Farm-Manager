@@ -14,6 +14,7 @@ import type { RubriqueAvecUsage, Sens } from '../../db/rubriques';
 import { plural } from '../../db/validate';
 import { colors, fontSize, spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
+import { messageFusionnerRubrique, messageSupprimerRubrique } from '../caisses/messages';
 import {
   useCreateRubrique,
   useDeleteRubrique,
@@ -69,10 +70,7 @@ export function RubriquesScreen() {
     setStep(null);
     const confirmed = await confirmDestructive({
       title: 'Supprimer la rubrique',
-      message:
-        selected.nbOperations > 0
-          ? `Supprimer « ${selected.nom} » ? Ses ${plural(selected.nbOperations, 'opération')} resteront, sans rubrique.`
-          : `Supprimer « ${selected.nom} » ?`,
+      message: messageSupprimerRubrique(selected.nom, selected.nbOperations),
       confirmLabel: 'Supprimer',
     });
     if (confirmed) {
@@ -88,10 +86,7 @@ export function RubriquesScreen() {
     }
     const confirmed = await confirmDestructive({
       title: 'Fusionner',
-      message:
-        selected.nbOperations > 0
-          ? `Les ${plural(selected.nbOperations, 'opération')} de « ${selected.nom} » passeront dans « ${into.nom} », puis « ${selected.nom} » sera supprimée.`
-          : `« ${selected.nom} » sera supprimée et remplacée par « ${into.nom} ».`,
+      message: messageFusionnerRubrique(selected.nom, into.nom, selected.nbOperations),
       confirmLabel: 'Fusionner',
     });
     if (confirmed) {

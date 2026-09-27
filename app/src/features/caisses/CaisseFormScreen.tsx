@@ -9,10 +9,10 @@ import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
 import { TextField } from '../../components/TextField';
 import type { CaisseResume } from '../../db/caisses';
-import { plural } from '../../db/validate';
 import type { RootStackParamList } from '../../navigation/types';
 import { spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
+import { messageSupprimerCaisse } from './messages';
 import { useCaisse, useDeleteCaisse, useSaveCaisse } from './queries';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaisseForm'>;
@@ -56,10 +56,7 @@ function CaisseForm({ caisse, navigation }: { caisse: CaisseResume | null; navig
     }
     const confirmed = await confirmDestructive({
       title: 'Supprimer la caisse',
-      message:
-        caisse.nbOperations > 0
-          ? `Supprimer « ${caisse.nom} » et ses ${plural(caisse.nbOperations, 'opération')} ? Cette action est définitive.`
-          : `Supprimer « ${caisse.nom} » ? Cette action est définitive.`,
+      message: messageSupprimerCaisse(caisse.nom, caisse.nbOperations),
       confirmLabel: 'Supprimer',
     });
     if (!confirmed) {
