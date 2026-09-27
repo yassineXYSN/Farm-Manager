@@ -86,20 +86,40 @@ demoable state after each phase.
       "Test Kefi" from the phone.
 
 ## Phase 4 — Approvisionnement module
-- [ ] Two-tab screen: "De notre société" / "Hors société", same list/detail
-      UI, filtered by `source`.
-- [ ] Add/edit entry form: date, produit, quantité/unité (optional), valeur,
-      num bon de livraison, fournisseur (picker with inline add), mode de
-      paiement (comptant/crédit) with due date if crédit. Crédit can be
-      partial (an amount paid up front, the rest à crédit) — stored as
+- [x] Two-tab screen: "De notre société" / "Hors société", same list/detail
+      UI, filtered by `source`, with each side's Total achats, Reste à payer
+      and number of purchases.
+- [x] Add/edit entry form: date, produit (with suggestions), quantité/unité
+      (optional), valeur, num bon de livraison, fournisseur (with
+      suggestions), mode de paiement (comptant/crédit) with due date if
+      crédit, photo of the bon or facture, note. Crédit can be partial (an
+      amount paid up front, the rest à crédit) — stored as
       `montant_credit_millimes`, comptant = 0.
-- [ ] Confirm a credit-bearing entry correctly creates a linked row in
-      `credits` (type='fournisseur').
-- [ ] Deleting an approvisionnement whose credit has repayments cascades
-      after a confirmation naming them (decision R6): switch
-      `deleteApprovisionnement` to `deleteCreditForSource`, as `deleteVente`.
-- [ ] A fournisseur left with no approvisionnement and no credit is removed
+- [x] Confirm a credit-bearing entry correctly creates a linked row in
+      `credits` (type='fournisseur') — hook test + checked in the phone's
+      database.
+- [x] Deleting an approvisionnement whose credit has repayments cascades
+      after a confirmation naming them (decision R6), and its photo file is
+      removed after the commit.
+- [x] A fournisseur left with no approvisionnement and no credit is removed
       with the last one (decision R7, as clients).
+- [x] The ten small issues left from Phases 2–3: same "−" for negative
+      soldes, edit screens say "n'existe plus" or show the read error
+      instead of an empty form, tabs show no empty state under an error,
+      rubrique dialogs guarded against double taps, a caisse filter on a
+      deleted rubrique falls back to all rubriques, delete confirmations
+      count repayments at delete time, the repaid-credit error no longer
+      points to a missing screen, and leaving a form with unsaved changes
+      asks first ("Quitter sans enregistrer ?").
+- [x] On-device check (Galaxy A34, Metro only, no rebuild): purchases on
+      both sides (credit with due date and camera photo, cash via
+      suggestions), French errors, the leave prompt (Rester / Quitter, none
+      on an untouched form), moving a purchase to the other side, deletes
+      (photo file removed, supplier removed with its last purchase); fixes
+      1, 3, 4 and 10 checked on the phone; database check 6/6. Every table
+      compared before/after: unchanged except the check's diagnostic ping
+      and a site "L0" someone created on the phone during a pause in the
+      walkthrough (not test data; left alone).
 
 ## Phase 5 — Crédits unifiés
 - [ ] Schema for standalone credits (decision R2): give `migrate.ts` a
