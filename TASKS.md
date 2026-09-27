@@ -122,21 +122,31 @@ demoable state after each phase.
       walkthrough (not test data; left alone).
 
 ## Phase 5 — Crédits unifiés
-- [ ] Schema for standalone credits (decision R2): give `migrate.ts` a
+- [x] Schema for standalone credits (decision R2): `migrate.ts` has a
       per-migration "foreign keys off" option (`PRAGMA foreign_keys = OFF`
-      before the transaction, `foreign_key_check` before commit), then a
-      migration rebuilding `credits` with nullable `source_type`/`source_id`
-      (both or neither) and a `motif` column. Test it on a database that
-      already has credits with repayments.
-- [ ] Standalone credits: create/edit/delete a credit not tied to a vente
-      or approvisionnement (client or fournisseur side, name, montant,
-      motif, optional due date), repaid like any other credit.
-- [ ] List screen: all open/partial credits, both types, sorted by due date,
-      overdue ones visually flagged.
-- [ ] Credit detail: history of partial payments, "enregistrer un paiement"
-      action, auto-updates `statut`.
-- [ ] Local notification reminder N days before `date_echeance` (configurable
-      default, e.g. 3 days) via `expo-notifications`.
+      before the transaction, `foreign_key_check` before commit), and
+      migration 4 rebuilds `credits` with nullable `source_type`/`source_id`
+      (both or neither) and a `motif` column. Tested on a database that
+      already has credits with repayments (and a test shows the same rebuild
+      fails with foreign keys on); migration 5 adds `parametres`.
+- [x] Standalone credits: create/edit/delete a credit not tied to a vente
+      or approvisionnement (On nous doit / Nous devons, name with
+      suggestions, montant, motif, date, optional due date), repaid like any
+      other credit. Deleting names its payments first; a person left with
+      nothing is removed (R7).
+- [x] List screen: all open/partial credits, both types, sorted by due date,
+      overdue ones flagged in red; totals each way, a Tout / On nous doit /
+      Nous devons switch and "Afficher les soldés" (R10).
+- [x] Credit detail: history of partial payments, "enregistrer un paiement"
+      action, payments correctable or deletable (R11), `statut` recomputed in
+      the same transaction; "Voir la vente" / "Voir l'achat", and "Voir le
+      crédit" from a sale or purchase on credit.
+- [x] Local notification reminder N days before `date_echeance` at an
+      adjustable hour (default 3 days, 08:00 — R8) via `expo-notifications`,
+      set in Paramètres; a tapped reminder opens its credit. Database check
+      now 8 checks (standalone credit, credits rebuild on repaid credits).
+- [ ] On-device check (Galaxy A34, dev client rebuilt for
+      `expo-notifications`).
 
 ## Phase 6 — Scan de facture (OCR)
 - [ ] Add camera capture + gallery/file picker entry point from the

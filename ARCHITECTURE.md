@@ -52,7 +52,11 @@ Yes, this is feasible with a solo/small build, in stages:
 - **Charts:** `react-native-gifted-charts` or `victory-native` for the
   statistics screens.
 - **Notifications:** `expo-notifications` for local (on-device, no server)
-  reminders on upcoming credit due dates.
+  reminders on upcoming credit due dates (R8). The app keeps no notification
+  ids: after any change it cancels all its scheduled reminders and schedules
+  those the open credits call for (`features/credits/rappels.ts`). Android
+  gets an inexact, doze-safe alarm (the module does not ask for exact
+  alarms), so a reminder may come a few minutes after the hour.
 - **Backup/export:** `expo-file-system` + `expo-sharing` to write a JSON
   backup / Excel export to disk and open the native share sheet. Excel
   writing via `xlsx` (SheetJS) or `exceljs`.
@@ -153,22 +157,31 @@ approvisionnements
   -- comptant / crédit switch; "comptant" just means credit = 0.
 
 credits
-  id, type ['client' | 'fournisseur'],
+  id, type ['client' | 'fournisseur'],   -- UI: "On nous doit" / "Nous devons" (R9)
   contrepartie_nom,                      -- denormalized name snapshot at creation time
   client_id FK nullable, fournisseur_id FK nullable,
-  source_type ['vente' | 'approvisionnement'], source_id,   -- unique pair
+  source_type ['vente' | 'approvisionnement'] nullable, source_id nullable,
+                                         -- both set (linked) or both null (standalone); unique pair
+  motif nullable,                        -- what a standalone credit is for ("avance", "raisin"…)
   montant_total_millimes INTEGER, montant_paye_millimes INTEGER default 0,
   date_creation, date_echeance nullable,
   statut ['ouvert' | 'partiel' | 'solde'],
   created_at
-  -- Phase 5 adds standalone credits (not tied to a vente/appro, e.g. "Kefi
-  -- owes 1700 DT" entered directly). Schema v1 has source_type/source_id
-  -- NOT NULL, so Phase 5 starts with a migration rebuilding this table:
-  -- source_type/source_id nullable (both or neither), plus a `motif` text
-  -- column saying what the debt is for. See "Resolved decisions" → R2.
+  -- Standalone credits (R2, Phase 5): not tied to a vente/appro, e.g. "Kefi
+  -- owes 1700 DT" entered directly. Schema v1 had source_type/source_id
+  -- NOT NULL; migration 4 rebuilt the table (with foreign keys off, see R2).
+  -- A standalone credit's person is a client or a fournisseur row, found or
+  -- created by name like the sales and purchases do, so R7 applies to it.
 
 paiements_credit
   id, credit_id FK, date, montant_millimes INTEGER, note nullable, created_at
+  -- recorded, corrected or deleted from the Crédits screens (R11); each
+  -- change recomputes the credit's montant_paye and statut in its transaction
+
+parametres
+  cle TEXT PRIMARY KEY, valeur TEXT      -- the farmer's settings, carried by a backup;
+                                         -- no row = default. Phase 5: rappel_jours_avant
+                                         -- ('3'), rappel_heure ('08:00') — see R8
 ```
 
 Notes:
@@ -365,6 +378,11 @@ Confirmed by the son on 2026-09-27 (they were raised at the end of Phase 1).
   `PRAGMA foreign_key_check` must return nothing, commit, then
   `foreign_keys = ON`. So Phase 5 first gives `migrate.ts` a
   per-migration "foreign keys off" option, then adds the rebuild migration.
+  *Done in Phase 5:* `Migration.foreignKeysOff` and migration 4, which also
+  carries the table's AUTOINCREMENT counter over. A test replays the probe
+  (the same rebuild with foreign keys on fails at COMMIT), and "Vérifier la
+  base de données" replays the rebuild on a repaid credit with the phone's
+  own SQLite.
 - **R3. Deleting a container cascades after a confirmation that shows how
   many entries go with it** — a caisse, a site, or anything with entries
   under it. Not blocked until empty. `deleteCaisse` cascades (Phase 1);
@@ -391,6 +409,25 @@ Confirmed by the son on 2026-09-27, while designing Phase 3:
   deleted test never lingers in the suggestions. Migration 3 removed the
   ones already orphaned (the Phase 3 walkthrough's test client). Phase 4
   applies the same rule to fournisseurs.
+
+Confirmed by the son on 2026-09-27, while designing Phase 5:
+
+- **R8. Credit reminders** arrive at an adjustable hour (default 08:00), an
+  adjustable number of days before the due date (0–30, default 3), one per
+  credit. If that moment has already passed when the credit is entered, the
+  reminder comes at that hour on the due date; once overdue there is none
+  (the Crédits list flags it in red). Both settings live in Paramètres. The
+  notification permission is asked the first time there is something to
+  remind of.
+- **R9. The two sides of a credit are "On nous doit" and "Nous devons"**
+  (type client / fournisseur) — a standalone debt can be owed by a worker
+  or a neighbour, not only a buyer. The name field reads "Client /
+  personne" or "Fournisseur".
+- **R10. A fully paid credit leaves the Crédits list**; an "Afficher les
+  soldés" switch shows the paid ones, greyed, after the others.
+- **R11. A payment typed wrong can be corrected or deleted** from the
+  credit's history; what is paid and the statut are recomputed in the same
+  transaction.
 
 ## Open questions / assumptions to confirm with the user later
 
