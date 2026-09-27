@@ -228,7 +228,8 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
 
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
 
-        {original && original.creditId !== null ? <CreditState vente={original} /> : null}
+        {/* What is owed on the saved sale; hidden once switched to Comptant, which would contradict it. */}
+        {credit && original && original.creditId !== null ? <CreditState vente={original} /> : null}
 
         {saveError ? <ErrorText message={saveError} /> : null}
 
