@@ -23,3 +23,14 @@ export function formatDateFr(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
   return `${day}/${month}/${year}`;
 }
+
+/** The day before today on the phone's clock. */
+export function yesterdayIso(now = new Date()): string {
+  return todayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+}
+
+/** '2026-09-27' → midnight of that day in local time, for the date picker. */
+export function isoToLocalDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
