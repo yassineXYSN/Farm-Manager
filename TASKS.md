@@ -5,17 +5,17 @@ runs on a real device (or emulator) without crashing. Keep the app in a
 demoable state after each phase.
 
 ## Phase 0 — Scaffolding
-- [ ] `npx create-expo-app` with TypeScript template.
-- [ ] Set up `expo prebuild` + a custom dev client so native modules (camera,
+- [x] `npx create-expo-app` with TypeScript template.
+- [x] Set up `expo prebuild` + a custom dev client so native modules (camera,
       OCR, notifications) can be added in later phases without a rewrite.
-- [ ] Install navigation (`@react-navigation/native` + stack/bottom-tabs),
+- [x] Install navigation (`@react-navigation/native` + stack/bottom-tabs),
       confirm empty tab shell runs on device.
-- [ ] Set up `expo-sqlite`, open a DB connection, verify a trivial
+- [x] Set up `expo-sqlite`, open a DB connection, verify a trivial
       create-table/insert/select round-trip works on device.
-- [ ] Read both files in `reference/` with a script (Python/openpyxl or a
+- [x] Read both files in `reference/` with a script (Python/openpyxl or a
       Node xlsx lib) and dump their structure to confirm understanding before
       writing the schema — don't skip this, it's the ground truth.
-- [ ] Decide + set up state layer (React Query or context+hooks).
+- [x] Decide + set up state layer (React Query or context+hooks).
 
 ## Phase 1 — Data layer
 - [ ] Create SQLite schema/migrations for all tables in `ARCHITECTURE.md` →

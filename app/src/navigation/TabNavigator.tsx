@@ -40,7 +40,7 @@ export function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerRight: SettingsButton,
+        headerRight: () => <SettingsButton />,
         headerTitleStyle: { fontSize: fontSize.title },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
