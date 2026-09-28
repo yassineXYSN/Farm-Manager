@@ -12,6 +12,7 @@ import {
   getCaisseStats,
   getCrediteurs,
   getDebiteurs,
+  getDepensesParRubrique,
   getResumeCaisses,
   getTotauxCredits,
   getVentesStats,
@@ -149,6 +150,20 @@ describe('caisse statistics', () => {
       [null, 500, 1],
       ['Manœuvre', 50, 1],
     ]);
+  });
+
+  it('lists every rubrique of the dépenses, unfolded, for the Excel export', async () => {
+    const caisse = await createCaisse(db, { nom: 'Beaucoup' });
+    const rubriques = (await listRubriques(db, { sens: 'depense' })).slice(0, 10);
+    for (const [index, rubrique] of rubriques.entries()) {
+      await createTransaction(db, caisse, { date: '2026-01-02', designation: 'x', rubriqueId: rubrique.id, depenseMillimes: (index + 1) * DT });
+    }
+
+    const toutes = await getDepensesParRubrique(db, caisse);
+    expect(toutes).toHaveLength(10);
+    expect(toutes[0]).toEqual({ rubriqueId: rubriques[9].id, nom: rubriques[9].nom, totalMillimes: 10 * DT, nb: 1 });
+    expect(sumOf(toutes, (r) => r.totalMillimes)).toBe((await getCaisse(db, caisse))?.totalDepensesMillimes);
+    expect((await getCaisseStats(db, caisse))?.rubriques.autres).toMatchObject({ nbLignes: 2 });
   });
 
   it('counts only dépenses in the breakdown: a caisse of entrées has none', async () => {

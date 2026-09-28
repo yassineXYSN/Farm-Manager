@@ -114,13 +114,21 @@ export interface CaisseStats {
   mois: MoisCaisse[];
 }
 
-/** null when the caisse has been deleted. */
-export async function getCaisseStats(db: Db, caisseId: number): Promise<CaisseStats | null> {
-  const caisse = await getCaisse(db, caisseId);
-  if (!caisse) {
-    return null;
-  }
-  const rubriques = await db.getAllAsync<{ rubriqueId: number | null; nom: string | null; totalMillimes: number; nb: number }>(
+export interface DepensesRubrique {
+  /** null = the dépenses without a rubrique. */
+  rubriqueId: number | null;
+  nom: string | null;
+  totalMillimes: number;
+  nb: number;
+}
+
+/**
+ * Every rubrique of a caisse's dépenses, largest first — the whole list, not
+ * folded into "Autres": the Statistiques breakdown and the Excel export's
+ * "Répartition des dépenses" both read it.
+ */
+export async function getDepensesParRubrique(db: Db, caisseId: number): Promise<DepensesRubrique[]> {
+  return db.getAllAsync<DepensesRubrique>(
     `SELECT t.rubrique_id AS rubriqueId, r.nom, SUM(t.depense_millimes) AS totalMillimes, COUNT(*) AS nb
        FROM transactions t
        LEFT JOIN rubriques r ON r.id = t.rubrique_id
@@ -129,6 +137,15 @@ export async function getCaisseStats(db: Db, caisseId: number): Promise<CaisseSt
       ORDER BY totalMillimes DESC, r.nom IS NULL, r.nom`,
     [caisseId],
   );
+}
+
+/** null when the caisse has been deleted. */
+export async function getCaisseStats(db: Db, caisseId: number): Promise<CaisseStats | null> {
+  const caisse = await getCaisse(db, caisseId);
+  if (!caisse) {
+    return null;
+  }
+  const rubriques = await getDepensesParRubrique(db, caisseId);
   const mois = await db.getAllAsync<MoisCaisse>(
     `SELECT substr(date, 1, 7) AS mois,
             SUM(entree_millimes) AS entreesMillimes, SUM(depense_millimes) AS depensesMillimes

@@ -26,7 +26,7 @@
 2. **A backup that is not quite right** (hand-edited, truncated, from a newer app) → refused before the preview, target untouched. Test: each refusal case.
 3. **Restoring into a fresh install** → every table and counter equal to the source, rubriques included (a deleted default stays deleted). Test: round trip into a new migrated database.
 4. **The Excel Solde** → cached value = the app's solde, and the formula recalculated by a spreadsheet gives the same. Test: Jest cell checks + LibreOffice recalculation.
-5. **A rubrique name with `*`, `?`, `~` or `"`** → its SUMIFS still counts only it. Test: escaping + LibreOffice.
+5. **A rubrique name with `*`, `?`, `~` or `"`, or two names differing only by an accented capital ("Électricité" / "électricité")** → its formula counts only it. Test: quoting + LibreOffice recalculation.
 6. **The phone still on the old dev client** → the app runs; sharing reports the missing module and the file's place. Covered by the lazy `require` in `partage.ts`.
 
 ## File map
