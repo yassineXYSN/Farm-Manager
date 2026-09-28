@@ -35,7 +35,7 @@ data.
 | Review | **The same purchase form** (the son's choice): the document is pinned above the form (tap = full screen with zoom, "Masquer" to fold it), a banner asks him to check every field, and each field filled by the scan shows **"Lu sur la facture"** until he changes it. Nothing is written until "Enregistrer". |
 | Never overwrite | A scan fills a field only if it still holds what the form started with, or what the previous scan put there. What he typed is never replaced; a second scan (a sharper photo) replaces the first scan's guesses. |
 | What is stored | `approvisionnements.photo_uri` = the document (a JPEG for a one-page scan or a photo; a PDF for a multi-page scan or a picked PDF), copied into the app's folder on save and deleted with the purchase, as in Phases 2–4. `ocr_raw_text` = the plain text read, pages separated by a blank line. **No schema change** — both columns exist since Phase 1. |
-| Montant (valeur) | The amount he pays: **"Net à payer"** first, then **"Total TTC"**, then "Total" / "Montant"; a line with HT, TVA, timbre, remise, FODEC, P.U. or a quantity is never the total. Fallback: the largest amount written with decimals (millimes or centimes) or followed by DT / TND. |
+| Montant (valeur) | The amount he pays: **"Net à payer"** first, then **"Total TTC"**, then "Total" / "Montant" (English too: "Total to pay", "Grand total", "Amount due", "Total"); a line with HT, TVA, timbre, remise, FODEC, P.U., sous-total, balance or a quantity is never the total; several amounts on a total line → the largest. Fallback: the largest amount written with decimals (millimes or centimes) or with DT / TND / € / $. |
 | N° bon de livraison | The token after "BL", "B.L", "Bon de livraison" (+ N°, No, Num, ":"), with at least one digit. A bare "N°" counts **only on a bon de livraison**: on a facture it is the invoice number (deviation from `ARCHITECTURE.md`, which lists "N°" alone; noted there). |
 | Fournisseur | A supplier **already in the app** whose name appears on the document wins (so the purchase joins his existing supplier). Otherwise the letterhead: the largest text near the top of page 1, skipping addresses, phones, matricule fiscal, RIB, "Facture", "Client" and the client block. Always a suggestion. |
 | Date | The first date labelled "Date", "Le", "Facture du", "Tunis le"…, never one labelled échéance / validité; otherwise the first plausible date. Formats: `dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`, two-digit years, `yyyy-mm-dd`, French month names ("12 sept. 2026"). Plausible = within 2 years back, at most 1 day ahead of the phone's clock. |
@@ -135,9 +135,19 @@ All text in French, same theme and components.
   multi-page scan keeps its PDF as the document.
 - **Hooks (real SQLite):** saving a scanned purchase stores the document and
   the raw text; editing it keeps both.
-- **Real invoices:** the son's photos / PDFs once in `reference/factures/`:
-  Tesseract as a stand-in in the cloud session, then the true ML Kit text from
-  the walkthrough ("Partager le texte") added as test fixtures.
+- **Reference data** (`reference/factures/`, added by the son on 2026-09-28):
+  10 invoice images (English web templates, US / European formats) and a
+  Kaggle batch of 100 synthetic Indian invoices (PDF + ground-truth JSON +
+  OCR text). Neither is Tunisian or French, so they test the generic rules
+  (English labels "Total", "Grand total", "Invoice date", month names, `$ €
+  INR`, "1,844,673.60"); the French / Tunisian rules are tested on hand-written
+  fixtures. The CSV's OCR text is a regression bench (date and total accuracy
+  asserted); the images go through Tesseract (a stand-in for ML Kit, which only
+  runs on the phone) to get lines with frames. The notebook there sends the
+  invoice to a cloud LLM (Gemini via OpenRouter), which the locked on-device
+  decision rules out; only its field list was compared with ours.
+- **Real Tunisian invoices:** scanned during the walkthrough; their ML Kit
+  text ("Partager le texte") becomes test fixtures.
 - **Device:** walkthrough on the A34 (see the plan), database snapshot
   before, table-by-table comparison after, test data removed.
 
