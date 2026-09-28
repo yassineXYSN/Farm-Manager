@@ -9,7 +9,6 @@ import { CreditFormScreen } from '../features/credits/CreditFormScreen';
 import { PaiementFormScreen } from '../features/credits/PaiementFormScreen';
 import { RubriquesScreen } from '../features/rubriques/RubriquesScreen';
 import { ParametresScreen } from '../features/settings/ParametresScreen';
-import { StatistiquesScreen } from '../features/stats/StatistiquesScreen';
 import { SiteDetailScreen } from '../features/ventes/SiteDetailScreen';
 import { SiteFormScreen } from '../features/ventes/SiteFormScreen';
 import { VenteFormScreen } from '../features/ventes/VenteFormScreen';
@@ -23,7 +22,15 @@ export function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerTitleStyle: { fontSize: fontSize.title } }}>
       <Stack.Screen name="Onglets" component={TabNavigator} options={{ headerShown: false }} />
-      <Stack.Screen name="Statistiques" component={StatistiquesScreen} />
+      {/*
+        Loaded when first opened: the charts' native modules (react-native-svg,
+        expo-linear-gradient) are then only needed there, so a phone whose dev
+        client predates them still starts and shows everything else.
+      */}
+      <Stack.Screen
+        name="Statistiques"
+        getComponent={() => require('../features/stats/StatistiquesScreen').StatistiquesScreen}
+      />
       <Stack.Screen name="Parametres" component={ParametresScreen} options={{ title: 'Paramètres' }} />
       {/* The caisse's name replaces this title once loaded. */}
       <Stack.Screen name="CaisseDetail" component={CaisseDetailScreen} options={{ title: 'Caisse' }} />

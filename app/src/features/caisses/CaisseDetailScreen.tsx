@@ -42,11 +42,18 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
     navigation.setOptions({
       title: caisse.data?.nom ?? 'Caisse',
       headerRight: () => (
-        <HeaderIconButton
-          icon="pencil-outline"
-          label="Modifier ou supprimer la caisse"
-          onPress={() => navigation.navigate('CaisseForm', { caisseId })}
-        />
+        <View style={styles.headerButtons}>
+          <HeaderIconButton
+            icon="chart-bar"
+            label="Statistiques de la caisse"
+            onPress={() => navigation.navigate('Statistiques', { vue: 'caisses', caisseId })}
+          />
+          <HeaderIconButton
+            icon="pencil-outline"
+            label="Modifier ou supprimer la caisse"
+            onPress={() => navigation.navigate('CaisseForm', { caisseId })}
+          />
+        </View>
       ),
     });
   }, [navigation, caisse.data?.nom, caisseId]);
@@ -217,6 +224,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   listContent: { paddingBottom: spacing.md, flexGrow: 1 },
   header: { padding: spacing.md, gap: spacing.md },
+  headerButtons: { flexDirection: 'row' },
   soldeCard: {
     backgroundColor: colors.surface,
     borderColor: colors.border,

@@ -85,12 +85,12 @@ describe('formatMois', () => {
 });
 
 describe('formatMoisCourt', () => {
-  it('abbreviates the month the French way, with a two-digit year, for a chart', () => {
-    expect(formatMoisCourt('2026-09')).toBe('sept. 26');
-    expect(formatMoisCourt('2026-01')).toBe('janv. 26');
-    expect(formatMoisCourt('2026-05')).toBe('mai 26');
-    expect(formatMoisCourt('2026-06')).toBe('juin 26');
-    expect(formatMoisCourt('2026-07')).toBe('juil. 26');
-    expect(formatMoisCourt('2025-12')).toBe('déc. 25');
+  it('abbreviates the month the French way, for a chart', () => {
+    expect(formatMoisCourt('2026-09')).toBe('sept.');
+    expect(formatMoisCourt('2026-01')).toBe('janv.');
+    expect(formatMoisCourt('2026-05')).toBe('mai');
+    expect(formatMoisCourt('2026-06')).toBe('juin');
+    expect(formatMoisCourt('2026-07')).toBe('juil.');
+    expect(formatMoisCourt('2025-12')).toBe('déc.');
   });
 });

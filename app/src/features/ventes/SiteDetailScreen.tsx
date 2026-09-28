@@ -30,11 +30,18 @@ export function SiteDetailScreen({ navigation, route }: Props) {
     navigation.setOptions({
       title: site.data?.nom ?? 'Site',
       headerRight: () => (
-        <HeaderIconButton
-          icon="pencil-outline"
-          label="Modifier ou supprimer le site"
-          onPress={() => navigation.navigate('SiteForm', { siteId })}
-        />
+        <View style={styles.headerButtons}>
+          <HeaderIconButton
+            icon="chart-bar"
+            label="Statistiques du site"
+            onPress={() => navigation.navigate('Statistiques', { vue: 'ventes', siteId })}
+          />
+          <HeaderIconButton
+            icon="pencil-outline"
+            label="Modifier ou supprimer le site"
+            onPress={() => navigation.navigate('SiteForm', { siteId })}
+          />
+        </View>
       ),
     });
   }, [navigation, site.data?.nom, siteId]);
@@ -119,6 +126,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   listContent: { paddingBottom: spacing.md, flexGrow: 1 },
   header: { padding: spacing.md, gap: spacing.md },
+  headerButtons: { flexDirection: 'row' },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,

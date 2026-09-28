@@ -65,8 +65,7 @@ export function formatMois(mois: string): string {
   return `${MOIS[Number(month) - 1]} ${year}`;
 }
 
-/** '2026-09' → 'sept. 26', short enough to sit under a chart's bar. */
+/** '2026-09' → 'sept.': the month alone, short enough to sit under a chart's bar. */
 export function formatMoisCourt(mois: string): string {
-  const [year, month] = mois.split('-');
-  return `${MOIS_COURTS[Number(month) - 1]} ${year.slice(2)}`;
+  return MOIS_COURTS[Number(mois.split('-')[1]) - 1];
 }

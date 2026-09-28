@@ -12,11 +12,15 @@ export type TabParamList = {
   Credits: undefined;
 };
 
+/** The three views of the Statistiques screen. */
+export type VueStats = 'caisses' | 'ventes' | 'appro';
+
 // Detail and form screens live on the root stack, above the tabs, so any
 // screen can open them with a single navigate().
 export type RootStackParamList = {
   Onglets: NavigatorScreenParams<TabParamList>;
-  Statistiques: undefined;
+  /** Opened on a view, and on a caisse or a site within it; nothing = the caisses. */
+  Statistiques: { vue?: VueStats; caisseId?: number; siteId?: number } | undefined;
   Parametres: undefined;
   CaisseDetail: { caisseId: number };
   /** No caisseId = a new caisse. */
