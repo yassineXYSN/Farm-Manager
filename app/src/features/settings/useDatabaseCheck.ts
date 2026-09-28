@@ -5,6 +5,7 @@ import { initDatabase } from '../../db/client';
 import { getDatabaseInfo, runSqliteRoundTrip } from '../../db/diagnostics';
 import { checkCreditsRebuild, runSelfTest } from '../../db/selfTest';
 import { useDb } from '../../db/useDb';
+import { checkLectureFacture } from '../../utils/ocr/selfCheck';
 
 export function useDatabaseCheck() {
   const db = useDb();
@@ -20,6 +21,7 @@ export function useDatabaseCheck() {
         await initDatabase(scratch);
         const checks = await runSelfTest(scratch);
         checks.push(await checkCreditsRebuild(beforeRebuild));
+        checks.push(checkLectureFacture());
         return { roundTrip, info, checks };
       } finally {
         await scratch.closeAsync();

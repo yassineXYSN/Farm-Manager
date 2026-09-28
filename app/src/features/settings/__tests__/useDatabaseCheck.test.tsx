@@ -48,7 +48,7 @@ afterEach(() => {
   mockDb.close();
 });
 
-it('passes all 8 checks, the credits rebuild on a database of its own', async () => {
+it('passes all 9 checks, the credits rebuild on a database of its own and the invoice reading', async () => {
   const { result } = await renderHook(() => useDatabaseCheck(), { wrapper });
 
   let outcome: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
@@ -57,5 +57,6 @@ it('passes all 8 checks, the credits rebuild on a database of its own', async ()
   });
 
   expect(outcome?.checks.filter((check) => !check.ok)).toEqual([]);
-  expect(outcome?.checks).toHaveLength(8);
+  expect(outcome?.checks).toHaveLength(9);
+  expect(outcome?.checks.map((check) => check.label)).toContain("Lecture d'une facture type");
 });
