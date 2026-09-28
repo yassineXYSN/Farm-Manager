@@ -171,18 +171,48 @@ demoable state after each phase.
       rubriques).
 
 ## Phase 6 — Scan de facture (OCR)
-- [ ] Add camera capture + gallery/file picker entry point from the
-      Approvisionnement add-entry form ("Scanner une facture").
-- [ ] Integrate `@react-native-ml-kit/text-recognition`, confirm it actually
-      returns text on a real device build (this needs the custom dev client
-      from Phase 0 — will NOT work in plain Expo Go).
-- [ ] Build `utils/ocr/extractFields.ts` heuristics (date, montant, num bon
-      de livraison, fournisseur candidate) per `ARCHITECTURE.md`.
-- [ ] Review/confirm screen: photo + pre-filled editable form, save only on
-      explicit confirm.
-- [ ] Test against a handful of real invoice photos (ask the user for a few
-      sample phone photos of real invoices if possible) — tune the
-      heuristics against real messiness, not just clean test cases.
+- [x] Entry point on the Approvisionnement add-entry form: a "Scanner une
+      facture" card with "Scanner la facture" — a CamScanner-like document
+      scanner reused from open source (ML Kit Document Scanner / VisionKit
+      via `@dariyd/react-native-document-scanner`: page detection,
+      straightening, crop, gallery import, several pages; R12) — plus
+      "Depuis la galerie" (`expo-image-picker`) and "Fichier PDF"
+      (`expo-document-picker`, first 3 pages rendered and read; R13).
+- [x] Integrate `@react-native-ml-kit/text-recognition` (Latin model
+      bundled, no internet), behind one wrapper; the four new native modules
+      need **one dev-client rebuild**. *Returns text on a real device build:
+      not yet confirmed* — see the on-device check below.
+- [x] `utils/ocr/extractFields.ts` heuristics (date, montant, num bon de
+      livraison, fournisseur candidate) per `ARCHITECTURE.md` → "OCR
+      pipeline": label-driven, using ML Kit's boxes to pair a label with a
+      value in another column; a known supplier wins; pure and Hermes-safe.
+- [x] Review/confirm on the purchase form itself (R14): the document pinned
+      above it (scroll, pinch-zoom full screen, fold away), "Lu sur la
+      facture" under each read field, never overwriting what he typed,
+      nothing saved before "Enregistrer"; the raw text stored in
+      `ocr_raw_text`, shown folded with "Partager le texte". A screen test
+      drives it end to end on real SQLite (natives faked). Database check:
+      9 checks ("Lecture d'une facture type" added).
+- [ ] Test against real invoice photos and tune. *Done so far:* the son's
+      `reference/factures/` (10 English web invoices, 100 synthetic Indian
+      PDF invoices with ground truth) — 100/100 on date, total and seller
+      from the dataset's OCR text; the images through Tesseract as an ML Kit
+      stand-in; and 4 typical Tunisian documents × clean / photographed
+      (turned, keystoned, blurred, JPEG 35) / dim — 12/12 on all four
+      fields. Tuning found: a stray integer under a total label, the gross
+      total further right on its row, "Label: value" lines taken as the
+      supplier, a supplier's name two lines under "Seller:", a year split by
+      the OCR, "1 $" noise taken for money. *Still to do:* real Tunisian
+      invoices scanned with ML Kit on the phone ("Partager le texte" → test
+      fixtures).
+- [ ] On-device check (Galaxy A34, dev client rebuilt for the scanner, ML
+      Kit, PDF pages and document picker): scan with the camera, from the
+      gallery and a PDF; review form pre-filled with the document visible;
+      correct a wrong guess and save; saved row, document file and raw text
+      checked in the phone's database; database check 9/9; every table
+      compared before/after, test data removed. *Not done: this phase was
+      built in a cloud session with no USB access to the phone* — the steps
+      are in `docs/superpowers/plans/2026-09-28-phase6-scan.md`, Task 9.
 
 ## Phase 7 — Statistiques
 - [ ] Per-caisse: totals, expense breakdown by rubrique (pie/bar), monthly

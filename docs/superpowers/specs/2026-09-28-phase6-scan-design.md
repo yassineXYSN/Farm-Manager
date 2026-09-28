@@ -80,7 +80,7 @@ Jest with those files mocked (as `features/credits/notifications.ts`):
   quality 0.8, pages capped at 2 400 px, up to 5 pages, gallery import allowed,
   mode "full", PDF of the pages when there are several (Android).
 - `texte.ts` — `lireTexte(imageUri)` → ML Kit blocks (with frames).
-- `pdf.ts` — `choisirPdf()`, `pagesDuPdf(uri, maxPages)` → image URIs.
+- `utils/pdf.ts` (in `utils/`, as `utils/photos.ts`, so the shared photo field can render a saved PDF) — `choisirPdf()`, `pagesDuPdf(uri, maxPages)` → image URIs.
 - `lecture.ts` — pure orchestration: `lireDocument(source, deps)` → pick /
   scan → OCR each page (max 3) → `OcrDocument` → `extractFields` →
   `ScanResultat { documentUri, apercus, texte, champs }`; cancelled → null;

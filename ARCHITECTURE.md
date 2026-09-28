@@ -37,18 +37,21 @@ Yes, this is feasible with a solo/small build, in stages:
   SQLite repositories for caching/invalidation, or plain React
   context + hooks if the team prefers less dependency weight — either is
   fine, pick one and stay consistent.
-- **Camera/image capture:** `expo-camera` and/or `expo-image-picker` (camera
-  + gallery + file picker for PDFs).
+- **Camera/image capture:** `expo-image-picker` for the photo attached to an
+  entry (camera or gallery, Phase 2). For scanning an invoice (Phase 6, R12):
+  `@dariyd/react-native-document-scanner`, which wraps **Google ML Kit
+  Document Scanner** on Android (delivered by Google Play services) and
+  **Apple VisionKit** on iOS — page detection, auto-capture, straightening,
+  crop, filters, gallery import, several pages.
 - **On-device OCR:** `@react-native-ml-kit/text-recognition` (Android: Google
-  ML Kit; iOS: Apple Vision, same JS API). Native module → requires the
-  custom dev client, confirmed above.
-- **PDF handling:** OCR libraries operate on images, not PDFs. v1 scope:
-  photograph the invoice directly (primary use case for a farmer in the
-  field). If a PDF is picked from files instead of photographed, store and
-  display it as an attachment without auto-extraction; auto-fill is skipped
-  and the user fills the form manually. Revisit PDF-to-image rendering
-  (e.g. rendering a PDF page in a WebView and capturing it) as a stretch goal
-  later — don't let it block v1.
+  ML Kit, Latin model bundled in the APK; iOS: Google ML Kit pods, same JS
+  API). Native module → requires the custom dev client, confirmed above.
+- **PDF handling (R13, Phase 6):** OCR reads images, not PDFs. A PDF picked
+  with `expo-document-picker` has its first 3 pages rendered to images
+  2 000 px wide (`react-native-pdf-to-image`: Android `PdfRenderer`, iOS
+  PDFKit), then read like photos; the PDF itself is kept as the entry's
+  document. PDFs over 15 Mo are refused. The PDF's own text layer is not
+  used (every PDF goes through OCR, scanned or not).
 - **Charts:** `react-native-gifted-charts` or `victory-native` for the
   statistics screens.
 - **Notifications:** `expo-notifications` for local (on-device, no server)
@@ -91,13 +94,15 @@ gestion-ferme-app/
         ventes/
         approvisionnement/
         credits/
-        scan/                  # camera capture + OCR + review screen
+        scan/                  # scanner / OCR wrappers, lecture.ts pipeline, applyScan.ts, scan UI
         stats/
         settings/
       navigation/
       components/              # shared UI (buttons, inputs, list rows...)
       utils/
-        ocr/                   # field-extraction heuristics over raw OCR text
+        ocr/                   # field-extraction heuristics over raw OCR text (pure, Hermes-safe)
+        pdf.ts                 # pick a PDF, render its pages (the only PDF native imports)
+        photos.ts              # pick / persist / delete entry photos and documents
         currency.ts             # millimes <-> dinars: the only conversion point
         dates.ts
       types/
@@ -222,28 +227,68 @@ Notes:
   actually collected — the figure his Excel "Total en dinars" tracked).
 - Every entity that can carry a photo (`transactions`, `approvisionnements`)
   stores a local file URI under the app's document directory, not the image
-  bytes in SQLite.
+  bytes in SQLite. Since Phase 6 an approvisionnement's `photo_uri` may point
+  to a PDF (a multi-page scan or a picked PDF): same folder, same deletion
+  rule; the photo field shows it as a PDF tile and renders its pages to view.
 
 ## OCR pipeline
 
-1. User taps "Scanner une facture" from the Approvisionnement (or a general
-   transaction) screen.
-2. Capture via `expo-camera` (or pick existing photo via
-   `expo-image-picker`).
-3. Run `@react-native-ml-kit/text-recognition` on the captured image →
-   raw text blocks with bounding boxes.
-4. `utils/ocr/extractFields.ts`: heuristic parsing over the raw blocks —
-   - Date: regex for `dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yy` patterns.
-   - Montant/valeur: numeric tokens near keywords "TOTAL", "MONTANT",
-     "NET À PAYER"; fall back to the largest currency-like number found.
-   - Num bon de livraison: line containing "BL", "Bon de livraison", "N°"
-     followed by a short alphanumeric token.
-   - Fournisseur: candidate = first text block / largest font block (often
-     letterhead), left as a suggestion, always editable.
-5. Navigate to a review form pre-filled with the guesses + the photo shown
-   alongside for visual comparison. Nothing is saved until the user confirms.
-6. On save: write the `approvisionnements` row (or `transactions` row),
-   store the photo URI, store the raw OCR text for future re-parsing/tuning.
+As built in Phase 6 (design: `docs/superpowers/specs/2026-09-28-phase6-scan-design.md`).
+
+1. "Nouvel approvisionnement" opens on a card **"Scanner une facture"**:
+   "Scanner la facture" (the document scanner), "Depuis la galerie"
+   (`expo-image-picker`, the photo read as is — also the fallback when the
+   scanner cannot start), "Fichier PDF" (`expo-document-picker`).
+2. The scanner returns straightened page images (JPEG, long edge ≤ 2 400 px;
+   several pages also as one PDF on Android); a PDF is rendered to page
+   images. Each native module is imported by one wrapper only
+   (`features/scan/scanner.ts`, `features/scan/texte.ts`, `utils/pdf.ts`).
+3. `@react-native-ml-kit/text-recognition` reads up to 3 pages → blocks of
+   lines with their boxes.
+4. `utils/ocr/extractFields.ts` (pure, tested in Jest and replayed on the
+   phone by "Vérifier la base de données"):
+   - **Montant / valeur:** "Net à payer" > "Total TTC" / "Grand total" >
+     "Total" / "Montant" (French and English labels); a line about HT, TVA,
+     timbre, remise, FODEC, P.U., quantity, sous-total, balance, espèces,
+     rendu… is never the total; money (decimals or a currency) before bare
+     integers; the largest on the strongest label. A value printed apart
+     from its label is found on the label's row (boxes; tolerant of a skewed
+     photo), under it, or — for plain text — paired with it when a column of
+     labels is followed by a column of values. No label: the largest amount
+     written as money, away from phones, RIB, matricule fiscal and codes.
+   - **Date:** the first date labelled "Date", "Le", "Facture du"…, never
+     one next to "échéance", "due", "validité"; else the first date. Day
+     first (month first only when day first is impossible); `/ - .`, two-digit
+     years, a year split by the OCR, French and English month names. Within
+     2 years back, at most 1 day ahead.
+   - **N° bon de livraison:** the token after "BL", "B.L", "Bon de
+     livraison" (+ N°, Réf…), on the line or printed apart; a bare "N°" only
+     on a bon de livraison (on a facture it is the invoice number).
+   - **Fournisseur:** a supplier already in the app named on the document;
+     else a "Fournisseur :" / "Seller:" label's value; else the letterhead
+     (largest text near the top of page 1), never an address, phone, tax id,
+     "Label : value" line or the client's block. A merged second column is
+     cut after the first legal form (SARL, Ltd…).
+5. `features/scan/applyScan.ts` pre-fills the **same purchase form** (R14):
+   a field is filled only if it still holds what the form started with or
+   what the previous scan put there. The document is pinned above the form
+   (scroll, zoom full screen, fold away), a banner asks to check everything
+   and names what was not read, and each filled field says "Lu sur la
+   facture" until changed (then the value read stays offered as a chip).
+   **Nothing is saved until "Enregistrer".**
+6. On save: the `approvisionnements` row, the document copied into the app's
+   photos folder (`photo_uri`: a JPEG, or a PDF for a multi-page scan or a
+   picked PDF), and the raw text in `ocr_raw_text` (plain text, pages
+   separated by a blank line; `utils/ocr/document.ts` can re-read it). The
+   form shows it folded as "Texte lu sur la facture", selectable, with
+   "Partager le texte"; replacing or removing the document drops it.
+
+Tuning data: `reference/factures/` (the son's reference invoices, English /
+Indian) and synthetic Tunisian documents spoiled like phone photos
+(`scripts/ocr_bench/`), both through Tesseract as a stand-in for ML Kit, are
+regression benches in `utils/ocr/__tests__/referenceBench.test.ts`. Real
+Tunisian ML Kit text ("Partager le texte" during a walkthrough) is the next
+fixture set to add.
 
 ## Backup / export / import
 
@@ -429,6 +474,23 @@ Confirmed by the son on 2026-09-27, while designing Phase 5:
   credit's history; what is paid and the statut are recomputed in the same
   transaction.
 
+Confirmed by the son on 2026-09-28, while designing Phase 6:
+
+- **R12. Scanning is CamScanner-like, reused from open source**, not a
+  hand-made camera screen: `@dariyd/react-native-document-scanner` (MIT),
+  i.e. Google ML Kit Document Scanner on Android and Apple VisionKit on iOS
+  — page detection, auto-capture, straightening, crop, filters, gallery
+  import, several pages. Compared with `react-native-document-scanner-plugin`
+  (same engines, no gallery import, one output format) and Infinite Red's
+  (Android only). The library declares location permissions for a feature
+  the app does not use: removed with `android.blockedPermissions`.
+- **R13. PDF invoices are supported**: picked from the phone's files, their
+  first 3 pages rendered and read like photos, the PDF kept as the purchase's
+  document.
+- **R14. A scan is checked on the purchase form itself**, the document pinned
+  above it, each read field marked "Lu sur la facture"; a scan never
+  overwrites what he typed, and nothing is saved before "Enregistrer".
+
 ## Open questions / assumptions to confirm with the user later
 
 - Exact business distinction between "approvisionnement de notre société"
@@ -507,3 +569,28 @@ Raised by the Phase 5 walkthrough on the Galaxy A34 (2026-09-28):
    harm: his data was intact). *Ask:* install a standalone release build
    (code inside the APK, updated only when the son decides) now rather than
    in Phase 9?
+
+Raised by Phase 6 (scan de facture), 2026-09-28 — built, not yet walked
+through on the A34 (the build session ran in the cloud, without the phone):
+
+8. ⏳ **The scanner comes from Google Play services.** Nothing is added to
+   the APK, but Play services downloads the scanner the first time it is
+   used (internet needed once; then fully offline — processing is always on
+   the phone). *Built as:* if it cannot open, the app says so and "Depuis la
+   galerie" reads a photo instead. *Check on the A34:* the first scan, with
+   and without a connection.
+9. ⏳ **"N°" alone is read as a BL number only on a bon de livraison.** On a
+   facture it is the invoice's own number, so it is not put in "N° bon de
+   livraison" (this document listed "N°" among the BL keywords; changed on
+   purpose). *Ask:* does he want the facture number kept somewhere (the
+   note)?
+10. ⏳ **Valeur = "Net à payer"** (TTC plus timbre): what he pays. On an
+    invoice where an acompte was already paid, "Net à payer" is only the
+    remainder and he corrects the valeur. *Ask:* do his suppliers take
+    acomptes?
+11. ⏳ **The text-recognition library bundles its Chinese, Devanagari,
+    Japanese and Korean models** with the Latin one (tens of Mo in the
+    APK). Harmless in the dev build; worth trimming for the release build
+    (Phase 9).
+12. ⏳ **Dates are read day first**, always (a US invoice's 03/01/2021 reads
+    as 3 January). Right for Tunisian documents; noted for imported ones.
