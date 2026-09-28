@@ -148,7 +148,7 @@ describe('Paramètres → Export Excel', () => {
   it('exports every caisse, one sheet each, and shares the workbook', async () => {
     await remplirFerme(mockDb);
     await afficher(<ExcelCard />);
-    await fireEvent.press(await screen.findByText('Exporter les caisses en Excel'));
+    await fireEvent.press(await screen.findByText('Exporter en Excel'));
     expect(screen.getByText('Quelles caisses ?')).toBeTruthy();
     await fireEvent.press(screen.getByText('Toutes les caisses'));
 
@@ -164,7 +164,7 @@ describe('Paramètres → Export Excel', () => {
   it('exports one caisse alone', async () => {
     await remplirFerme(mockDb);
     await afficher(<ExcelCard />);
-    await fireEvent.press(await screen.findByText('Exporter les caisses en Excel'));
+    await fireEvent.press(await screen.findByText('Exporter en Excel'));
     expect(screen.getByText('7 opérations')).toBeTruthy();
     await fireEvent.press(screen.getByText('Vignes'));
     expect(await screen.findByText('Fichier Excel créé : caisse-Vignes-2026-09-28.xlsx.')).toBeTruthy();
@@ -209,7 +209,8 @@ describe('Restaurer une sauvegarde', () => {
     await ouvrirApercu();
     expect(screen.getByText('Android · version 1.0.0')).toBeTruthy();
     expect(screen.getByText('Sauvegarde vérifiée : elle est complète et lisible.')).toBeTruthy();
-    expect(screen.getByText('Dans la sauvegarde')).toBeTruthy();
+    expect(screen.getByText('Sauvegarde')).toBeTruthy();
+    expect(screen.getByText('Téléphone')).toBeTruthy();
     expect(await screen.findByLabelText('Opérations : 8 dans la sauvegarde, 0 sur ce téléphone')).toBeTruthy();
     expect(screen.getByLabelText('Caisses : 3 dans la sauvegarde, 1 sur ce téléphone')).toBeTruthy();
     expect(screen.getByLabelText('Rubriques : 30 dans la sauvegarde, 30 sur ce téléphone')).toBeTruthy();

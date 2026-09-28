@@ -38,7 +38,7 @@ export function ExcelCard() {
       </Text>
       <BigButton
         icon="microsoft-excel"
-        label={exporter.isPending ? 'Export en cours…' : liste.length === 0 ? 'Aucune caisse à exporter' : 'Exporter les caisses en Excel'}
+        label={exporter.isPending ? 'Export en cours…' : liste.length === 0 ? 'Aucune caisse à exporter' : 'Exporter en Excel'}
         variant="secondary"
         onPress={() => setChoix(true)}
         disabled={exporter.isPending || liste.length === 0}

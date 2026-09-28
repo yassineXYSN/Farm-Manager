@@ -475,7 +475,7 @@ export async function remplacerDonnees(db: Db, verifiee: SauvegardeVerifiee): Pr
   });
 }
 
-/** Rows per backed-up table, for the preview's "Sur ce téléphone" column. */
+/** Rows per backed-up table, for the preview's "Téléphone" column. */
 export async function compterDonnees(db: Db): Promise<Record<string, number>> {
   const schema = await lireSchema(db);
   const compte: Record<string, number> = {};

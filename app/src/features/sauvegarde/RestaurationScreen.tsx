@@ -22,6 +22,9 @@ type Etape =
 
 const PLATEFORMES: Record<string, string> = { android: 'Android', ios: 'iPhone' };
 
+/** Width of the preview's two number columns. */
+const NOMBRE = 76;
+
 /**
  * Paramètres → Restaurer une sauvegarde: pick a file (or a backup kept on the
  * phone), see it checked and compared with the phone's data, then replace —
@@ -186,8 +189,8 @@ function Apercu({ verifiee, source, enCours, erreur, onAutre, onRemplacer }: Ape
       <View style={styles.table} accessibilityLabel="Comparaison de la sauvegarde et du téléphone">
         <View style={styles.ligne}>
           <Text style={[styles.cellule, styles.libelle]} />
-          <Text style={[styles.cellule, styles.entete]}>Dans la sauvegarde</Text>
-          <Text style={[styles.cellule, styles.entete]}>Sur ce téléphone</Text>
+          <Text style={[styles.cellule, styles.entete]}>Sauvegarde</Text>
+          <Text style={[styles.cellule, styles.entete]}>Téléphone</Text>
         </View>
         {LIBELLES_TABLES.map(([table, libelle]) => (
           <View
@@ -263,7 +266,8 @@ const styles = StyleSheet.create({
   table: { borderTopWidth: 1, borderTopColor: colors.border },
   ligne: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: spacing.xs },
   cellule: { fontSize: fontSize.label, color: colors.text },
-  libelle: { flex: 1.3 },
-  entete: { flex: 1, fontWeight: '700', textAlign: 'right' },
-  nombre: { flex: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  // Fixed number columns: the label gets the rest, "Approvisionnements" included.
+  libelle: { flex: 1, flexShrink: 1 },
+  entete: { width: NOMBRE, fontSize: 13, fontWeight: '700', textAlign: 'right' },
+  nombre: { width: NOMBRE, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

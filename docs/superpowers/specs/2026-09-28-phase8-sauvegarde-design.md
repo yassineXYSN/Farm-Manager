@@ -43,7 +43,7 @@ base de données" green before and after, and nothing else changed.
 | Excel: Solde | **A live formula with the computed value stored as its result.** Row 8 `=F8-G8`, then `=F9-G9+H8`… exactly his chain, and each formula carries the app's own running solde (`listTransactions`) as its cached value. Excel recalculates on opening (`fullCalcOnLoad`) and stays live when the accountant corrects a row; a viewer that does not calculate (WhatsApp or Drive preview, LibreOffice by default) shows the cached value, which is the app's number. The Total row (`SUM`) and the Répartition work the same way. The Répartition uses **`SUMPRODUCT(EXACT(Rubrique;"nom")*Dépenses)`**, not his `SUMIFS`: SQLite's NOCASE only folds ASCII, so "Électricité" and "électricité" can both exist, and `SUMIFS` (blind to case and accents) would count each in both rows; it would also read `*`, `?` and `~` in a name as wildcards. Sans rubrique: `SUMPRODUCT((Rubrique="")*Dépenses)`. Checked by recalculating the export in LibreOffice with the cached values removed and comparing — and the same check run with `SUMIFS` put in shows both faults (the two électricité rows at 200,250 each, a `Ma*out` rubrique at 0). |
 | Excel: writer | **A small SpreadsheetML writer** (`utils/xlsx.ts`: shared strings, styles, formulas with cached values, widths, print setup) zipped with **`fflate` 0.8.3** (MIT, no dependency, plain JavaScript on typed arrays — runs under Hermes, checked). Rejected: SheetJS (`xlsx` 0.18.5 on npm, unmaintained there, cannot write styles — no grey header, no borders — and carries known advisories) and `exceljs` 4.4 (needs Node's streams, Buffer, archiver: polyfills for React Native). No native module. |
 | Native | **`expo-sharing` ~57.0.22** (SDK 57's) is native → **one dev-client rebuild — the same one Phases 6 and 7 are waiting for.** It is loaded only when a file is shared, so the old dev client still runs everything else; there, sharing says the module is missing and names the file on the phone. `expo-document-picker` is already in (Phase 6). |
-| Where | Paramètres, per the navigation map: a **Sauvegarde** card ("Dernière sauvegarde : le 28/09/2026" or "Aucune sauvegarde pour l'instant", **Exporter une sauvegarde**, **Restaurer une sauvegarde**) and an **Export Excel** card (**Exporter les caisses en Excel**). The restore has its own screen, **Restaurer une sauvegarde**. |
+| Where | Paramètres, per the navigation map: a **Sauvegarde** card ("Dernière sauvegarde : le 28/09/2026" or "Aucune sauvegarde pour l'instant", **Exporter une sauvegarde**, **Restaurer une sauvegarde**) and an **Export Excel** card (**Exporter en Excel**). The restore has its own screen, **Restaurer une sauvegarde**. |
 | After a restore | Every query is refreshed, the app goes back to the Accueil (no screen left showing a record that no longer exists), and the reminders follow the restored credits through the existing sync. |
 | Words | "Sauvegarde", "Restaurer", "Remplacer" — plain French, as the brief writes them. Glossary words unchanged: Caisse, Opérations, Rubrique, Entrée, Dépenses, Solde, Ventes, Approvisionnements, Crédits. |
 | Schema | None. No migration. |
@@ -185,7 +185,7 @@ All text in French, same theme and components.
      **Restaurer une sauvegarde**.
    - **Export Excel**: "Les caisses au format Excel (Date, Désignation,
      Rubrique, Entrée, Dépenses, Solde), à ouvrir ou à envoyer au comptable." ·
-     **Exporter les caisses en Excel** → a sheet "Quelles caisses ?":
+     **Exporter en Excel** → a sheet "Quelles caisses ?":
      "Toutes les caisses (une feuille par caisse)", then each caisse with its
      number of opérations. No caisse → the button says there is none.
 2. **Restaurer une sauvegarde** (stack screen):
@@ -193,8 +193,7 @@ All text in French, same theme and components.
    - **Choisir un fichier…**, then **Sauvegardes sur ce téléphone** (each with
      its date and size, "Restaurer" and "Envoyer").
    - Once a file is checked — **Aperçu**: "Sauvegarde du 28/09/2026 à 15:02 ·
-     Android · version 1.0.0", then a table *Dans la sauvegarde* / *Sur ce
-     téléphone*: Caisses, Opérations, Rubriques, Sites de vente, Ventes,
+     Android · version 1.0.0", then a table *Sauvegarde* / *Téléphone*: Caisses, Opérations, Rubriques, Sites de vente, Ventes,
      Clients, Approvisionnements, Fournisseurs, Crédits, Paiements. The red
      **Remplacer mes données par cette sauvegarde** → dialog "Remplacer toutes
      les données ?" naming the phone's current opérations, ventes,
