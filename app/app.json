@@ -38,4 +38,11 @@
       [
         "expo-notifications",
         {
- 
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#2F6B3A"
+        }
+      ]
+    ],
+    "scheme": "gestionferme"
+  }
+}
