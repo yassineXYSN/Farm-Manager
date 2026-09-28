@@ -41,17 +41,25 @@ export function AccueilScreen() {
   const nouvelleOperation = () => {
     const choix = choixRapide((caisses.data?.caisses ?? []).map(({ id, nom }) => ({ id, nom })));
     const ouvrir = (caisseId: number) => navigation.navigate('TransactionForm', { caisseId });
-    if (choix.type === 'creer') navigation.navigate('CaisseForm', {});
-    else if (choix.type === 'direct') ouvrir(choix.id);
-    else setDemande({ titre: 'Dans quelle caisse ?', options: choix.options, ouvrir });
+    if (choix.type === 'creer') {
+      navigation.navigate('CaisseForm', {});
+    } else if (choix.type === 'direct') {
+      ouvrir(choix.id);
+    } else {
+      setDemande({ titre: 'Dans quelle caisse ?', options: choix.options, ouvrir });
+    }
   };
 
   const nouvelleVente = () => {
     const choix = choixRapide((ventes.data?.sites ?? []).map(({ id, nom }) => ({ id, nom })));
     const ouvrir = (siteId: number) => navigation.navigate('VenteForm', { siteId });
-    if (choix.type === 'creer') navigation.navigate('SiteForm', {});
-    else if (choix.type === 'direct') ouvrir(choix.id);
-    else setDemande({ titre: 'Pour quel site ?', options: choix.options, ouvrir });
+    if (choix.type === 'creer') {
+      navigation.navigate('SiteForm', {});
+    } else if (choix.type === 'direct') {
+      ouvrir(choix.id);
+    } else {
+      setDemande({ titre: 'Pour quel site ?', options: choix.options, ouvrir });
+    }
   };
 
   return (
