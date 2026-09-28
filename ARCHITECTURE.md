@@ -74,6 +74,16 @@ Yes, this is feasible with a solo/small build, in stages:
   bytes under Hermes as under Node): SheetJS (`xlsx` 0.18.5 on npm) cannot write
   styles and is unmaintained there, `exceljs` needs Node's streams and Buffer
   (decision R18).
+- **Name and icon (Phase 9):** the app is called **Firemti** on the phone
+  (`app.json` name and slug). Its Android package `com.gestionferme.app`, the
+  `gestionferme` scheme, the database file `gestion-ferme.db` and the backup
+  format `gestion-ferme-sauvegarde` keep the first name: a new package would
+  install a second, empty app beside his, a new file name would open an empty
+  database, a new format marker would refuse every backup already made. The
+  icons come from `scripts/icon/make_icons.py` (the logo inside Android's
+  adaptive-icon safe zone, a monochrome glyph for themed icons and the
+  notification icon, the launch image); `expo-splash-screen` ~57.0.9 (native,
+  SDK 57's) shows the logo on white at launch.
 - **No backend, no auth, no cloud service of any kind in v1.**
 
 ## Folder structure (proposed)
@@ -304,7 +314,9 @@ Indian) and synthetic Tunisian documents spoiled like phone photos
 (`scripts/ocr_bench/`), both through Tesseract as a stand-in for ML Kit, are
 regression benches in `utils/ocr/__tests__/referenceBench.test.ts`. Real
 Tunisian ML Kit text ("Partager le texte" during a walkthrough) is the next
-fixture set to add.
+fixture set to add: `utils/ocr/__fixtures__/telephone/` (one `.txt` per
+invoice and its true fields in `attendus.json`, re-read by the same bench;
+empty until the phone session).
 
 ## Backup / export / import
 
@@ -688,6 +700,15 @@ Raised by the Phase 5 walkthrough on the Galaxy A34 (2026-09-28):
    before the rebuild would leave the farmer's app unable to open (his data
    untouched) until the dev client is rebuilt or Metro serves a pre-Phase 6
    checkout again.
+   *Found in Phase 9:* the rebuild must start with `npm run prebuild --
+   --clean`: `expo run:android` keeps an existing `android/`, so the name,
+   icons, splash, notification icon and Phase 6's blocked location
+   permissions would not reach the APK. The clean prebuild regenerates the
+   standard React Native debug key (SHA-1 5E:8F:16:…:F6:25), the one the
+   installed dev client is signed with; `scripts/device_check/device_check.sh
+   signature` confirms it before installing, because a build signed with
+   another key can only replace his app after an uninstall, which deletes
+   his data.
 
 Raised by Phase 6 (scan de facture), 2026-09-28 — built, not yet walked
 through on the A34 (the build session ran in the cloud, without the phone):

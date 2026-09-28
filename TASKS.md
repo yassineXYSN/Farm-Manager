@@ -207,7 +207,8 @@ demoable state after each phase.
       supplier, a supplier's name two lines under "Seller:", a year split by
       the OCR, "1 $" noise taken for money. *Still to do:* real Tunisian
       invoices scanned with ML Kit on the phone ("Partager le texte" → test
-      fixtures).
+      fixtures in `app/src/utils/ocr/__fixtures__/telephone/`, ready since
+      Phase 9).
 - [ ] On-device check (Galaxy A34, dev client rebuilt for the scanner, ML
       Kit, PDF pages and document picker): scan with the camera, from the
       gallery and a PDF; review form pre-filled with the document visible;
@@ -215,7 +216,9 @@ demoable state after each phase.
       checked in the phone's database; database check 9/9; every table
       compared before/after, test data removed. *Not done: this phase was
       built in a cloud session with no USB access to the phone* — the steps
-      are in `docs/superpowers/plans/2026-09-28-phase6-scan.md`, Task 9.
+      are in `docs/superpowers/plans/2026-09-28-phase6-scan.md`, Task 9. Phase 9
+      (also in the cloud) folded it into one phone session with Phases 7–9:
+      `docs/superpowers/plans/2026-09-28-phase9-polish.md`, Task 6, step B.
 
 ## Phase 7 — Statistiques
 - [x] Charting library (decision R15): `react-native-gifted-charts` 1.4.78 on
@@ -267,7 +270,9 @@ demoable state after each phase.
       once, quick add; database check 10/10; every table compared before /
       after, test data removed. *Not done: this phase was built in a cloud
       session with no USB access to the phone* — the steps are in
-      `docs/superpowers/plans/2026-09-28-phase7-statistiques.md`, Task 7.
+      `docs/superpowers/plans/2026-09-28-phase7-statistiques.md`, Task 7. Now
+      step C of the single phone session (`2026-09-28-phase9-polish.md`,
+      Task 6), its numbers printed by `scripts/device_check/device_check.sh stats`.
 
 ## Phase 8 — Backup / export / import
 - [x] Full JSON backup export + share sheet: every table of the schema but
@@ -342,21 +347,73 @@ demoable state after each phase.
       and on the phone (layout, running Solde, a changed cell recomputes);
       every table compared before / after. *Not done: this phase was built
       in a cloud session with no USB access to the phone* — the steps are in
-      `docs/superpowers/plans/2026-09-28-phase8-sauvegarde.md`, Task 7.
+      `docs/superpowers/plans/2026-09-28-phase8-sauvegarde.md`, Task 7. Now
+      step D of the single phone session (`2026-09-28-phase9-polish.md`,
+      Task 6), compared by `device_check.sh backup`, `compare` and `excel`.
 - ~~Legacy importer for the two files in `reference/`~~ — dropped
   (decision R2): the farmer restarts fresh each season, nothing to import.
 
 ## Phase 9 — Polish
-- [ ] Empty states for every list (no caisses yet, no ventes yet, etc.) with
-      a clear call to action — the farmer is not a technical user.
-- [ ] French copy review — make sure every label matches his vocabulary
+- [x] Empty states for every list (no caisses yet, no ventes yet, etc.) with
+      a clear call to action — the farmer is not a technical user. Most
+      lists already had one; the gaps: Rubriques showed "Aucune rubrique" when
+      the list failed to load (now the error, as every other list since
+      Phase 4) and gave no next step; "Fusionner avec une autre rubrique…"
+      opened an empty sheet with one rubrique left; a caisse filter matching
+      nothing and the filtered Crédits list now say which switch brings the
+      rest back; Statistiques with no caisse / site offers "Créer une caisse"
+      / "Créer un site". Screen tests on real SQLite.
+- [x] French copy review — make sure every label matches his vocabulary
       (see `CLAUDE.md` glossary), not a literal translation of generic
-      English app copy. Note: Android's own dialogs (the calendar, the
-      camera permission, OK/Cancel of confirmations) follow the phone's
-      system language, which was English on the A34 in Phase 2.
-- [ ] App icon + app name for the home screen.
+      English app copy. About 750 strings read from the source against the
+      glossary; the seeded rubriques keep his spellings. Fixed "Tapez un
+      site" (typing, not touching → "Touchez"), "Ajoutez une autre dette" on
+      a list of both sides, "vérification(s) enregistrée(s)"; the backup
+      refusals and the Excel file's author say "Firemti". Note: Android's own
+      dialogs (the calendar, the camera permission, OK/Cancel of
+      confirmations) follow the phone's system language, which was English
+      on the A34 in Phase 2.
+- [x] App icon + app name for the home screen: "Firemti" (name and slug;
+      `android.package`, the scheme, the database file and the backup format
+      keep the old name, so his data and backups stay valid). The rename
+      commit had truncated `app.json` (invalid JSON: prebuild, the rebuild
+      and Jest all failed) and this file (Phases 6–9 lost): both repaired.
+      Its icon reached past Android's safe zone (0.332 of the canvas against
+      0.306; a round mask cut the wallet tile and the phone's corner), its
+      monochrome / notification icon was a blob and the launch screen was
+      Expo's placeholder: `scripts/icon/make_icons.py` rebuilds them (0.29,
+      rendered under circle, squircle, rounded-square and teardrop masks),
+      `expo-splash-screen` ~57.0.9 shows the logo. `expo prebuild` generates
+      `app_name` Firemti, the adaptive icon with its monochrome layer, the
+      notification icon and the Android 12 splash; `npx expo export
+      --platform android` compiles to Hermes. *On the phone: not yet seen*
+      (next item).
 - [ ] Full pass on a real Samsung device via the custom dev client,
-      including the OCR flow end to end.
+      including the OCR flow end to end. *Not done: this session ran in the
+      cloud with no USB access to the phone, no hardware-accelerated
+      emulator, and `dl.google.com` blocked (no Android SDK, so not even a
+      Gradle build of the APK).* The one phone session that closes Phases
+      6, 7, 8 and 9 together — one rebuild (`npm run prebuild -- --clean`
+      first: `expo run:android` does not regenerate an existing `android/`,
+      so the name, icons and Phase 6's blocked permissions would not reach
+      the APK) — is written step by step in
+      `docs/superpowers/plans/2026-09-28-phase9-polish.md`, Task 6.
+      `scripts/device_check/device_check.sh` does the computer's half:
+      signing key checked before installing (a mismatch could only be
+      "fixed" by uninstalling, which deletes his data), database snapshots
+      with their `-wal`, table-by-table comparison, every Accueil /
+      Statistiques number by the app's functions and by separate SQL, the
+      backup file against the database and restored into a fresh and the
+      same database, the Excel file's every Solde and LibreOffice's
+      recalculation; `selftest.sh` proves each check on a stand-in phone
+      (passes on it, fails on a spoiled copy). Real invoices' ML Kit text
+      goes into `app/src/utils/ocr/__fixtures__/telephone/` as regression
+      cases.
 - [ ] Confirm the backup/restore flow actually round-trips real data before
       calling this done — this is the safety net for the whole "local only,
-      no cloud" decision.
+      no cloud" decision. *Checked in the cloud, not on the phone:* the
+      device check's `backup` command on the hand-computed farm left in WAL
+      mode — the JSON equal to the database row for row, then restored the
+      way the phone does into a fresh install and into the same database,
+      every table and counter equal; a changed row is caught. On the phone:
+      Task 6, step D.
