@@ -1,7 +1,7 @@
 import { documentFromMlKit } from '../../utils/ocr/document';
 import { extractFields } from '../../utils/ocr/extractFields';
 import type { ChampsLus, MlKitPage } from '../../utils/ocr/types';
-import type { PdfChoisi } from './pdf';
+import type { PdfChoisi } from '../../utils/pdf';
 import type { ScanDocument } from './scanner';
 
 // From "Scanner", "Galerie" or "Fichier PDF" to the fields a scan proposes.

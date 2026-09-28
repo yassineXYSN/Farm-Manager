@@ -97,6 +97,46 @@ it('copies the photo of the bon on save, and deletes it with the purchase', asyn
   expect(result.current.totals.data).toEqual({ totalMillimes: 0, resteACreditMillimes: 0, nbAchats: 0 });
 });
 
+it('saves a scanned purchase with its PDF document and the raw text read, keeps both on edit, and deletes the file with it', async () => {
+  const { result } = await renderSideHooks();
+  const scanned = {
+    ...mazout,
+    numBonLivraison: '4471',
+    photoUri: 'file:///cache/scan.pdf',
+    ocrRawText: 'STATION AGIL\nTOTAL TND 110.250',
+  };
+
+  const id = await act(() => result.current.save.mutateAsync({ input: scanned, previousPhotoUri: null }));
+  await waitFor(() =>
+    expect(result.current.externe.data?.[0]).toMatchObject({
+      photoUri: 'file:///docs/photos/scan.pdf',
+      ocrRawText: 'STATION AGIL\nTOTAL TND 110.250',
+      numBonLivraison: '4471',
+    }),
+  );
+  await waitFor(() => expect(result.current.totals.data?.totalMillimes).toBe(1_200_000));
+
+  await act(() =>
+    result.current.save.mutateAsync({
+      id,
+      input: { ...scanned, photoUri: 'file:///docs/photos/scan.pdf', valeurMillimes: 110_250 },
+      previousPhotoUri: 'file:///docs/photos/scan.pdf',
+    }),
+  );
+  await waitFor(() => expect(result.current.externe.data?.[0].valeurMillimes).toBe(110_250));
+  await waitFor(() => expect(result.current.totals.data?.totalMillimes).toBe(110_250));
+  expect(result.current.externe.data?.[0]).toMatchObject({
+    photoUri: 'file:///docs/photos/scan.pdf',
+    ocrRawText: 'STATION AGIL\nTOTAL TND 110.250',
+  });
+  expect(deletePhotos).not.toHaveBeenCalled();
+
+  await act(() => result.current.remove.mutateAsync(id));
+  expect(deletePhotos).toHaveBeenCalledWith(['file:///docs/photos/scan.pdf']);
+  await waitFor(() => expect(result.current.externe.data).toEqual([]));
+  await waitFor(() => expect(result.current.totals.data?.nbAchats).toBe(0));
+});
+
 it('moves a purchase to the other side when its side is changed', async () => {
   const id = await createApprovisionnement(mockDb, mazout);
   const { result } = await renderSideHooks();
@@ -122,3 +162,4 @@ it('reads a purchase afresh when asked, so a delete confirmation counts the late
 
   expect(fresh).toMatchObject({ nbRemboursements: 1, creditPayeMillimes: 500_000 });
 });
+

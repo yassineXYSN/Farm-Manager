@@ -19,12 +19,20 @@ import type { ApprovisionnementLigne } from '../../db/approvisionnement';
 import type { RootStackParamList } from '../../navigation/types';
 import { useConfirmLeave } from '../../navigation/useConfirmLeave';
 import { colors, fontSize, radius, spacing } from '../../theme';
-import { formatDinars } from '../../utils/currency';
-import { todayIso } from '../../utils/dates';
+import { formatDinars, parseDinars } from '../../utils/currency';
+import { formatDateFr, todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
 import { suggestions } from '../../utils/suggestions';
 import { messageSupprimerAvecCredit } from '../credits/messages';
+import { appliquerScan, champsNonLus, etatChamp, valeursDuScan, type ValeursLues } from '../scan/applyScan';
+import { DocumentPanel } from '../scan/DocumentPanel';
+import type { ScanResultat, SourceScan } from '../scan/lecture';
+import { LuSurFacture } from '../scan/LuSurFacture';
+import { ScanBanner } from '../scan/ScanBanner';
+import { ScanCard } from '../scan/ScanCard';
+import { TexteLu } from '../scan/TexteLu';
+import { useScanFacture } from '../scan/useScanFacture';
 import {
   emptyApproForm,
   fromAppro,
@@ -89,6 +97,19 @@ const MODES: { value: ModePaiement; label: string; color: string }[] = [
 
 const UNITES = ['L', 'kg', 'sac', 'tonne', 'unité'];
 
+/** "2702,75" → "2 702,750 DT", as the amount reads on the invoice. */
+const formatValeur = (valeur: string) => {
+  const millimes = parseDinars(valeur);
+  return millimes === null ? valeur : formatDinars(millimes);
+};
+
+interface ScanEnCours {
+  resultat: ScanResultat;
+  /** What it read, as the fields hold it: for "Lu sur la facture" and the next scan. */
+  lus: ValeursLues;
+  probleme?: string;
+}
+
 function ApproForm({ original, initial, navigation }: FormProps) {
   const [form, setForm] = useState(initial);
   // What the form started from, or was reset to by "ajouter un autre".
@@ -106,7 +127,11 @@ function ApproForm({ original, initial, navigation }: FormProps) {
   const readAchat = useReadApprovisionnement();
   const fournisseurs = useFournisseurs();
   const produits = useProduits();
-  const busy = save.isPending || remove.isPending;
+  const { lancer, enCours } = useScanFacture();
+  // The scan on the form (a new purchase only): nothing of it is saved before "Enregistrer".
+  const [scan, setScan] = useState<ScanEnCours | null>(null);
+  const [erreurScan, setErreurScan] = useState<string>();
+  const busy = save.isPending || remove.isPending || enCours !== null;
   // Edge to edge: the last button must scroll clear of the system navigation bar.
   const bottomInset = useSafeAreaInsets().bottom;
 
@@ -119,6 +144,31 @@ function ApproForm({ original, initial, navigation }: FormProps) {
   }, [savedMessage]);
 
   const update = (changes: Partial<ApproFormState>) => setForm((current) => ({ ...current, ...changes }));
+
+  const onScan = async (source: SourceScan) => {
+    setErreurScan(undefined);
+    const result = await lancer(source);
+    if (result.statut === 'annule') {
+      return;
+    }
+    if (result.statut === 'erreur') {
+      setErreurScan(result.message);
+      return;
+    }
+    const precedent = scan?.lus ?? {};
+    setForm((current) => appliquerScan(current, baseline, precedent, result.scan).form);
+    setScan({ resultat: result.scan, lus: valeursDuScan(result.scan.champs), probleme: result.probleme });
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  // The raw text belongs to one document: a scan's, or the one the purchase was saved with.
+  const texteDe = scan?.resultat.documentUri ?? original?.photoUri ?? null;
+  const onPhotoChange = (photoUri: string | null) => {
+    update({ photoUri, ocrRawText: photoUri !== null && photoUri === texteDe ? form.ocrRawText : null });
+    if (scan && photoUri !== scan.resultat.documentUri) {
+      setScan(null);
+    }
+  };
 
   const onSave = async (another: boolean) => {
     if (submitting.current) {
@@ -139,6 +189,8 @@ function ApproForm({ original, initial, navigation }: FormProps) {
         const next = nextApproAfterSave(form);
         setForm(next);
         setBaseline(next);
+        setScan(null);
+        setErreurScan(undefined);
         setSavedMessage(true);
         scroll.current?.scrollTo({ y: 0, animated: true });
       } else {
@@ -179,9 +231,11 @@ function ApproForm({ original, initial, navigation }: FormProps) {
   };
 
   const credit = form.mode === 'credit';
+  const lu = (champ: Parameters<typeof etatChamp>[2]) => (scan ? etatChamp(form, scan.lus, champ) : null);
 
   return (
     <KeyboardAwareScreen>
+      {scan ? <DocumentPanel scan={scan.resultat} /> : null}
       <ScrollView
         ref={scroll}
         contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
@@ -193,9 +247,15 @@ function ApproForm({ original, initial, navigation }: FormProps) {
           </Text>
         ) : null}
 
+        {original ? null : <ScanCard onScan={onScan} enCours={enCours} erreur={erreurScan} compact={scan !== null} />}
+        {scan ? <ScanBanner nonLus={champsNonLus(scan.lus)} probleme={scan.probleme} /> : null}
+
         <SegmentedSwitch options={SOURCES} value={form.source} onChange={(source) => update({ source })} />
 
-        <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
+        <View style={styles.group}>
+          <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
+          <LuSurFacture etat={lu('date')} format={formatDateFr} onUse={(date) => update({ date })} />
+        </View>
 
         <View style={styles.group}>
           <TextField
@@ -204,7 +264,6 @@ function ApproForm({ original, initial, navigation }: FormProps) {
             onChangeText={(produit) => update({ produit })}
             placeholder="Ex. : Mazout, Engrais, Semences"
             error={errors.produit}
-            autoFocus={!original}
           />
           <View style={styles.chips}>
             {suggestions(produits.data ?? [], form.produit).map((nom) => (
@@ -236,23 +295,29 @@ function ApproForm({ original, initial, navigation }: FormProps) {
           </View>
         </View>
 
-        <TextField
-          label="Valeur"
-          value={form.valeur}
-          onChangeText={(valeur) => update({ valeur })}
-          keyboardType="decimal-pad"
-          suffix="DT"
-          placeholder="Ex. : 1200 ou 1200,500"
-          error={errors.valeur}
-        />
+        <View style={styles.group}>
+          <TextField
+            label="Valeur"
+            value={form.valeur}
+            onChangeText={(valeur) => update({ valeur })}
+            keyboardType="decimal-pad"
+            suffix="DT"
+            placeholder="Ex. : 1200 ou 1200,500"
+            error={errors.valeur}
+          />
+          <LuSurFacture etat={lu('valeur')} format={formatValeur} onUse={(valeur) => update({ valeur })} />
+        </View>
 
-        <TextField
-          label="N° bon de livraison (facultatif)"
-          value={form.numBonLivraison}
-          onChangeText={(numBonLivraison) => update({ numBonLivraison })}
-          placeholder="Ex. : 4471"
-          autoCapitalize="none"
-        />
+        <View style={styles.group}>
+          <TextField
+            label="N° bon de livraison (facultatif)"
+            value={form.numBonLivraison}
+            onChangeText={(numBonLivraison) => update({ numBonLivraison })}
+            placeholder="Ex. : 4471"
+            autoCapitalize="none"
+          />
+          <LuSurFacture etat={lu('numBonLivraison')} onUse={(numBonLivraison) => update({ numBonLivraison })} />
+        </View>
 
         <View style={styles.group}>
           <TextField
@@ -263,6 +328,7 @@ function ApproForm({ original, initial, navigation }: FormProps) {
             autoCapitalize="words"
             error={errors.fournisseurNom}
           />
+          <LuSurFacture etat={lu('fournisseurNom')} onUse={(fournisseurNom) => update({ fournisseurNom })} />
           <View style={styles.chips}>
             {suggestions(fournisseurs.data ?? [], form.fournisseurNom).map((nom) => (
               <Chip key={nom} label={nom} icon="account-outline" onPress={() => update({ fournisseurNom: nom })} />
@@ -299,10 +365,13 @@ function ApproForm({ original, initial, navigation }: FormProps) {
         <PhotoField
           label="Photo du bon ou de la facture (facultatif)"
           value={form.photoUri}
-          onChange={(photoUri) => update({ photoUri })}
+          onChange={onPhotoChange}
+          apercus={scan && form.photoUri === scan.resultat.documentUri ? scan.resultat.apercus : undefined}
         />
 
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
+
+        {form.ocrRawText ? <TexteLu texte={form.ocrRawText} /> : null}
 
         {/* What is owed on the saved purchase; hidden once switched to Comptant, which would contradict it. */}
         {credit && original && original.creditId !== null ? (

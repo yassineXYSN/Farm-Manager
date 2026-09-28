@@ -1,27 +1,39 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '../theme';
+import { estPdf } from '../utils/documents';
+import { errorMessage } from '../utils/errors';
+import { pagesDuPdf } from '../utils/pdf';
 import { pickPhoto } from '../utils/photos';
-import { BigButton } from './BigButton';
 import { Chip } from './Chip';
+import { DocumentViewer } from './DocumentViewer';
 
 interface Props {
   label: string;
-  /** The photo on the form: a saved one, a freshly picked cache URI, or null. */
+  /** The document on the form: a saved one, a freshly picked cache URI, or null. A photo, or a PDF from a scan. */
   value: string | null;
   onChange: (uri: string | null) => void;
+  /** A PDF's pages already rendered (just scanned): shown without rendering them again. */
+  apercus?: string[];
 }
+
+/** Pages of a PDF rendered for viewing: the first ones only, as for reading. */
+const PAGES_AFFICHEES = 3;
 
 /**
  * An optional photo (a receipt, a bon de livraison): take it or pick it,
- * see it full screen, remove it. The file itself is only copied when the
- * form is saved (see saveWithPhoto).
+ * see it full screen, remove it. A PDF document (from a scan) shows as a
+ * tile and opens on its pages. The file itself is only copied when the form
+ * is saved (see saveWithPhoto).
  */
-export function PhotoField({ label, value, onChange }: Props) {
+export function PhotoField({ label, value, onChange, apercus }: Props) {
   const [viewerOpen, setViewerOpen] = useState(false);
-  const bottomInset = useSafeAreaInsets().bottom;
+  const [pdfPages, setPdfPages] = useState<{ uri: string; pages: string[] } | null>(null);
+  const [pdfError, setPdfError] = useState<string>();
+  const pdf = value !== null && estPdf(value);
+  const pages = !value ? [] : !pdf ? [value] : apercus?.length ? apercus : pdfPages?.uri === value ? pdfPages.pages : [];
 
   const take = async (source: 'camera' | 'galerie') => {
     const uri = await pickPhoto(source);
@@ -30,15 +42,39 @@ export function PhotoField({ label, value, onChange }: Props) {
     }
   };
 
+  const open = async () => {
+    setViewerOpen(true);
+    if (!value || !pdf || pages.length > 0) {
+      return;
+    }
+    setPdfError(undefined);
+    try {
+      setPdfPages({ uri: value, pages: await pagesDuPdf(value, PAGES_AFFICHEES) });
+    } catch (error) {
+      setPdfError(`Impossible d'afficher ce PDF. ${errorMessage(error)}`);
+    }
+  };
+
   return (
     <View style={styles.group}>
       <Text style={styles.label}>{label}</Text>
       {value ? (
         <View style={styles.photoRow}>
-          <Pressable onPress={() => setViewerOpen(true)} accessibilityRole="imagebutton" accessibilityLabel="Voir la photo en grand">
-            <Image source={{ uri: value }} style={styles.thumbnail} />
+          <Pressable
+            onPress={open}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={pdf ? 'Voir le document PDF' : 'Voir la photo en grand'}
+          >
+            {pdf ? (
+              <View style={[styles.thumbnail, styles.pdfTile]}>
+                <MaterialCommunityIcons name="file-pdf-box" size={48} color={colors.danger} />
+                <Text style={styles.pdfLabel}>Document PDF</Text>
+              </View>
+            ) : (
+              <Image source={{ uri: value }} style={styles.thumbnail} />
+            )}
           </Pressable>
-          <Chip icon="close" label="Retirer la photo" onPress={() => onChange(null)} />
+          <Chip icon="close" label={pdf ? 'Retirer le document' : 'Retirer la photo'} onPress={() => onChange(null)} />
         </View>
       ) : null}
       <View style={styles.chips}>
@@ -46,15 +82,13 @@ export function PhotoField({ label, value, onChange }: Props) {
         <Chip icon="image-outline" label="Galerie" onPress={() => take('galerie')} />
       </View>
 
-      <Modal visible={viewerOpen} animationType="fade" onRequestClose={() => setViewerOpen(false)} statusBarTranslucent>
-        <View style={styles.viewer}>
-          {value ? <Image source={{ uri: value }} style={styles.viewerImage} resizeMode="contain" /> : null}
-          {/* Edge to edge: keep "Fermer" clear of the system navigation bar. */}
-          <View style={[styles.viewerFooter, { paddingBottom: spacing.xl + bottomInset }]}>
-            <BigButton label="Fermer" variant="secondary" onPress={() => setViewerOpen(false)} />
-          </View>
-        </View>
-      </Modal>
+      <DocumentViewer
+        visible={viewerOpen}
+        pages={pages}
+        loading={pdf && pages.length === 0 && !pdfError}
+        error={pdfError}
+        onClose={() => setViewerOpen(false)}
+      />
     </View>
   );
 }
@@ -65,7 +99,13 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   thumbnail: { width: 120, height: 160, borderRadius: radius, backgroundColor: colors.border },
-  viewer: { flex: 1, backgroundColor: '#000000' },
-  viewerImage: { flex: 1 },
-  viewerFooter: { padding: spacing.md },
+  pdfTile: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pdfLabel: { fontSize: fontSize.label, color: colors.text, textAlign: 'center' },
 });
