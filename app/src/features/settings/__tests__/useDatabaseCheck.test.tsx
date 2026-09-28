@@ -48,7 +48,7 @@ afterEach(() => {
   mockDb.close();
 });
 
-it('passes all 10 checks, the credits rebuild on a database of its own, the invoice reading and the statistics', async () => {
+it('passes all 12 checks: calculations, credits rebuild, invoice reading, statistics, Excel export and backup round trip', async () => {
   const { result } = await renderHook(() => useDatabaseCheck(), { wrapper });
 
   let outcome: Awaited<ReturnType<typeof result.current.mutateAsync>> | undefined;
@@ -57,7 +57,9 @@ it('passes all 10 checks, the credits rebuild on a database of its own, the invo
   });
 
   expect(outcome?.checks.filter((check) => !check.ok)).toEqual([]);
-  expect(outcome?.checks).toHaveLength(10);
+  expect(outcome?.checks).toHaveLength(12);
+  expect(outcome?.checks.map((check) => check.label)).toContain('Sauvegarde puis restauration');
+  expect(outcome?.checks.map((check) => check.label)).toContain("Export Excel d'une caisse");
   expect(outcome?.checks.map((check) => check.label)).toContain("Statistiques d'une caisse et des crédits");
   expect(outcome?.checks.map((check) => check.label)).toContain("Lecture d'une facture type");
 });

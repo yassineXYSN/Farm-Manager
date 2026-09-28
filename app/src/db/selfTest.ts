@@ -1,9 +1,18 @@
 import { createApprovisionnement } from './approvisionnement';
+import {
+  creerSauvegarde,
+  lireJsonSauvegarde,
+  remplacerDonnees,
+  sauvegardeEnJson,
+  verifierSauvegarde,
+  type OuvrirBaseVide,
+} from './backup';
 import { createCaisse } from './caisses';
-import { configureDatabase } from './client';
+import { configureDatabase, initDatabase } from './client';
 import { createStandaloneCredit, getCredit, listCredits, recordPaiement } from './credits';
 import { migrate } from './migrate';
 import { MIGRATIONS } from './migrations';
+import { setRappelSettings } from './parametres';
 import { listRubriques } from './rubriques';
 import { getCaisseStats, getTotauxCredits, getVentesStats } from './stats';
 import { createTransaction, listTransactions } from './transactions';
@@ -190,6 +199,54 @@ export async function checkCreditsRebuild(db: Db): Promise<SelfTestCheck> {
       [credit?.credit.montantPayeMillimes, credit?.credit.statut, credit?.paiements.length, broken.length],
       [700 * DT, 'partiel', 1, 0],
     );
+  } catch (error) {
+    return { label, ok: false, detail: String(error) };
+  }
+}
+
+/** Every table a backup carries, and the id counters, as plain rows. */
+async function instantane(db: Db) {
+  const tables = await db.getAllAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'diagnostic_ping' ORDER BY name",
+    [],
+  );
+  const contenu: Record<string, unknown[]> = {};
+  for (const { name } of tables) {
+    contenu[name] = await db.getAllAsync(`SELECT * FROM "${name}" ORDER BY rowid`, []);
+  }
+  contenu.sqlite_sequence = await db.getAllAsync(
+    "SELECT name, seq FROM sqlite_sequence WHERE name != 'diagnostic_ping' ORDER BY name",
+    [],
+  );
+  return contenu;
+}
+
+/**
+ * Phase 8's safety net on the phone's own SQLite: the scratch database left
+ * by the other checks (a caisse, sales, credits and payments, purchases, the
+ * reminder settings) exported to backup text, checked, and restored into a
+ * freshly installed database; every table and counter must come back equal.
+ */
+export async function checkSauvegarde(source: Db, ouvrirBaseVide: OuvrirBaseVide): Promise<SelfTestCheck> {
+  const label = 'Sauvegarde puis restauration';
+  try {
+    await setRappelSettings(source, { joursAvant: 5, heure: 7, minute: 30 });
+    const texte = sauvegardeEnJson(
+      await creerSauvegarde(source, { versionApplication: 'autotest', plateforme: 'autotest', maintenant: new Date() }),
+    );
+    const verifiee = await verifierSauvegarde(lireJsonSauvegarde(texte), ouvrirBaseVide);
+    const cible = await ouvrirBaseVide();
+    try {
+      await initDatabase(cible.db);
+      await remplacerDonnees(cible.db, verifiee);
+      const [avant, apres] = [await instantane(source), await instantane(cible.db)];
+      const differente = Object.keys({ ...avant, ...apres }).find((table) => !same(avant[table], apres[table]));
+      return differente
+        ? { label, ok: false, detail: `la table ${differente} diffère après restauration` }
+        : { label, ok: true };
+    } finally {
+      await cible.fermer();
+    }
   } catch (error) {
     return { label, ok: false, detail: String(error) };
   }

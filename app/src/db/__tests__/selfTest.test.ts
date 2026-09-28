@@ -3,7 +3,9 @@ import { createTestDb } from '../../test-utils/createTestDb';
 import { getDatabaseInfo } from '../diagnostics';
 import { MIGRATIONS } from '../migrations';
 import { DEFAULT_RUBRIQUES } from '../seed/rubriques';
-import { checkCreditsRebuild, runSelfTest } from '../selfTest';
+import { checkExportExcel } from '../../features/sauvegarde/selfCheck';
+import type { OuvrirBaseVide } from '../backup';
+import { checkCreditsRebuild, checkSauvegarde, runSelfTest } from '../selfTest';
 
 describe('runSelfTest', () => {
   it('passes every check on a freshly migrated database, standalone credits included', async () => {
@@ -32,6 +34,54 @@ describe('checkCreditsRebuild', () => {
     const db = await createMigratedTestDb();
 
     expect(await checkCreditsRebuild(db)).toMatchObject({ ok: false, detail: expect.stringMatching(/plus récente/) });
+    db.close();
+  });
+});
+
+const ouvrirBaseVide: OuvrirBaseVide = async () => {
+  const db = createTestDb();
+  return { db, fermer: async () => db.close() };
+};
+
+describe('checkSauvegarde', () => {
+  it('backs up the scratch database left by the other checks and restores it identically', async () => {
+    const db = await createMigratedTestDb();
+    await runSelfTest(db);
+
+    expect(await checkSauvegarde(db, ouvrirBaseVide)).toEqual({ label: 'Sauvegarde puis restauration', ok: true });
+    db.close();
+  });
+
+  it('reports a failure instead of throwing', async () => {
+    const db = await createMigratedTestDb();
+    await runSelfTest(db);
+    let ouvertures = 0;
+    const plein: OuvrirBaseVide = async () => {
+      ouvertures += 1;
+      if (ouvertures === 2) {
+        throw new Error('mémoire pleine');
+      }
+      return ouvrirBaseVide();
+    };
+
+    expect(await checkSauvegarde(db, plein)).toMatchObject({ ok: false, detail: expect.stringContaining('mémoire pleine') });
+    db.close();
+  });
+});
+
+describe('checkExportExcel', () => {
+  it("finds the app's soldes in the workbook of the first caisse", async () => {
+    const db = await createMigratedTestDb();
+    await runSelfTest(db);
+
+    expect(await checkExportExcel(db)).toEqual({ label: "Export Excel d'une caisse", ok: true });
+    db.close();
+  });
+
+  it('reports a database without a caisse instead of throwing', async () => {
+    const db = await createMigratedTestDb();
+
+    expect(await checkExportExcel(db)).toMatchObject({ ok: false });
     db.close();
   });
 });
