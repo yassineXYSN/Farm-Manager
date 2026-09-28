@@ -185,7 +185,10 @@ demoable state after each phase.
 - [x] `utils/ocr/extractFields.ts` heuristics (date, montant, num bon de
       livraison, fournisseur candidate) per `ARCHITECTURE.md` → "OCR
       pipeline": label-driven, using ML Kit's boxes to pair a label with a
-      value in another column; a known supplier wins; pure and Hermes-safe.
+      value in another column; a known supplier wins; pure and Hermes-safe
+      (`scripts/ocr_bench/hermes_check.sh` runs it on a Hermes VM: same
+      results as Node; `npx expo export --platform android` bundles the app
+      and compiles it to Hermes bytecode).
 - [x] Review/confirm on the purchase form itself (R14): the document pinned
       above it (scroll, pinch-zoom full screen, fold away), "Lu sur la
       facture" under each read field, never overwriting what he typed,
