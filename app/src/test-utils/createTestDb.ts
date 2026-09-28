@@ -6,9 +6,13 @@ import type { Db, SqlValue } from '../db/types';
 const toBindable = (params: SqlValue[]) =>
   params.map((value) => (typeof value === 'boolean' ? Number(value) : value));
 
-/** In-memory SQLite database implementing `Db`, for Jest tests only. */
-export function createTestDb(): Db & { close(): void } {
-  const raw = new Database(':memory:');
+/**
+ * SQLite database implementing `Db`: in memory for Jest tests, or a file (or
+ * a file's bytes) for the scripts that check a copy of the phone's database
+ * (scripts/device_check).
+ */
+export function createTestDb(chemin: string | Buffer = ':memory:', options?: Database.Options): Db & { close(): void } {
+  const raw = new Database(chemin, options);
 
   return {
     async execAsync(sql) {
