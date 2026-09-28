@@ -36,14 +36,14 @@ export function ScanCard({ onScan, enCours, erreur, compact }: Props) {
       ) : compact ? (
         <View style={styles.chips}>
           <Chip icon="line-scan" label="Scanner une autre" onPress={() => onScan('scanner')} />
-          <Chip icon="image-outline" label="Galerie" onPress={() => onScan('galerie')} />
+          <Chip icon="image-outline" label="Depuis la galerie" onPress={() => onScan('galerie')} />
           <Chip icon="file-pdf-box" label="Fichier PDF" onPress={() => onScan('pdf')} />
         </View>
       ) : (
         <>
           <BigButton icon="line-scan" label="Scanner la facture" onPress={() => onScan('scanner')} />
           <View style={styles.chips}>
-            <Chip icon="image-outline" label="Galerie" onPress={() => onScan('galerie')} />
+            <Chip icon="image-outline" label="Depuis la galerie" onPress={() => onScan('galerie')} />
             <Chip icon="file-pdf-box" label="Fichier PDF" onPress={() => onScan('pdf')} />
           </View>
         </>

@@ -29,7 +29,7 @@ data.
 |---|---|
 | Capture | **A CamScanner-like document scanner, reused from open source** (the son: "a custom one that auto detects pages and help scan them like cam scanner … search for public repos … and try to copy them"). `@dariyd/react-native-document-scanner` (MIT) wraps **Google ML Kit Document Scanner** on Android and **Apple VisionKit** on iOS: automatic page detection and capture, perspective correction, crop / rotate, filters, stain and finger removal, several pages, import from the gallery inside the scanner. Compared: `react-native-document-scanner-plugin` (same ML Kit / VisionKit engines, but no gallery import, one output format), Infinite Red's `react-native-mlkit-document-scanner` (Android only), a hand-made `expo-camera` + OpenCV edge detector (weeks of native work to reach what Google ships). |
 | Scanner delivery | The ML Kit scanner is part of **Google Play services**: nothing added to the APK, processing on the phone, **a one-time download of the scanner by Play services on first use** (then fully offline). If it cannot start (no Play services, first use without internet), the app says so and offers the gallery path. Logged as an open question. |
-| Gallery | "Galerie" (`expo-image-picker`, as in Phase 2) stays offered next to the scanner: the fallback, and the photos already on the phone. No page detection on this path — the photo is read as is. |
+| Gallery | "Depuis la galerie" (`expo-image-picker`, as in Phase 2; not "Galerie", which the photo field already uses to attach without reading) stays offered next to the scanner: the fallback, and the photos already on the phone. No page detection on this path — the photo is read as is. |
 | PDF | **Supported** (the son: "the app should also support uploading pdfs"). "Fichier PDF" (`expo-document-picker`) → its **first 3 pages** rendered to images at 2 000 px wide (`react-native-pdf-to-image`: Android `PdfRenderer`, iOS PDFKit) → the same text recognition. PDFs over 15 Mo are refused (memory). The PDF itself is kept as the purchase's document. |
 | Text recognition | `@react-native-ml-kit/text-recognition` (ML Kit Text Recognition v2, Latin model **bundled** in the APK: no download, no internet, no cost per scan). |
 | Review | **The same purchase form** (the son's choice): the document is pinned above the form (tap = full screen with zoom, "Masquer" to fold it), a banner asks him to check every field, and each field filled by the scan shows **"Lu sur la facture"** until he changes it. Nothing is written until "Enregistrer". |
@@ -96,7 +96,7 @@ All text in French, same theme and components.
 1. **ApproForm (new)** — above the form, a card **"Scanner une facture"**:
    "Le téléphone lit la date, la valeur, le n° de bon et le fournisseur. Vous
    vérifiez avant d'enregistrer." `BigButton` "Scanner" (document-scanner icon)
-   + chips "Galerie", "Fichier PDF". While reading: "Lecture de la facture…".
+   + chips "Depuis la galerie", "Fichier PDF". While reading: "Lecture de la facture…".
    After a scan the card becomes the **document panel**, pinned above the
    scrolling form: the page (tap = viewer), "Page 1 / 2" when several,
    "Masquer" / "Afficher la facture", "Scanner une autre". Banner: "Vérifiez

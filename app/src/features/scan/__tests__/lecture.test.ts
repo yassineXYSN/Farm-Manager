@@ -88,7 +88,7 @@ it('says so in French when the scanner cannot start, pointing to the gallery', a
   expect(await lireDocument('scanner', d, options)).toEqual({
     statut: 'erreur',
     message:
-      "Le scanner de documents n'a pas pu s'ouvrir (Play services absent). Prenez la facture en photo et choisissez-la avec « Galerie ».",
+      "Le scanner de documents n'a pas pu s'ouvrir (Play services absent). Prenez la facture en photo et choisissez-la avec « Depuis la galerie ».",
   });
 });
 

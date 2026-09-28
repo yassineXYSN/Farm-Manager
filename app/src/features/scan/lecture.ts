@@ -51,7 +51,7 @@ async function choisir(source: SourceScan, deps: ScanDeps): Promise<Document | L
     if (scan.statut === 'indisponible') {
       return {
         statut: 'erreur',
-        message: `Le scanner de documents n'a pas pu s'ouvrir (${scan.message}). Prenez la facture en photo et choisissez-la avec « Galerie ».`,
+        message: `Le scanner de documents n'a pas pu s'ouvrir (${scan.message}). Prenez la facture en photo et choisissez-la avec « Depuis la galerie ».`,
       };
     }
     // Several pages stay together as one PDF (Android); one page is kept as its photo.
