@@ -57,6 +57,8 @@ export function MoisChart({ graphique }: { graphique: Graphique }) {
           endSpacing={spacing.xs}
           scrollToEnd
           scrollAnimation={false}
+          // The earlier months are off to the left: the bar says there is more.
+          showScrollIndicator
           isAnimated={false}
           disablePress
         />

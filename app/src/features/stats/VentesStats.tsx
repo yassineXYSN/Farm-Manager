@@ -167,12 +167,16 @@ function SiteLigne({ site, onPress }: { site: SiteStats; onPress: () => void }) 
       ) : (
         <>
           <Jauge part={site.partEncaisse} />
-          <Text style={statsStyles.label}>
-            Encaissé : {formatDinars(site.totalEncaisseMillimes)} · Reste à crédit :{' '}
-            <Text style={site.resteACreditMillimes > 0 ? styles.resteTexte : undefined}>
+          <View style={statsStyles.ligne}>
+            <Text style={statsStyles.label}>Total encaissé</Text>
+            <Text style={styles.petitMontant}>{formatDinars(site.totalEncaisseMillimes)}</Text>
+          </View>
+          <View style={statsStyles.ligne}>
+            <Text style={statsStyles.label}>Reste à crédit</Text>
+            <Text style={[styles.petitMontant, site.resteACreditMillimes > 0 && styles.resteTexte]}>
               {formatDinars(site.resteACreditMillimes)}
             </Text>
-          </Text>
+          </View>
         </>
       )}
     </Pressable>
@@ -189,5 +193,6 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surfacePressed },
   siteHaut: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   siteNom: { flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  resteTexte: { color: colors.danger, fontWeight: '600' },
+  petitMontant: { fontSize: fontSize.label, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
+  resteTexte: { color: colors.danger },
 });

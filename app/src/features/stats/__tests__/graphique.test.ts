@@ -10,7 +10,7 @@ describe('graphiqueMois', () => {
     expect(graphiqueMois(['2026-08', '2026-09'], [{ nom: 'Dépenses', couleur: orange, valeursMillimes: [0, 0] }])).toBeNull();
   });
 
-  it('gives one bar per month for one series, labelled with the month and the year where it starts or changes', () => {
+  it('gives one bar per month for one series, labelled with the month, and the year where it starts, changes and ends', () => {
     const g = graphiqueMois(['2025-11', '2025-12', '2026-01', '2026-02'], [
       { nom: 'Ventes', couleur: vert, valeursMillimes: [1_000 * DT, 0, 3_000 * DT, 500] },
     ])!;
@@ -19,7 +19,8 @@ describe('graphiqueMois', () => {
       [1_000 * DT, 'nov.\n2025'],
       [0, 'déc.\n'],
       [3_000 * DT, 'janv.\n2026'],
-      [500, 'févr.\n'],
+      // The chart opens scrolled to the end: the last month says its year too.
+      [500, 'févr.\n2026'],
     ]);
     expect(g.barres.every((b) => b.frontColor === vert && b.spacing === 20 && b.labelWidth === 24)).toBe(true);
     expect(g.barWidth).toBe(24);
@@ -36,7 +37,7 @@ describe('graphiqueMois', () => {
     expect(g.barres).toEqual([
       { value: 40_000 * DT, frontColor: vert, spacing: 2, label: 'janv.\n2026', labelWidth: 32 },
       { value: 500 * DT, frontColor: orange, spacing: 20 },
-      { value: 0, frontColor: vert, spacing: 2, label: 'févr.\n', labelWidth: 32 },
+      { value: 0, frontColor: vert, spacing: 2, label: 'févr.\n2026', labelWidth: 32 },
       { value: 1_000 * DT, frontColor: orange, spacing: 20 },
     ]);
     expect(g.barWidth).toBe(16);

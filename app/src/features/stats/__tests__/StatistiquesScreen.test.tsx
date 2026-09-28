@@ -122,7 +122,7 @@ describe('on a farm with data', () => {
     const mois = screen.getAllByText(/^(Octobre|Novembre|Décembre|Janvier) 20\d\d$/).map((node) => node.props.children);
     expect(mois).toEqual(['Janvier 2026', 'Décembre 2025', 'Novembre 2025', 'Octobre 2025']);
     expect(screen.getByText('34 770,000'.replace(/ /g, NBSP))).toBeTruthy();
-    expect(screen.getByText('Entrées (DT)')).toBeTruthy();
+    expect(screen.getByText('Montants en dinars (DT)')).toBeTruthy();
 
     await mesurerGraphiques();
     // The axis, in round whole dinars up to the largest month (40 000 DT of entrées).
@@ -149,9 +149,11 @@ describe('on a farm with data', () => {
     await renderScreen({ vue: 'ventes' });
 
     expect(await screen.findByText(dt('10 310,000'))).toBeTruthy();
-    expect(screen.getByText(dt('5 210,000'))).toBeTruthy();
+    // Total encaissé of all sites, and of Mehrine (Borj Touta collected nothing yet).
+    expect(screen.getAllByText(dt('5 210,000'))).toHaveLength(2);
     expect(screen.getByText(dt('5 100,000'))).toBeTruthy();
     expect(screen.getByText(dt('7 310,000'))).toBeTruthy();
+    expect(screen.getByText(dt('2 100,000'))).toBeTruthy();
     expect(screen.getByText('Aucune vente')).toBeTruthy(); // L0
     // Debtors: Kefi's sale and standalone credits together, late.
     expect(screen.getByText(dt('4 500,000'))).toBeTruthy();

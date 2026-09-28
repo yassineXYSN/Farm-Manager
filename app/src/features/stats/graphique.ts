@@ -40,9 +40,12 @@ const ECART_MOIS = 20;
 const LARGEUR_CHIFFRE = 7;
 const MARGE_AXE = 8;
 
-/** The month, and under it the year on the first month and each January. */
-function libelle(mois: string, index: number): string {
-  const annee = index === 0 || mois.endsWith('-01') ? mois.slice(0, 4) : '';
+/**
+ * The month, and under it the year on the first month, each January and the
+ * last month — the chart opens scrolled to the end, which must say its year.
+ */
+function libelle(mois: string, index: number, nombre: number): string {
+  const annee = index === 0 || index === nombre - 1 || mois.endsWith('-01') ? mois.slice(0, 4) : '';
   return `${formatMoisCourt(mois)}\n${annee}`;
 }
 
@@ -61,7 +64,7 @@ export function graphiqueMois(mois: string[], series: SerieMois[]): Graphique | 
         spacing: rang === visibles.length - 1 ? ECART_MOIS : ECART_PAIRE,
       };
       // The label box is labelWidth + spacing wide, centred on the month's bars.
-      return rang === 0 ? { ...barre, label: libelle(m, index), labelWidth: barWidth * visibles.length } : barre;
+      return rang === 0 ? { ...barre, label: libelle(m, index, mois.length), labelWidth: barWidth * visibles.length } : barre;
     }),
   );
   const echelle = graduations(Math.max(...visibles.flatMap((serie) => serie.valeursMillimes)));

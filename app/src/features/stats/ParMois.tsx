@@ -28,11 +28,12 @@ export function ParMois({ mois, series, vide }: Props) {
         <MoisChart graphique={graphique} />
       </ChartBoundary>
       <View>
+        <Text style={styles.unite}>Montants en dinars (DT)</Text>
         <View style={[styles.ligne, styles.entete]}>
           <Text style={[styles.mois, styles.titre]}>Mois</Text>
           {graphique.series.map((serie) => (
             <Text key={serie.nom} style={[styles.valeur, styles.titre]}>
-              {serie.nom} (DT)
+              {serie.nom}
             </Text>
           ))}
         </View>
@@ -65,8 +66,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  unite: { fontSize: 13, color: colors.textMuted, paddingBottom: spacing.xs },
   entete: { paddingTop: 0 },
   titre: { fontWeight: '700', color: colors.textMuted },
-  mois: { flex: 1, fontSize: fontSize.label, color: colors.text },
+  // Wider than an amount: "Septembre 2026" stays on one line.
+  mois: { flex: 1.4, fontSize: fontSize.label, color: colors.text },
   valeur: { flex: 1, fontSize: fontSize.label, color: colors.text, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

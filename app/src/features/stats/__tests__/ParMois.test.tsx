@@ -32,7 +32,8 @@ it('keeps the table and says the chart is unavailable when the chart cannot be d
   );
 
   expect(screen.getByText('Graphique indisponible. Les montants restent dans le tableau.')).toBeTruthy();
-  expect(screen.getByText('Ventes (DT)')).toBeTruthy();
+  expect(screen.getByText('Montants en dinars (DT)')).toBeTruthy();
+  expect(screen.getByText('Ventes')).toBeTruthy();
   expect(screen.getByText(`3${NBSP}200,000`)).toBeTruthy();
   // A month with nothing reads as a dash, not 0,000.
   expect(screen.getByText('—')).toBeTruthy();
