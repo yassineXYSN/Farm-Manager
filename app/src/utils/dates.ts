@@ -55,3 +55,18 @@ export function localDateTime(isoDate: string, heure: number, minute: number, of
 export function formatHeure(heure: number, minute: number): string {
   return `${pad(heure)}:${pad(minute)}`;
 }
+
+const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+/** '2026-09' → 'Septembre 2026' */
+export function formatMois(mois: string): string {
+  const [year, month] = mois.split('-');
+  return `${MOIS[Number(month) - 1]} ${year}`;
+}
+
+/** '2026-09' → 'sept. 26', short enough to sit under a chart's bar. */
+export function formatMoisCourt(mois: string): string {
+  const [year, month] = mois.split('-');
+  return `${MOIS_COURTS[Number(month) - 1]} ${year.slice(2)}`;
+}

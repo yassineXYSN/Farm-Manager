@@ -1,4 +1,4 @@
-import { formatDinars, millimesToInput, parseDinars } from '../currency';
+import { formatDinars, formatDinarsArrondi, graduations, millimesToInput, parseDinars } from '../currency';
 
 const NBSP = ' ';
 
@@ -69,6 +69,54 @@ describe('millimesToInput', () => {
   it('round-trips through parseDinars', () => {
     for (const millimes of [0, 1, 999, 1000, 123_456_789]) {
       expect(parseDinars(millimesToInput(millimes))).toBe(millimes);
+    }
+  });
+});
+
+describe('formatDinarsArrondi', () => {
+  it('rounds to whole dinars and groups thousands, without unit (chart axes)', () => {
+    expect(formatDinarsArrondi(12_500_000)).toBe(`12${NBSP}500`);
+    expect(formatDinarsArrondi(0)).toBe('0');
+    expect(formatDinarsArrondi(1_499)).toBe('1');
+    expect(formatDinarsArrondi(1_500)).toBe('2');
+    expect(formatDinarsArrondi(-2_500_000)).toBe(`−2${NBSP}500`);
+  });
+});
+
+describe('graduations', () => {
+  const dinars = (value: number) => value * 1000;
+
+  it('splits the axis in round steps of whole dinars, up to at least the largest value', () => {
+    expect(graduations(dinars(10_000))).toEqual({
+      maxMillimes: dinars(10_000),
+      pasMillimes: dinars(2_500),
+      libelles: ['0', `2${NBSP}500`, `5${NBSP}000`, `7${NBSP}500`, `10${NBSP}000`],
+    });
+  });
+
+  it('takes fewer steps rather than leaving half the chart empty', () => {
+    expect(graduations(dinars(10_001))).toMatchObject({ maxMillimes: dinars(15_000), pasMillimes: dinars(5_000) });
+    expect(graduations(dinars(162_886))).toMatchObject({ maxMillimes: dinars(200_000), pasMillimes: dinars(50_000) });
+    expect(graduations(dinars(31_000))).toMatchObject({ maxMillimes: dinars(40_000), pasMillimes: dinars(10_000) });
+  });
+
+  it('never steps by less than one dinar, so labels are whole dinars', () => {
+    expect(graduations(dinars(3))).toEqual({ maxMillimes: dinars(3), pasMillimes: dinars(1), libelles: ['0', '1', '2', '3'] });
+    expect(graduations(500)).toEqual({ maxMillimes: dinars(1), pasMillimes: dinars(1), libelles: ['0', '1'] });
+    expect(graduations(dinars(7))).toMatchObject({ pasMillimes: dinars(2), maxMillimes: dinars(8) });
+  });
+
+  it('still gives a usable scale for nothing at all', () => {
+    expect(graduations(0)).toEqual({ maxMillimes: dinars(1), pasMillimes: dinars(1), libelles: ['0', '1'] });
+  });
+
+  it('keeps every step a whole number of millimes and every label distinct', () => {
+    for (const max of [1, 999, 1_001, 2_600_000, 99_999_999, 123_456_789_012]) {
+      const { maxMillimes, pasMillimes, libelles } = graduations(max);
+      expect(Number.isSafeInteger(pasMillimes)).toBe(true);
+      expect(maxMillimes).toBeGreaterThanOrEqual(max);
+      expect(new Set(libelles).size).toBe(libelles.length);
+      expect(libelles.length).toBeLessThanOrEqual(5);
     }
   });
 });

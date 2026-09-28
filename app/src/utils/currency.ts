@@ -7,6 +7,8 @@
 const MILLIMES_PER_DINAR = 1000;
 const NBSP = ' ';
 
+const groupThousands = (whole: number) => whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+
 /**
  * Reads a dinar amount as typed by the user: "1500", "1 500,250", "1500.25".
  * Either "," or "." is the decimal separator (in Tunisia "1.500" means one
@@ -32,9 +34,7 @@ export function formatDinars(millimes: number, { unit = true }: { unit?: boolean
   // The typographic minus, the same sign the screens put before a dépense.
   const sign = millimes < 0 ? '−' : '';
   const absolute = Math.abs(millimes);
-  const whole = Math.floor(absolute / MILLIMES_PER_DINAR)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  const whole = groupThousands(Math.floor(absolute / MILLIMES_PER_DINAR));
   const fraction = (absolute % MILLIMES_PER_DINAR).toString().padStart(3, '0');
   return `${sign}${whole},${fraction}${unit ? `${NBSP}DT` : ''}`;
 }
@@ -44,4 +44,40 @@ export function millimesToInput(millimes: number): string {
   const whole = Math.floor(millimes / MILLIMES_PER_DINAR);
   const fraction = (millimes % MILLIMES_PER_DINAR).toString().padStart(3, '0').replace(/0+$/, '');
   return fraction ? `${whole},${fraction}` : `${whole}`;
+}
+
+
+/** 12500000 → "12 500": whole dinars, no unit — for chart axes, where millimes would only be noise. */
+export function formatDinarsArrondi(millimes: number): string {
+  const dinars = Math.round(Math.abs(millimes) / MILLIMES_PER_DINAR);
+  return `${millimes < 0 && dinars > 0 ? '−' : ''}${groupThousands(dinars)}`;
+}
+
+export interface Graduations {
+  /** Top of the axis: at least the largest value. */
+  maxMillimes: number;
+  pasMillimes: number;
+  /** One label per step, from 0 up to the top. */
+  libelles: string[];
+}
+
+/**
+ * A chart's value axis in round steps of whole dinars (1, 2, 2,5 or 5 × 10ⁿ,
+ * never under 1 DT), about `sections` of them — fewer when the largest value
+ * is just past a round number, so the bars keep most of the height.
+ */
+export function graduations(maxMillimes: number, sections = 4): Graduations {
+  const cible = Math.max(maxMillimes, 1) / sections;
+  let pas = MILLIMES_PER_DINAR;
+  for (let puissance = MILLIMES_PER_DINAR; pas < cible; puissance *= 10) {
+    // 2,5 only from 25 DT up: 2,5 DT steps would label the axis with decimals.
+    const multiples = puissance === MILLIMES_PER_DINAR ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
+    pas = puissance * (multiples.find((multiple) => puissance * multiple >= cible) ?? 10);
+  }
+  const nombre = Math.max(1, Math.ceil(maxMillimes / pas));
+  return {
+    maxMillimes: nombre * pas,
+    pasMillimes: pas,
+    libelles: Array.from({ length: nombre + 1 }, (_, index) => formatDinarsArrondi(index * pas)),
+  };
 }

@@ -2,6 +2,8 @@ import {
   daysBetween,
   formatDateFr,
   formatHeure,
+  formatMois,
+  formatMoisCourt,
   isIsoDate,
   isoToLocalDate,
   localDateTime,
@@ -71,5 +73,24 @@ describe('isoToLocalDate', () => {
 
     expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([2026, 8, 27, 0]);
     expect(todayIso(date)).toBe('2026-09-27');
+  });
+});
+
+describe('formatMois', () => {
+  it('names the month in full, as a heading', () => {
+    expect(formatMois('2026-09')).toBe('Septembre 2026');
+    expect(formatMois('2027-02')).toBe('Février 2027');
+    expect(formatMois('2025-08')).toBe('Août 2025');
+  });
+});
+
+describe('formatMoisCourt', () => {
+  it('abbreviates the month the French way, with a two-digit year, for a chart', () => {
+    expect(formatMoisCourt('2026-09')).toBe('sept. 26');
+    expect(formatMoisCourt('2026-01')).toBe('janv. 26');
+    expect(formatMoisCourt('2026-05')).toBe('mai 26');
+    expect(formatMoisCourt('2026-06')).toBe('juin 26');
+    expect(formatMoisCourt('2026-07')).toBe('juil. 26');
+    expect(formatMoisCourt('2025-12')).toBe('déc. 25');
   });
 });
