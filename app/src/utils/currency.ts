@@ -81,3 +81,34 @@ export function graduations(maxMillimes: number, sections = 4): Graduations {
     libelles: Array.from({ length: nombre + 1 }, (_, index) => formatDinarsArrondi(index * pas)),
   };
 }
+
+const assertWholeMillimes = (millimes: number, what: string) => {
+  if (!Number.isSafeInteger(millimes)) {
+    throw new Error(`${what} expects whole millimes, got ${millimes}`);
+  }
+};
+
+/**
+ * 1200500 → "1200.5": the exact decimal a spreadsheet cell stores (dot, no
+ * grouping, trailing zeros dropped). Written from the digits, never through
+ * a float division, so the cell holds what the app shows.
+ */
+export function millimesEnDecimal(millimes: number): string {
+  assertWholeMillimes(millimes, 'millimesEnDecimal');
+  const absolute = Math.abs(millimes);
+  const fraction = absolute % MILLIMES_PER_DINAR;
+  const whole = (absolute - fraction) / MILLIMES_PER_DINAR;
+  const decimals = fraction.toString().padStart(3, '0').replace(/0+$/, '');
+  return `${millimes < 0 ? '-' : ''}${whole}${decimals ? `.${decimals}` : ''}`;
+}
+
+/** The sum of amounts in millimes; throws rather than return a sum that is no longer exact. */
+export function sommeMillimes(montants: number[]): number {
+  let total = 0;
+  for (const montant of montants) {
+    assertWholeMillimes(montant, 'sommeMillimes');
+    total += montant;
+    assertWholeMillimes(total, 'sommeMillimes');
+  }
+  return total;
+}

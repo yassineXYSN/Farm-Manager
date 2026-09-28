@@ -7,6 +7,7 @@ import {
   isIsoDate,
   isoToLocalDate,
   localDateTime,
+  serieExcel,
   todayIso,
   yesterdayIso,
 } from '../dates';
@@ -92,5 +93,14 @@ describe('formatMoisCourt', () => {
     expect(formatMoisCourt('2026-06')).toBe('juin');
     expect(formatMoisCourt('2026-07')).toBe('juil.');
     expect(formatMoisCourt('2025-12')).toBe('déc.');
+  });
+});
+
+describe('serieExcel', () => {
+  it("counts days the way Excel stores a date (1 = 01/01/1900, with Excel's phantom 29/02/1900)", () => {
+    expect(serieExcel('1900-03-01')).toBe(61);
+    expect(serieExcel('2025-01-01')).toBe(45658);
+    expect(serieExcel('2025-10-06')).toBe(45936);
+    expect(serieExcel('2026-09-28')).toBe(46293);
   });
 });

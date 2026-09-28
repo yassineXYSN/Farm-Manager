@@ -69,3 +69,12 @@ export function formatMois(mois: string): string {
 export function formatMoisCourt(mois: string): string {
   return MOIS_COURTS[Number(mois.split('-')[1]) - 1];
 }
+
+/** Excel's day 0 is 30/12/1899 (it counts a 29/02/1900 that never was). */
+const EXCEL_EPOCH_UTC = Date.UTC(1899, 11, 30);
+
+/** '2025-10-06' → 45936: the number a spreadsheet stores for that day. */
+export function serieExcel(isoDate: string): number {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return Math.round((Date.UTC(year, month - 1, day) - EXCEL_EPOCH_UTC) / 86_400_000);
+}

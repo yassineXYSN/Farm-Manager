@@ -1,4 +1,12 @@
-import { formatDinars, formatDinarsArrondi, graduations, millimesToInput, parseDinars } from '../currency';
+import {
+  formatDinars,
+  formatDinarsArrondi,
+  graduations,
+  millimesEnDecimal,
+  millimesToInput,
+  parseDinars,
+  sommeMillimes,
+} from '../currency';
 
 const NBSP = ' ';
 
@@ -118,5 +126,38 @@ describe('graduations', () => {
       expect(new Set(libelles).size).toBe(libelles.length);
       expect(libelles.length).toBeLessThanOrEqual(5);
     }
+  });
+});
+
+describe('millimesEnDecimal', () => {
+  it.each([
+    [0, '0'],
+    [950_000, '950'],
+    [1_200_500, '1200.5'],
+    [1_500_250, '1500.25'],
+    [1, '0.001'],
+    [-34_845_000, '-34845'],
+    [-1_200_505, '-1200.505'],
+    [9_007_199_254_740_991, '9007199254740.991'],
+  ])('writes %i millimes as %j, exactly, for a spreadsheet cell', (millimes, expected) => {
+    expect(millimesEnDecimal(millimes)).toBe(expected);
+  });
+
+  it('refuses anything but whole millimes', () => {
+    expect(() => millimesEnDecimal(1.5)).toThrow();
+    expect(() => millimesEnDecimal(Number.NaN)).toThrow();
+  });
+});
+
+describe('sommeMillimes', () => {
+  it('adds amounts exactly', () => {
+    expect(sommeMillimes([])).toBe(0);
+    expect(sommeMillimes([950_000, 31_000_000, 2_770_000])).toBe(34_720_000);
+    expect(sommeMillimes([1, 2, -3])).toBe(0);
+  });
+
+  it('refuses a decimal or an unsafe amount rather than returning a rounded sum', () => {
+    expect(() => sommeMillimes([1000, 0.5])).toThrow();
+    expect(() => sommeMillimes([Number.MAX_SAFE_INTEGER, 1])).toThrow();
   });
 });
