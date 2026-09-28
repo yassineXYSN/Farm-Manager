@@ -127,6 +127,19 @@ describe('listerSauvegardes / supprimerAnciennes', () => {
   });
 });
 
+it('never throws while tidying up, even when the folder cannot be read', async () => {
+  await ecrireSauvegarde('ferme-backup-2026-09-28.json', 'x');
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const { Directory } = jest.requireMock('expo-file-system');
+  const list = jest.spyOn(Directory.prototype, 'list').mockImplementation(() => {
+    throw new Error('illisible');
+  });
+  expect(() => supprimerAnciennes()).not.toThrow();
+  expect(warn).toHaveBeenCalled();
+  list.mockRestore();
+  warn.mockRestore();
+});
+
 describe('lireFichier / choisirFichier', () => {
   it('reads a file, and refuses one too big to be a backup', async () => {
     mockFiles.set('file:///cache/a.json', '{"format":"x"}');

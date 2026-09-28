@@ -71,19 +71,27 @@ export function listerSauvegardes(): FichierLocal[] {
   return fichiers.sort((a, b) => b.tri.localeCompare(a.tri));
 }
 
-/** Keeps the 10 latest backups and 5 latest copies (fichiers.ts); best effort. */
+/**
+ * Keeps the 10 latest backups and 5 latest copies (fichiers.ts). Best effort,
+ * and never throws: it runs after a restore has replaced his data, where an
+ * error would wrongly read as "nothing was changed".
+ */
 export function supprimerAnciennes(): void {
-  const dir = sauvegardes();
-  if (!dir.exists) {
-    return;
-  }
-  const noms = dir.list().map((entree) => (entree instanceof File ? entree.name : ''));
-  for (const nom of fichiersASupprimer(noms)) {
-    try {
-      new File(dir, nom).delete();
-    } catch (error) {
-      console.warn(`Ancienne sauvegarde non supprimée : ${nom}`, error);
+  try {
+    const dir = sauvegardes();
+    if (!dir.exists) {
+      return;
     }
+    const noms = dir.list().map((entree) => (entree instanceof File ? entree.name : ''));
+    for (const nom of fichiersASupprimer(noms)) {
+      try {
+        new File(dir, nom).delete();
+      } catch (error) {
+        console.warn(`Ancienne sauvegarde non supprimée : ${nom}`, error);
+      }
+    }
+  } catch (error) {
+    console.warn('Anciennes sauvegardes non triées', error);
   }
 }
 
