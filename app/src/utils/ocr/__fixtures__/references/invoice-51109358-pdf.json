@@ -4,7 +4,7 @@
   {
    "width": 2000,
    "height": 2829,
-   "text": "Invoice no: 51109358\nDate of issue: 01/01/2024\nSeller:\nTechVision Distributors Pvt Lid\nPlot 14, MIDC Industrial Area, Andheri East\nMumbai, Maharashtra - 400093\nTax Id: 27AABCT1234F1Z5\nGSTIN: 27AABCT1234F1Z5\nITEMS\nNo. Description\n1. Apple Watch Series 9 GPS 45mm\nMidnight\n2. Lenovo IdeaPad Slim 5 i5 16GB 512GB\n3. Anker 65W GaN USB-C 3-Port Charger\n4. Apple MacBook Air M2 8GB 256GB\nSilver\n5. Xiaomi 14 Pro 512GB White\n6. Sony WH-1000XM5 Wireless\nHeadphones\nSUMMARY\nTotal\nQty\n8.00\n10.00\n3.00\n7.00\nVAT %\n10%\nClient:\nAhmedabad Tech World\n12 CG Road\nAhmedabad, Gujarat - 380009\nTax Id: 295-27-2874\nUM\npcs\npes\npcs\npes\npcs\npes\nNet Price\n50,214.00\n78,218.00\n2,571.00\n100,305.00\n74,628.00\n32,631.00\nNet Worth\n2,332,368.00\nINR 2,332,368.00\nNet Worth VAT%\n401,712.00\n703,962.00\n25,710.00\n300,915.00\n671,652.00\n228,417.00\nVAT\n233,236.80\nINR\n233,236.80\n10%\n10%\n10%\n10%\n10%\n10%\nGross\nWorth\n441,883.20\n774,358.20\n28,281.00\n331,006.50\n738,817.20\n251,258.70\nGross Worth\n2,565,604.80\nINR 2,565,604.80",
+   "text": "Invoice no: 51109358\nDate of issue: 01/01/2024\nSeller:\nTechVision Distributors Pvt Lid\nPlot 14, MIDC Industrial Area, Andheri East\nMumbai, Maharashtra - 400093\nTax Id: 27AABCT1234F1Z5\nGSTIN: 27AABCT1234F1Z5\nITEMS\nNo. Description\n1. Apple Watch Series 9 GPS 45mm\nMidnight\n2. Lenovo IdeaPad Slim 5 i5 16GB 512GB\n3. Anker 65W GaN USB-C 3-Port Charger\n4. Apple MacBook Air M2 8GB 256GB\nSilver\n5. Xiaomi 14 Pro 512GB White\n6. Sony WH-1000XM5 Wireless\nHeadphones\nSUMMARY\nTotal\nQty\n8.00\n9.00\n10.00\n3.00\n9.00\n7.00\nVAT %\n10%\nClient:\nAhmedabad Tech World\n12 CG Road\nAhmedabad, Gujarat - 380009\nTax Id: 295-27-2874\nUM\npes\npcs\npes\npcs\npes\npcs\nNet Price\n50,214.00\n78,218.00\n2,571.00\n100,305.00\n74,628.00\n32,631.00\nNet Worth\n2,332,368.00\nINR 2,332,368.00\nNet Worth VAT%\n401,712.00\n703,962.00\n25,710.00\n300,915.00\n671,652.00\n228,417.00\nVAT\n233,236.80\nINR\n233,236.80\n10%\n10%\n10%\n10%\n10%\n10%\nGross\nWorth\n441,883.20\n774,358.20\n28,281.00\n331,006.50\n738,817.20\n251,258.70\nGross Worth\n2,565,604.80\nINR 2,565,604.80",
    "blocks": [
     {
      "text": "Invoice no: 51109358\nDate of issue: 01/01/2024",
@@ -20,16 +20,16 @@
        "frame": {
         "left": 213,
         "top": 222,
-        "width": 433,
+        "width": 434,
         "height": 33
        }
       },
       {
        "text": "Date of issue: 01/01/2024",
        "frame": {
-        "left": 241,
+        "left": 240,
         "top": 285,
-        "width": 528,
+        "width": 529,
         "height": 23
        }
       }
@@ -38,19 +38,19 @@
     {
      "text": "Seller:",
      "frame": {
-      "left": 192,
-      "top": 405,
-      "width": 89,
-      "height": 23
+      "left": 191,
+      "top": 404,
+      "width": 90,
+      "height": 24
      },
      "lines": [
       {
        "text": "Seller:",
        "frame": {
-        "left": 192,
-        "top": 405,
-        "width": 89,
-        "height": 23
+        "left": 191,
+        "top": 404,
+        "width": 90,
+        "height": 24
        }
       }
      ]
@@ -61,7 +61,7 @@
       "left": 191,
       "top": 468,
       "width": 580,
-      "height": 113
+      "height": 114
      },
      "lines": [
       {
@@ -77,18 +77,18 @@
        "text": "Plot 14, MIDC Industrial Area, Andheri East",
        "frame": {
         "left": 193,
-        "top": 511,
+        "top": 510,
         "width": 578,
-        "height": 26
+        "height": 28
        }
       },
       {
        "text": "Mumbai, Maharashtra - 400093",
        "frame": {
-        "left": 193,
+        "left": 192,
         "top": 555,
-        "width": 418,
-        "height": 26
+        "width": 419,
+        "height": 27
        }
       }
      ]
@@ -97,27 +97,27 @@
      "text": "Tax Id: 27AABCT1234F1Z5\nGSTIN: 27AABCT1234F1Z5",
      "frame": {
       "left": 191,
-      "top": 627,
+      "top": 626,
       "width": 380,
-      "height": 67
+      "height": 68
      },
      "lines": [
       {
        "text": "Tax Id: 27AABCT1234F1Z5",
        "frame": {
         "left": 191,
-        "top": 627,
+        "top": 626,
         "width": 372,
-        "height": 23
+        "height": 24
        }
       },
       {
        "text": "GSTIN: 27AABCT1234F1Z5",
        "frame": {
         "left": 192,
-        "top": 671,
+        "top": 670,
         "width": 379,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -125,18 +125,18 @@
     {
      "text": "ITEMS",
      "frame": {
-      "left": 213,
+      "left": 212,
       "top": 811,
-      "width": 99,
+      "width": 100,
       "height": 26
      },
      "lines": [
       {
        "text": "ITEMS",
        "frame": {
-        "left": 213,
+        "left": 212,
         "top": 811,
-        "width": 99,
+        "width": 100,
         "height": 26
        }
       }
@@ -243,9 +243,9 @@
     {
      "text": "Silver\n5. Xiaomi 14 Pro 512GB White\n6. Sony WH-1000XM5 Wireless\nHeadphones\nSUMMARY",
      "frame": {
-      "left": 212,
+      "left": 211,
       "top": 1236,
-      "width": 482,
+      "width": 483,
       "height": 339
      },
      "lines": [
@@ -261,18 +261,18 @@
       {
        "text": "5. Xiaomi 14 Pro 512GB White",
        "frame": {
-        "left": 253,
+        "left": 252,
         "top": 1300,
-        "width": 429,
+        "width": 430,
         "height": 21
        }
       },
       {
        "text": "6. Sony WH-1000XM5 Wireless",
        "frame": {
-        "left": 253,
+        "left": 252,
         "top": 1364,
-        "width": 441,
+        "width": 442,
         "height": 26
        }
       },
@@ -288,9 +288,9 @@
       {
        "text": "SUMMARY",
        "frame": {
-        "left": 212,
+        "left": 211,
         "top": 1549,
-        "width": 171,
+        "width": 173,
         "height": 26
        }
       }
@@ -319,18 +319,18 @@
     {
      "text": "Qty",
      "frame": {
-      "left": 924,
+      "left": 923,
       "top": 877,
-      "width": 43,
+      "width": 44,
       "height": 26
      },
      "lines": [
       {
        "text": "Qty",
        "frame": {
-        "left": 924,
+        "left": 923,
         "top": 877,
-        "width": 43,
+        "width": 44,
         "height": 26
        }
       }
@@ -340,38 +340,47 @@
      "text": "8.00",
      "frame": {
       "left": 916,
-      "top": 972,
+      "top": 971,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "8.00",
        "frame": {
         "left": 916,
-        "top": 972,
+        "top": 971,
         "width": 50,
-        "height": 20
+        "height": 21
        }
       }
      ]
     },
     {
-     "text": "10.00",
+     "text": "9.00\n10.00",
      "frame": {
       "left": 903,
-      "top": 1136,
+      "top": 1072,
       "width": 63,
-      "height": 20
+      "height": 84
      },
      "lines": [
+      {
+       "text": "9.00",
+       "frame": {
+        "left": 916,
+        "top": 1072,
+        "width": 50,
+        "height": 21
+       }
+      },
       {
        "text": "10.00",
        "frame": {
         "left": 903,
-        "top": 1136,
+        "top": 1135,
         "width": 63,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -380,18 +389,38 @@
      "text": "3.00",
      "frame": {
       "left": 916,
-      "top": 1200,
+      "top": 1199,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "3.00",
        "frame": {
         "left": 916,
-        "top": 1200,
+        "top": 1199,
         "width": 50,
-        "height": 20
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "9.00",
+     "frame": {
+      "left": 916,
+      "top": 1300,
+      "width": 50,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "9.00",
+       "frame": {
+        "left": 916,
+        "top": 1300,
+        "width": 50,
+        "height": 21
        }
       }
      ]
@@ -400,18 +429,18 @@
      "text": "7.00",
      "frame": {
       "left": 916,
-      "top": 1365,
+      "top": 1364,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "7.00",
        "frame": {
         "left": 916,
-        "top": 1365,
+        "top": 1364,
         "width": 50,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -440,18 +469,18 @@
      "text": "10%",
      "frame": {
       "left": 916,
-      "top": 1676,
+      "top": 1675,
       "width": 51,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "10%",
        "frame": {
         "left": 916,
-        "top": 1676,
+        "top": 1675,
         "width": 51,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -460,18 +489,18 @@
      "text": "Client:",
      "frame": {
       "left": 1001,
-      "top": 405,
+      "top": 404,
       "width": 91,
-      "height": 23
+      "height": 24
      },
      "lines": [
       {
        "text": "Client:",
        "frame": {
         "left": 1001,
-        "top": 405,
+        "top": 404,
         "width": 91,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -479,18 +508,18 @@
     {
      "text": "Ahmedabad Tech World",
      "frame": {
-      "left": 1001,
+      "left": 1000,
       "top": 468,
-      "width": 323,
+      "width": 324,
       "height": 23
      },
      "lines": [
       {
        "text": "Ahmedabad Tech World",
        "frame": {
-        "left": 1001,
+        "left": 1000,
         "top": 468,
-        "width": 323,
+        "width": 324,
         "height": 23
        }
       }
@@ -499,28 +528,28 @@
     {
      "text": "12 CG Road\nAhmedabad, Gujarat - 380009",
      "frame": {
-      "left": 1001,
-      "top": 511,
-      "width": 404,
-      "height": 73
+      "left": 1000,
+      "top": 510,
+      "width": 406,
+      "height": 74
      },
      "lines": [
       {
        "text": "12 CG Road",
        "frame": {
         "left": 1003,
-        "top": 511,
+        "top": 510,
         "width": 164,
-        "height": 23
+        "height": 24
        }
       },
       {
        "text": "Ahmedabad, Gujarat - 380009",
        "frame": {
-        "left": 1001,
-        "top": 555,
-        "width": 404,
-        "height": 29
+        "left": 1000,
+        "top": 554,
+        "width": 406,
+        "height": 30
        }
       }
      ]
@@ -528,18 +557,18 @@
     {
      "text": "Tax Id: 295-27-2874",
      "frame": {
-      "left": 1001,
+      "left": 1000,
       "top": 627,
-      "width": 270,
+      "width": 271,
       "height": 23
      },
      "lines": [
       {
        "text": "Tax Id: 295-27-2874",
        "frame": {
-        "left": 1001,
+        "left": 1000,
         "top": 627,
-        "width": 270,
+        "width": 271,
         "height": 23
        }
       }
@@ -566,7 +595,7 @@
      ]
     },
     {
-     "text": "pcs",
+     "text": "pes",
      "frame": {
       "left": 996,
       "top": 976,
@@ -575,7 +604,7 @@
      },
      "lines": [
       {
-       "text": "pcs",
+       "text": "pes",
        "frame": {
         "left": 996,
         "top": 976,
@@ -586,7 +615,7 @@
      ]
     },
     {
-     "text": "pes\npcs",
+     "text": "pcs\npes",
      "frame": {
       "left": 996,
       "top": 1077,
@@ -595,7 +624,7 @@
      },
      "lines": [
       {
-       "text": "pes",
+       "text": "pcs",
        "frame": {
         "left": 996,
         "top": 1077,
@@ -604,7 +633,7 @@
        }
       },
       {
-       "text": "pcs",
+       "text": "pes",
        "frame": {
         "left": 996,
         "top": 1140,
@@ -615,7 +644,7 @@
      ]
     },
     {
-     "text": "pes",
+     "text": "pcs",
      "frame": {
       "left": 996,
       "top": 1204,
@@ -624,7 +653,7 @@
      },
      "lines": [
       {
-       "text": "pes",
+       "text": "pcs",
        "frame": {
         "left": 996,
         "top": 1204,
@@ -635,7 +664,7 @@
      ]
     },
     {
-     "text": "pcs",
+     "text": "pes",
      "frame": {
       "left": 996,
       "top": 1305,
@@ -644,7 +673,7 @@
      },
      "lines": [
       {
-       "text": "pcs",
+       "text": "pes",
        "frame": {
         "left": 996,
         "top": 1305,
@@ -655,7 +684,7 @@
      ]
     },
     {
-     "text": "pes",
+     "text": "pcs",
      "frame": {
       "left": 996,
       "top": 1369,
@@ -664,7 +693,7 @@
      },
      "lines": [
       {
-       "text": "pes",
+       "text": "pcs",
        "frame": {
         "left": 996,
         "top": 1369,
@@ -697,19 +726,19 @@
     {
      "text": "50,214.00",
      "frame": {
-      "left": 1154,
-      "top": 972,
-      "width": 117,
-      "height": 23
+      "left": 1153,
+      "top": 971,
+      "width": 118,
+      "height": 24
      },
      "lines": [
       {
        "text": "50,214.00",
        "frame": {
-        "left": 1154,
-        "top": 972,
-        "width": 117,
-        "height": 23
+        "left": 1153,
+        "top": 971,
+        "width": 118,
+        "height": 24
        }
       }
      ]
@@ -717,18 +746,18 @@
     {
      "text": "78,218.00\n2,571.00",
      "frame": {
-      "left": 1154,
+      "left": 1153,
       "top": 1072,
-      "width": 117,
+      "width": 118,
       "height": 87
      },
      "lines": [
       {
        "text": "78,218.00",
        "frame": {
-        "left": 1154,
+        "left": 1153,
         "top": 1072,
-        "width": 117,
+        "width": 118,
         "height": 24
        }
       },
@@ -736,9 +765,9 @@
        "text": "2,571.00",
        "frame": {
         "left": 1168,
-        "top": 1136,
+        "top": 1135,
         "width": 103,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -746,18 +775,18 @@
     {
      "text": "100,305.00",
      "frame": {
-      "left": 1141,
+      "left": 1140,
       "top": 1199,
-      "width": 130,
+      "width": 131,
       "height": 24
      },
      "lines": [
       {
        "text": "100,305.00",
        "frame": {
-        "left": 1141,
+        "left": 1140,
         "top": 1199,
-        "width": 130,
+        "width": 131,
         "height": 24
        }
       }
@@ -766,19 +795,19 @@
     {
      "text": "74,628.00",
      "frame": {
-      "left": 1154,
-      "top": 1301,
-      "width": 117,
-      "height": 23
+      "left": 1153,
+      "top": 1300,
+      "width": 118,
+      "height": 24
      },
      "lines": [
       {
        "text": "74,628.00",
        "frame": {
-        "left": 1154,
-        "top": 1301,
-        "width": 117,
-        "height": 23
+        "left": 1153,
+        "top": 1300,
+        "width": 118,
+        "height": 24
        }
       }
      ]
@@ -827,18 +856,18 @@
      "text": "2,332,368.00",
      "frame": {
       "left": 1097,
-      "top": 1676,
+      "top": 1675,
       "width": 155,
-      "height": 23
+      "height": 24
      },
      "lines": [
       {
        "text": "2,332,368.00",
        "frame": {
         "left": 1097,
-        "top": 1676,
+        "top": 1675,
         "width": 155,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -848,8 +877,8 @@
      "frame": {
       "left": 1044,
       "top": 1758,
-      "width": 208,
-      "height": 24
+      "width": 209,
+      "height": 25
      },
      "lines": [
       {
@@ -857,8 +886,8 @@
        "frame": {
         "left": 1044,
         "top": 1758,
-        "width": 208,
-        "height": 24
+        "width": 209,
+        "height": 25
        }
       }
      ]
@@ -887,18 +916,18 @@
      "text": "401,712.00",
      "frame": {
       "left": 1329,
-      "top": 972,
+      "top": 971,
       "width": 133,
-      "height": 23
+      "height": 24
      },
      "lines": [
       {
        "text": "401,712.00",
        "frame": {
         "left": 1329,
-        "top": 972,
+        "top": 971,
         "width": 133,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -906,28 +935,28 @@
     {
      "text": "703,962.00\n25,710.00",
      "frame": {
-      "left": 1330,
-      "top": 1073,
-      "width": 132,
-      "height": 86
+      "left": 1329,
+      "top": 1072,
+      "width": 133,
+      "height": 87
      },
      "lines": [
       {
        "text": "703,962.00",
        "frame": {
-        "left": 1330,
-        "top": 1073,
-        "width": 132,
-        "height": 23
+        "left": 1329,
+        "top": 1072,
+        "width": 133,
+        "height": 24
        }
       },
       {
        "text": "25,710.00",
        "frame": {
         "left": 1344,
-        "top": 1136,
+        "top": 1135,
         "width": 118,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -936,18 +965,18 @@
      "text": "300,915.00",
      "frame": {
       "left": 1329,
-      "top": 1200,
+      "top": 1199,
       "width": 133,
-      "height": 23
+      "height": 24
      },
      "lines": [
       {
        "text": "300,915.00",
        "frame": {
         "left": 1329,
-        "top": 1200,
+        "top": 1199,
         "width": 133,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -955,19 +984,19 @@
     {
      "text": "671,652.00",
      "frame": {
-      "left": 1330,
-      "top": 1301,
-      "width": 132,
-      "height": 23
+      "left": 1329,
+      "top": 1300,
+      "width": 133,
+      "height": 24
      },
      "lines": [
       {
        "text": "671,652.00",
        "frame": {
-        "left": 1330,
-        "top": 1301,
-        "width": 132,
-        "height": 23
+        "left": 1329,
+        "top": 1300,
+        "width": 133,
+        "height": 24
        }
       }
      ]
@@ -1014,9 +1043,9 @@
        "text": "233,236.80",
        "frame": {
         "left": 1329,
-        "top": 1676,
+        "top": 1675,
         "width": 133,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -1027,7 +1056,7 @@
       "left": 1329,
       "top": 1739,
       "width": 133,
-      "height": 61
+      "height": 62
      },
      "lines": [
       {
@@ -1043,9 +1072,9 @@
        "text": "233,236.80",
        "frame": {
         "left": 1329,
-        "top": 1777,
+        "top": 1776,
         "width": 133,
-        "height": 23
+        "height": 25
        }
       }
      ]
@@ -1054,18 +1083,47 @@
      "text": "10%",
      "frame": {
       "left": 1526,
-      "top": 972,
+      "top": 971,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "10%",
        "frame": {
         "left": 1526,
-        "top": 972,
+        "top": 971,
         "width": 50,
-        "height": 20
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "10%\n10%",
+     "frame": {
+      "left": 1526,
+      "top": 1072,
+      "width": 50,
+      "height": 84
+     },
+     "lines": [
+      {
+       "text": "10%",
+       "frame": {
+        "left": 1526,
+        "top": 1072,
+        "width": 50,
+        "height": 21
+       }
+      },
+      {
+       "text": "10%",
+       "frame": {
+        "left": 1526,
+        "top": 1135,
+        "width": 50,
+        "height": 21
        }
       }
      ]
@@ -1074,18 +1132,18 @@
      "text": "10%",
      "frame": {
       "left": 1526,
-      "top": 1073,
+      "top": 1199,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "10%",
        "frame": {
         "left": 1526,
-        "top": 1073,
+        "top": 1199,
         "width": 50,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -1094,18 +1152,18 @@
      "text": "10%",
      "frame": {
       "left": 1526,
-      "top": 1136,
+      "top": 1300,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "10%",
        "frame": {
         "left": 1526,
-        "top": 1136,
+        "top": 1300,
         "width": 50,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -1114,58 +1172,18 @@
      "text": "10%",
      "frame": {
       "left": 1526,
-      "top": 1200,
+      "top": 1364,
       "width": 50,
-      "height": 20
+      "height": 21
      },
      "lines": [
       {
        "text": "10%",
        "frame": {
         "left": 1526,
-        "top": 1200,
+        "top": 1364,
         "width": 50,
-        "height": 20
-       }
-      }
-     ]
-    },
-    {
-     "text": "10%",
-     "frame": {
-      "left": 1526,
-      "top": 1301,
-      "width": 50,
-      "height": 20
-     },
-     "lines": [
-      {
-       "text": "10%",
-       "frame": {
-        "left": 1526,
-        "top": 1301,
-        "width": 50,
-        "height": 20
-       }
-      }
-     ]
-    },
-    {
-     "text": "10%",
-     "frame": {
-      "left": 1526,
-      "top": 1365,
-      "width": 50,
-      "height": 20
-     },
-     "lines": [
-      {
-       "text": "10%",
-       "frame": {
-        "left": 1526,
-        "top": 1365,
-        "width": 50,
-        "height": 20
+        "height": 21
        }
       }
      ]
@@ -1173,9 +1191,9 @@
     {
      "text": "Gross\nWorth",
      "frame": {
-      "left": 1672,
+      "left": 1671,
       "top": 877,
-      "width": 75,
+      "width": 77,
       "height": 54
      },
      "lines": [
@@ -1184,16 +1202,16 @@
        "frame": {
         "left": 1672,
         "top": 877,
-        "width": 75,
+        "width": 76,
         "height": 21
        }
       },
       {
        "text": "Worth",
        "frame": {
-        "left": 1672,
+        "left": 1671,
         "top": 910,
-        "width": 75,
+        "width": 76,
         "height": 21
        }
       }
@@ -1202,19 +1220,19 @@
     {
      "text": "441,883.20",
      "frame": {
-      "left": 1615,
-      "top": 972,
-      "width": 132,
-      "height": 23
+      "left": 1614,
+      "top": 971,
+      "width": 133,
+      "height": 24
      },
      "lines": [
       {
        "text": "441,883.20",
        "frame": {
-        "left": 1615,
-        "top": 972,
-        "width": 132,
-        "height": 23
+        "left": 1614,
+        "top": 971,
+        "width": 133,
+        "height": 24
        }
       }
      ]
@@ -1241,9 +1259,9 @@
        "text": "28,281.00",
        "frame": {
         "left": 1630,
-        "top": 1136,
+        "top": 1135,
         "width": 117,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -1272,18 +1290,18 @@
      "text": "738,817.20",
      "frame": {
       "left": 1615,
-      "top": 1301,
+      "top": 1300,
       "width": 132,
-      "height": 23
+      "height": 24
      },
      "lines": [
       {
        "text": "738,817.20",
        "frame": {
         "left": 1615,
-        "top": 1301,
+        "top": 1300,
         "width": 132,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -1309,41 +1327,30 @@
      ]
     },
     {
-     "text": "Gross Worth",
+     "text": "Gross Worth\n2,565,604.80",
      "frame": {
-      "left": 1587,
+      "left": 1586,
       "top": 1615,
-      "width": 160,
-      "height": 21
+      "width": 161,
+      "height": 84
      },
      "lines": [
       {
        "text": "Gross Worth",
        "frame": {
-        "left": 1587,
+        "left": 1586,
         "top": 1615,
-        "width": 160,
+        "width": 161,
         "height": 21
        }
-      }
-     ]
-    },
-    {
-     "text": "2,565,604.80",
-     "frame": {
-      "left": 1592,
-      "top": 1676,
-      "width": 155,
-      "height": 23
-     },
-     "lines": [
+      },
       {
        "text": "2,565,604.80",
        "frame": {
         "left": 1592,
-        "top": 1676,
+        "top": 1675,
         "width": 155,
-        "height": 23
+        "height": 24
        }
       }
      ]
@@ -1351,19 +1358,19 @@
     {
      "text": "INR 2,565,604.80",
      "frame": {
-      "left": 1540,
+      "left": 1539,
       "top": 1758,
-      "width": 207,
-      "height": 24
+      "width": 209,
+      "height": 25
      },
      "lines": [
       {
        "text": "INR 2,565,604.80",
        "frame": {
-        "left": 1540,
+        "left": 1539,
         "top": 1758,
-        "width": 207,
-        "height": 24
+        "width": 209,
+        "height": 25
        }
       }
      ]

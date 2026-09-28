@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageOps
 
 MIN_WIDTH = 1600
 PDF_WIDTH = 2000
@@ -54,10 +54,13 @@ def frame(boxes):
 
 
 def ocr_page(image: Image.Image):
+    # ML Kit copes with grey paper and falling light; Tesseract needs the
+    # contrast stretched first (as the document scanner does before OCR).
     buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
+    ImageOps.autocontrast(image.convert("L"), cutoff=1).save(buffer, format="PNG")
     tsv = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "fra+eng", "--psm", "3", "tsv"],
+        # Sauvola (local) thresholding: a photo's light falls off across the page.
+        ["tesseract", "stdin", "stdout", "-l", "fra+eng", "--psm", "3", "-c", "thresholding_method=2", "tsv"],
         input=buffer.getvalue(),
         capture_output=True,
         check=True,

@@ -4,24 +4,33 @@
   {
    "width": 1600,
    "height": 1913,
-   "text": "Prime Estate\nInvoice Number: 845\nDate: 02/02/2022\n|| INVOICE\nBill from: Bill to:\nCompony Name Customer Name\nStreet Address, Zip Code Street Address, Zip Code\nPhone Number Phone Number\nItem Quantity Rate Tax Amount\nVacation Homes 01 $137.00 0.00 $137.00\nrip per night\nHome Staging 01 $752.00 0.00 $752.00\nReal Estate Photography 01 $110.00 0.00 $110.00\nen per sesson\nTerms & Conditions:\nSubtotal: $999.00\nDiscount $0.00\nTax $0.00\nPaid: $0.00\nTotal $999.00",
+   "text": "# Prime Estate rw ry\nA I 'INVOICE\nInvoice Number: 845\nDate: 02/02/2022\nBill from: Bill to:\nCompany Nome Customer Name\nStreet Address, Zip Code Street Address, Zip Code\nPhone Number Phone Number\nItem Quantity Rate Tax Amount\nVacation Homes i) | $137.00 0.00 $137.00\nag per night\nHome Staging 01 $752.00 0.00 $752.00\nReal Estate Photography 01 $110.00 0.00 $110.00\nsen per sesson\nTerms & Conditions:\nSubtotal: $999.00\nDiscount $0.00\nTax $0.00\nPaid: $0.00\nTotal $999.00",
    "blocks": [
     {
-     "text": "Prime Estate",
+     "text": "# Prime Estate rw ry\nA I 'INVOICE",
      "frame": {
-      "left": 294,
-      "top": 164,
-      "width": 217,
-      "height": 30
+      "left": 190,
+      "top": 143,
+      "width": 1313,
+      "height": 125
      },
      "lines": [
       {
-       "text": "Prime Estate",
+       "text": "# Prime Estate rw ry",
        "frame": {
-        "left": 294,
-        "top": 164,
-        "width": 217,
-        "height": 30
+        "left": 190,
+        "top": 143,
+        "width": 1139,
+        "height": 55
+       }
+      },
+      {
+       "text": "A I 'INVOICE",
+       "frame": {
+        "left": 191,
+        "top": 172,
+        "width": 1312,
+        "height": 96
        }
       }
      ]
@@ -48,40 +57,20 @@
        "text": "Date: 02/02/2022",
        "frame": {
         "left": 179,
-        "top": 325,
+        "top": 324,
         "width": 244,
-        "height": 32
+        "height": 33
        }
       }
      ]
     },
     {
-     "text": "|| INVOICE",
-     "frame": {
-      "left": 934,
-      "top": 172,
-      "width": 529,
-      "height": 95
-     },
-     "lines": [
-      {
-       "text": "|| INVOICE",
-       "frame": {
-        "left": 934,
-        "top": 172,
-        "width": 529,
-        "height": 95
-       }
-      }
-     ]
-    },
-    {
-     "text": "Bill from: Bill to:\nCompony Name Customer Name\nStreet Address, Zip Code Street Address, Zip Code\nPhone Number Phone Number\nItem Quantity Rate Tax Amount\nVacation Homes 01 $137.00 0.00 $137.00\nrip per night\nHome Staging 01 $752.00 0.00 $752.00\nReal Estate Photography 01 $110.00 0.00 $110.00\nen per sesson\nTerms & Conditions:\nSubtotal: $999.00\nDiscount $0.00\nTax $0.00\nPaid: $0.00",
+     "text": "Bill from: Bill to:\nCompany Nome Customer Name\nStreet Address, Zip Code Street Address, Zip Code\nPhone Number Phone Number\nItem Quantity Rate Tax Amount\nVacation Homes i) | $137.00 0.00 $137.00\nag per night\nHome Staging 01 $752.00 0.00 $752.00\nReal Estate Photography 01 $110.00 0.00 $110.00\nsen per sesson\nTerms & Conditions:\nSubtotal: $999.00\nDiscount $0.00\nTax $0.00\nPaid: $0.00",
      "frame": {
       "left": 177,
       "top": 459,
       "width": 1246,
-      "height": 1104
+      "height": 1105
      },
      "lines": [
       {
@@ -89,17 +78,17 @@
        "frame": {
         "left": 179,
         "top": 459,
-        "width": 1010,
+        "width": 1011,
         "height": 28
        }
       },
       {
-       "text": "Compony Name Customer Name",
+       "text": "Company Nome Customer Name",
        "frame": {
         "left": 177,
-        "top": 513,
+        "top": 512,
         "width": 1142,
-        "height": 26
+        "height": 28
        }
       },
       {
@@ -114,9 +103,9 @@
       {
        "text": "Phone Number Phone Number",
        "frame": {
-        "left": 179,
+        "left": 178,
         "top": 613,
-        "width": 1118,
+        "width": 1119,
         "height": 23
        }
       },
@@ -130,21 +119,21 @@
        }
       },
       {
-       "text": "Vacation Homes 01 $137.00 0.00 $137.00",
+       "text": "Vacation Homes i) | $137.00 0.00 $137.00",
        "frame": {
-        "left": 178,
-        "top": 807,
-        "width": 1243,
-        "height": 42
+        "left": 177,
+        "top": 808,
+        "width": 1244,
+        "height": 41
        }
       },
       {
-       "text": "rip per night",
+       "text": "ag per night",
        "frame": {
         "left": 730,
-        "top": 854,
-        "width": 319,
-        "height": 42
+        "top": 856,
+        "width": 314,
+        "height": 41
        }
       },
       {
@@ -153,7 +142,7 @@
         "left": 179,
         "top": 954,
         "width": 1242,
-        "height": 43
+        "height": 46
        }
       },
       {
@@ -166,57 +155,57 @@
        }
       },
       {
-       "text": "en per sesson",
+       "text": "sen per sesson",
        "frame": {
         "left": 708,
-        "top": 1150,
+        "top": 1147,
         "width": 336,
-        "height": 28
+        "height": 32
        }
       },
       {
        "text": "Terms & Conditions:",
        "frame": {
-        "left": 179,
-        "top": 1261,
-        "width": 283,
-        "height": 23
+        "left": 178,
+        "top": 1260,
+        "width": 284,
+        "height": 24
        }
       },
       {
        "text": "Subtotal: $999.00",
        "frame": {
         "left": 969,
-        "top": 1332,
-        "width": 451,
-        "height": 41
+        "top": 1331,
+        "width": 452,
+        "height": 43
        }
       },
       {
        "text": "Discount $0.00",
        "frame": {
         "left": 973,
-        "top": 1394,
-        "width": 447,
-        "height": 43
+        "top": 1393,
+        "width": 448,
+        "height": 45
        }
       },
       {
        "text": "Tax $0.00",
        "frame": {
         "left": 972,
-        "top": 1458,
-        "width": 448,
-        "height": 42
+        "top": 1457,
+        "width": 449,
+        "height": 44
        }
       },
       {
        "text": "Paid: $0.00",
        "frame": {
         "left": 969,
-        "top": 1521,
+        "top": 1520,
         "width": 452,
-        "height": 42
+        "height": 44
        }
       }
      ]
@@ -224,19 +213,19 @@
     {
      "text": "Total $999.00",
      "frame": {
-      "left": 937,
-      "top": 1653,
-      "width": 445,
-      "height": 42
+      "left": 935,
+      "top": 1648,
+      "width": 448,
+      "height": 62
      },
      "lines": [
       {
        "text": "Total $999.00",
        "frame": {
-        "left": 937,
-        "top": 1653,
-        "width": 445,
-        "height": 42
+        "left": 935,
+        "top": 1648,
+        "width": 448,
+        "height": 62
        }
       }
      ]

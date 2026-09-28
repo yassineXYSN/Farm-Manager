@@ -293,7 +293,9 @@ function largestMoney(lignes: Ligne[]): ChampLu<number> | undefined {
       continue;
     }
     for (const montant of ligne.montants) {
-      if ((montant.decimales || montant.devise) && montant.millimes > (best?.millimes ?? 0)) {
+      // "1 $" read in a smudge is noise: a bare integer counts from 10 upwards.
+      const money = montant.decimales || (montant.devise && montant.millimes >= 10_000);
+      if (money && montant.millimes > (best?.millimes ?? 0)) {
         best = { millimes: montant.millimes, ligne: ligne.text };
       }
     }

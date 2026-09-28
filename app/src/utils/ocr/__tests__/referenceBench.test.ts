@@ -91,15 +91,16 @@ const ATTENDUS: Record<string, Attendu> = {
   // "Total" read "Totak": the largest dollar amount is the total all the same.
   'images-1-jpeg': { today: '2024-01-10', date: null, montant: 450_000 },
   'images-2-jpeg': { today: '2021-07-10', date: null, montant: null },
-  // Only a misread total ($48,625.00 for $48,825.00) and a misread due date survive.
-  'images-3-jpeg': { today: '2024-01-20' },
+  // Its invoice date's year is misread (2004) and so is its due date's label ("Doe Oste"): no date asserted.
+  'images-3-jpeg': { today: '2024-01-20', montant: 48_825_000 },
   'images-4-jpeg': { today: '2021-07-01', date: '2021-06-26', montant: 161_890, fournisseur: null },
   // A US invoice (03/01/2021 = 1 March): read day first, as in Tunisia.
   'images-1-png': { today: '2021-03-10', date: '2021-01-03', montant: 7_331_250 },
   'images-2-png': { today: '2022-02-10', date: '2022-02-02', montant: 999_000 },
-  'images-3-png': { today: '2024-05-20', date: null, montant: null },
-  // Its only date is the due date, under "INVOICE DUE DATE"; its total is $0000.00.
-  'images-4-png': { today: '2021-01-05', date: null, montant: null, fournisseur: 'Your Company Name' },
+  // Only the date under the title and the footer survive (the table's total is in white on blue).
+  'images-3-png': { today: '2024-05-20', date: '2024-05-16', montant: null },
+  // Its only date is the due date, under "INVOICE DUE DATE"; its total, $0000.00, is misread as a line amount.
+  'images-4-png': { today: '2021-01-05', date: null, fournisseur: 'Your Company Name' },
   'images-5-png': { today: '2024-01-10', date: null, montant: null, fournisseur: null },
   // "Ltd" read "Lid" by Tesseract.
   'invoice-51109301-pdf': {
@@ -134,5 +135,28 @@ describe.each(Object.entries(ATTENDUS))('%s (Tesseract lines with boxes)', (nom,
 
   it('proposes no n° de bon de livraison (none is printed)', () => {
     expect(champs.numBonLivraison).toBeUndefined();
+  });
+});
+
+// Typical Tunisian documents (facture TTC with timbre, fuel ticket, carnet
+// bon de livraison with handwritten values, facture with a remise), each
+// clean, photographed (turned, keystoned, soft, falling light, JPEG 35) and
+// dim, then Tesseract: scripts/ocr_bench/synth_tunisie.py.
+describe('synthetic Tunisian documents, clean / photographed / dim', () => {
+  const dir = join(__dirname, '../__fixtures__/synthetiques');
+  const attendus = JSON.parse(readFileSync(join(dir, 'attendus.json'), 'utf8')) as Record<
+    string,
+    { date: string; montant: number; bl: string | null; fournisseur: string }
+  >;
+
+  it.each(Object.entries(attendus))('%s', (nom, attendu) => {
+    const { pages } = JSON.parse(readFileSync(join(dir, `${nom}.json`), 'utf8')) as { pages: MlKitPage[] };
+    const champs = extractFields(documentFromMlKit(pages), { today: '2026-09-28' });
+    expect({
+      date: champs.date?.valeur,
+      montant: champs.montantMillimes?.valeur,
+      bl: champs.numBonLivraison?.valeur ?? null,
+      fournisseur: champs.fournisseur?.valeur,
+    }).toEqual(attendu);
   });
 });

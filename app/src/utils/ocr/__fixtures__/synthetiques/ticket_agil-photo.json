@@ -1,0 +1,246 @@
+{
+ "source": "ticket_agil-photo.jpg",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2438,
+   "text": "AGIL\nSTATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567\nTICKET N° 004512\nDate: 20/09/2026 Heure: 10:45\nUPPER SR a as eee ee a ses\nGASOIL\nQté : 50,00 L\nPrix : 2,205\nMontant : 110,250\nTOTAL TND 110.250\nESPECES 120.000\nRENDU 9.750\nMERCI DE VOTRE VISITE",
+   "blocks": [
+    {
+     "text": "AGIL",
+     "frame": {
+      "left": 576,
+      "top": 148,
+      "width": 430,
+      "height": 135
+     },
+     "lines": [
+      {
+       "text": "AGIL",
+       "frame": {
+        "left": 576,
+        "top": 148,
+        "width": 430,
+        "height": 135
+       }
+      }
+     ]
+    },
+    {
+     "text": "STATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567",
+     "frame": {
+      "left": 166,
+      "top": 381,
+      "width": 1132,
+      "height": 276
+     },
+     "lines": [
+      {
+       "text": "STATION AGIL EL MENZAH",
+       "frame": {
+        "left": 172,
+        "top": 381,
+        "width": 1126,
+        "height": 90
+       }
+      },
+      {
+       "text": "Rte de Bizerte Km 7 Ariana",
+       "frame": {
+        "left": 169,
+        "top": 498,
+        "width": 1091,
+        "height": 77
+       }
+      },
+      {
+       "text": "Tel 71 234 567",
+       "frame": {
+        "left": 166,
+        "top": 593,
+        "width": 586,
+        "height": 64
+       }
+      }
+     ]
+    },
+    {
+     "text": "TICKET N° 004512\nDate: 20/09/2026 Heure: 10:45",
+     "frame": {
+      "left": 163,
+      "top": 785,
+      "width": 1208,
+      "height": 188
+     },
+     "lines": [
+      {
+       "text": "TICKET N° 004512",
+       "frame": {
+        "left": 163,
+        "top": 785,
+        "width": 715,
+        "height": 73
+       }
+      },
+      {
+       "text": "Date: 20/09/2026 Heure: 10:45",
+       "frame": {
+        "left": 165,
+        "top": 893,
+        "width": 1206,
+        "height": 80
+       }
+      }
+     ]
+    },
+    {
+     "text": "UPPER SR a as eee ee a ses",
+     "frame": {
+      "left": 172,
+      "top": 1046,
+      "width": 1061,
+      "height": 44
+     },
+     "lines": [
+      {
+       "text": "UPPER SR a as eee ee a ses",
+       "frame": {
+        "left": 172,
+        "top": 1046,
+        "width": 1061,
+        "height": 44
+       }
+      }
+     ]
+    },
+    {
+     "text": "GASOIL",
+     "frame": {
+      "left": 161,
+      "top": 1145,
+      "width": 262,
+      "height": 61
+     },
+     "lines": [
+      {
+       "text": "GASOIL",
+       "frame": {
+        "left": 161,
+        "top": 1145,
+        "width": 262,
+        "height": 61
+       }
+      }
+     ]
+    },
+    {
+     "text": "Qté : 50,00 L\nPrix : 2,205\nMontant : 110,250",
+     "frame": {
+      "left": 156,
+      "top": 1250,
+      "width": 699,
+      "height": 291
+     },
+     "lines": [
+      {
+       "text": "Qté : 50,00 L",
+       "frame": {
+        "left": 160,
+        "top": 1250,
+        "width": 533,
+        "height": 70
+       }
+      },
+      {
+       "text": "Prix : 2,205",
+       "frame": {
+        "left": 161,
+        "top": 1360,
+        "width": 487,
+        "height": 67
+       }
+      },
+      {
+       "text": "Montant : 110,250",
+       "frame": {
+        "left": 156,
+        "top": 1467,
+        "width": 699,
+        "height": 74
+       }
+      }
+     ]
+    },
+    {
+     "text": "TOTAL TND 110.250",
+     "frame": {
+      "left": 155,
+      "top": 1678,
+      "width": 989,
+      "height": 96
+     },
+     "lines": [
+      {
+       "text": "TOTAL TND 110.250",
+       "frame": {
+        "left": 155,
+        "top": 1678,
+        "width": 989,
+        "height": 96
+       }
+      }
+     ]
+    },
+    {
+     "text": "ESPECES 120.000\nRENDU 9.750",
+     "frame": {
+      "left": 153,
+      "top": 1862,
+      "width": 608,
+      "height": 169
+     },
+     "lines": [
+      {
+       "text": "ESPECES 120.000",
+       "frame": {
+        "left": 156,
+        "top": 1862,
+        "width": 605,
+        "height": 66
+       }
+      },
+      {
+       "text": "RENDU 9.750",
+       "frame": {
+        "left": 153,
+        "top": 1969,
+        "width": 443,
+        "height": 62
+       }
+      }
+     ]
+    },
+    {
+     "text": "MERCI DE VOTRE VISITE",
+     "frame": {
+      "left": 148,
+      "top": 2173,
+      "width": 848,
+      "height": 73
+     },
+     "lines": [
+      {
+       "text": "MERCI DE VOTRE VISITE",
+       "frame": {
+        "left": 148,
+        "top": 2173,
+        "width": 848,
+        "height": 73
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

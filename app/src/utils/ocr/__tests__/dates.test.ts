@@ -18,6 +18,10 @@ describe('datesDansLigne', () => {
     ['Invoice Date: Jun 26, 2021', '2021-06-26'],
     ['May 16, 2024', '2024-05-16'],
     ['15 fevrier 2026', '2026-02-15'],
+    // OCR splitting the year (seen on a photographed facture).
+    ['Date : 03/09/2 026', '2026-09-03'],
+    ['Date : 03/09/20 26', '2020-09-03'],
+    ['12/09/26 1250,000', '2026-09-12'],
   ])('reads %j', (line, iso) => {
     expect(isos(line)).toEqual([iso]);
   });

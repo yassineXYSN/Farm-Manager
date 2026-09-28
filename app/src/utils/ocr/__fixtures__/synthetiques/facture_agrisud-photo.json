@@ -1,0 +1,500 @@
+{
+ "source": "facture_agrisud-photo.jpg",
+ "pages": [
+  {
+   "width": 1760,
+   "height": 2413,
+   "text": "STE AGRI-SUD SARL\nRoute de Gabès Km 4, 3003 Sfax\nTél : 74 234 567 - Fax: 74 234 568\nMF : 1234567/A/M/000\nRéf BL : 4471 du 10/09/2026\nDésignation Qté\nEngrais DAP 50 kg 20\nAmmonitre 33,5% 10\nFACTURE N° 2026/0158\nSfax, le 12/09/2026\nClient : Ferme Ben Salah\nRoute de Mahdia Km 12\nP.U. HT\n95,000\n62,500\nTotal HT\nTVA 7 %\nTimbre fiscal\nTotal TTC\nNet à payer\nArrêtée la présente facture à la somme de : deux mille sept cent\ndeux dinars et 750 millimes\nRIB : 08 123 0001234567890 12 - BIAT Sfax\nMontant HT\n1 900,000\n625,000\n2 525,000\n176,750\n1,000\n2 701,750\n2 702,750",
+   "blocks": [
+    {
+     "text": "STE AGRI-SUD SARL",
+     "frame": {
+      "left": 77,
+      "top": 163,
+      "width": 682,
+      "height": 72
+     },
+     "lines": [
+      {
+       "text": "STE AGRI-SUD SARL",
+       "frame": {
+        "left": 77,
+        "top": 163,
+        "width": 682,
+        "height": 72
+       }
+      }
+     ]
+    },
+    {
+     "text": "Route de Gabès Km 4, 3003 Sfax\nTél : 74 234 567 - Fax: 74 234 568\nMF : 1234567/A/M/000",
+     "frame": {
+      "left": 80,
+      "top": 256,
+      "width": 514,
+      "height": 124
+     },
+     "lines": [
+      {
+       "text": "Route de Gabès Km 4, 3003 Sfax",
+       "frame": {
+        "left": 80,
+        "top": 256,
+        "width": 486,
+        "height": 41
+       }
+      },
+      {
+       "text": "Tél : 74 234 567 - Fax: 74 234 568",
+       "frame": {
+        "left": 80,
+        "top": 294,
+        "width": 514,
+        "height": 43
+       }
+      },
+      {
+       "text": "MF : 1234567/A/M/000",
+       "frame": {
+        "left": 85,
+        "top": 338,
+        "width": 331,
+        "height": 42
+       }
+      }
+     ]
+    },
+    {
+     "text": "Réf BL : 4471 du 10/09/2026",
+     "frame": {
+      "left": 99,
+      "top": 522,
+      "width": 448,
+      "height": 54
+     },
+     "lines": [
+      {
+       "text": "Réf BL : 4471 du 10/09/2026",
+       "frame": {
+        "left": 99,
+        "top": 522,
+        "width": 448,
+        "height": 54
+       }
+      }
+     ]
+    },
+    {
+     "text": "Désignation Qté\nEngrais DAP 50 kg 20\nAmmonitre 33,5% 10",
+     "frame": {
+      "left": 106,
+      "top": 620,
+      "width": 776,
+      "height": 167
+     },
+     "lines": [
+      {
+       "text": "Désignation Qté",
+       "frame": {
+        "left": 106,
+        "top": 620,
+        "width": 776,
+        "height": 60
+       }
+      },
+      {
+       "text": "Engrais DAP 50 kg 20",
+       "frame": {
+        "left": 110,
+        "top": 683,
+        "width": 754,
+        "height": 58
+       }
+      },
+      {
+       "text": "Ammonitre 33,5% 10",
+       "frame": {
+        "left": 112,
+        "top": 733,
+        "width": 754,
+        "height": 54
+       }
+      }
+     ]
+    },
+    {
+     "text": "FACTURE N° 2026/0158",
+     "frame": {
+      "left": 1016,
+      "top": 134,
+      "width": 545,
+      "height": 55
+     },
+     "lines": [
+      {
+       "text": "FACTURE N° 2026/0158",
+       "frame": {
+        "left": 1016,
+        "top": 134,
+        "width": 545,
+        "height": 55
+       }
+      }
+     ]
+    },
+    {
+     "text": "Sfax, le 12/09/2026",
+     "frame": {
+      "left": 1018,
+      "top": 222,
+      "width": 308,
+      "height": 37
+     },
+     "lines": [
+      {
+       "text": "Sfax, le 12/09/2026",
+       "frame": {
+        "left": 1018,
+        "top": 222,
+        "width": 308,
+        "height": 37
+       }
+      }
+     ]
+    },
+    {
+     "text": "Client : Ferme Ben Salah\nRoute de Mahdia Km 12",
+     "frame": {
+      "left": 1024,
+      "top": 346,
+      "width": 465,
+      "height": 85
+     },
+     "lines": [
+      {
+       "text": "Client : Ferme Ben Salah",
+       "frame": {
+        "left": 1024,
+        "top": 346,
+        "width": 465,
+        "height": 44
+       }
+      },
+      {
+       "text": "Route de Mahdia Km 12",
+       "frame": {
+        "left": 1026,
+        "top": 395,
+        "width": 348,
+        "height": 36
+       }
+      }
+     ]
+    },
+    {
+     "text": "P.U. HT",
+     "frame": {
+      "left": 1035,
+      "top": 610,
+      "width": 116,
+      "height": 26
+     },
+     "lines": [
+      {
+       "text": "P.U. HT",
+       "frame": {
+        "left": 1035,
+        "top": 610,
+        "width": 116,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "95,000\n62,500",
+     "frame": {
+      "left": 1037,
+      "top": 671,
+      "width": 102,
+      "height": 77
+     },
+     "lines": [
+      {
+       "text": "95,000",
+       "frame": {
+        "left": 1037,
+        "top": 671,
+        "width": 100,
+        "height": 27
+       }
+      },
+      {
+       "text": "62,500",
+       "frame": {
+        "left": 1039,
+        "top": 720,
+        "width": 100,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "Total HT\nTVA 7 %\nTimbre fiscal\nTotal TTC",
+     "frame": {
+      "left": 994,
+      "top": 931,
+      "width": 202,
+      "height": 179
+     },
+     "lines": [
+      {
+       "text": "Total HT",
+       "frame": {
+        "left": 994,
+        "top": 931,
+        "width": 127,
+        "height": 29
+       }
+      },
+      {
+       "text": "TVA 7 %",
+       "frame": {
+        "left": 996,
+        "top": 982,
+        "width": 130,
+        "height": 28
+       }
+      },
+      {
+       "text": "Timbre fiscal",
+       "frame": {
+        "left": 998,
+        "top": 1027,
+        "width": 198,
+        "height": 33
+       }
+      },
+      {
+       "text": "Total TTC",
+       "frame": {
+        "left": 1001,
+        "top": 1081,
+        "width": 140,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net à payer",
+     "frame": {
+      "left": 1007,
+      "top": 1141,
+      "width": 228,
+      "height": 35
+     },
+     "lines": [
+      {
+       "text": "Net à payer",
+       "frame": {
+        "left": 1007,
+        "top": 1141,
+        "width": 228,
+        "height": 35
+       }
+      }
+     ]
+    },
+    {
+     "text": "Arrêtée la présente facture à la somme de : deux mille sept cent",
+     "frame": {
+      "left": 152,
+      "top": 1338,
+      "width": 864,
+      "height": 57
+     },
+     "lines": [
+      {
+       "text": "Arrêtée la présente facture à la somme de : deux mille sept cent",
+       "frame": {
+        "left": 152,
+        "top": 1338,
+        "width": 864,
+        "height": 57
+       }
+      }
+     ]
+    },
+    {
+     "text": "deux dinars et 750 millimes",
+     "frame": {
+      "left": 155,
+      "top": 1396,
+      "width": 370,
+      "height": 39
+     },
+     "lines": [
+      {
+       "text": "deux dinars et 750 millimes",
+       "frame": {
+        "left": 155,
+        "top": 1396,
+        "width": 370,
+        "height": 39
+       }
+      }
+     ]
+    },
+    {
+     "text": "RIB : 08 123 0001234567890 12 - BIAT Sfax",
+     "frame": {
+      "left": 210,
+      "top": 2250,
+      "width": 528,
+      "height": 42
+     },
+     "lines": [
+      {
+       "text": "RIB : 08 123 0001234567890 12 - BIAT Sfax",
+       "frame": {
+        "left": 210,
+        "top": 2250,
+        "width": 528,
+        "height": 42
+       }
+      }
+     ]
+    },
+    {
+     "text": "Montant HT",
+     "frame": {
+      "left": 1349,
+      "top": 593,
+      "width": 192,
+      "height": 30
+     },
+     "lines": [
+      {
+       "text": "Montant HT",
+       "frame": {
+        "left": 1349,
+        "top": 593,
+        "width": 192,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "1 900,000\n625,000",
+     "frame": {
+      "left": 1352,
+      "top": 655,
+      "width": 145,
+      "height": 79
+     },
+     "lines": [
+      {
+       "text": "1 900,000",
+       "frame": {
+        "left": 1352,
+        "top": 655,
+        "width": 145,
+        "height": 28
+       }
+      },
+      {
+       "text": "625,000",
+       "frame": {
+        "left": 1352,
+        "top": 706,
+        "width": 119,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "2 525,000\n176,750\n1,000",
+     "frame": {
+      "left": 1360,
+      "top": 914,
+      "width": 156,
+      "height": 132
+     },
+     "lines": [
+      {
+       "text": "2 525,000",
+       "frame": {
+        "left": 1360,
+        "top": 914,
+        "width": 156,
+        "height": 30
+       }
+      },
+      {
+       "text": "176,750",
+       "frame": {
+        "left": 1362,
+        "top": 966,
+        "width": 126,
+        "height": 28
+       }
+      },
+      {
+       "text": "1,000",
+       "frame": {
+        "left": 1364,
+        "top": 1017,
+        "width": 86,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "2 701,750",
+     "frame": {
+      "left": 1365,
+      "top": 1064,
+      "width": 156,
+      "height": 30
+     },
+     "lines": [
+      {
+       "text": "2 701,750",
+       "frame": {
+        "left": 1365,
+        "top": 1064,
+        "width": 156,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "2 702,750",
+     "frame": {
+      "left": 1368,
+      "top": 1124,
+      "width": 194,
+      "height": 34
+     },
+     "lines": [
+      {
+       "text": "2 702,750",
+       "frame": {
+        "left": 1368,
+        "top": 1124,
+        "width": 194,
+        "height": 34
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

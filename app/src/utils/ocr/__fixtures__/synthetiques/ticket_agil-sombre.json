@@ -1,0 +1,246 @@
+{
+ "source": "ticket_agil-sombre.jpg",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2500,
+   "text": "AGIL\nSTATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567\nTICKET N° 004512\nDate: 20/09/2026 Heure: 10:45\n200 0 © © © © © ee © © © © © © ©\nGASOIL\nQté : 50,00 L\nPrix : 2,205\nMontant : 110,250\nTOTAL TND 110.250\nESPECES 126.000\nRENDU 9,750\nMERCI DE VOTRE VISITE",
+   "blocks": [
+    {
+     "text": "AGIL",
+     "frame": {
+      "left": 552,
+      "top": 134,
+      "width": 426,
+      "height": 137
+     },
+     "lines": [
+      {
+       "text": "AGIL",
+       "frame": {
+        "left": 552,
+        "top": 134,
+        "width": 426,
+        "height": 137
+       }
+      }
+     ]
+    },
+    {
+     "text": "STATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567",
+     "frame": {
+      "left": 152,
+      "top": 390,
+      "width": 1121,
+      "height": 277
+     },
+     "lines": [
+      {
+       "text": "STATION AGIL EL MENZAH",
+       "frame": {
+        "left": 154,
+        "top": 390,
+        "width": 1119,
+        "height": 68
+       }
+      },
+      {
+       "text": "Rte de Bizerte Km 7 Ariana",
+       "frame": {
+        "left": 153,
+        "top": 511,
+        "width": 1088,
+        "height": 56
+       }
+      },
+      {
+       "text": "Tel 71 234 567",
+       "frame": {
+        "left": 152,
+        "top": 610,
+        "width": 583,
+        "height": 57
+       }
+      }
+     ]
+    },
+    {
+     "text": "TICKET N° 004512\nDate: 20/09/2026 Heure: 10:45",
+     "frame": {
+      "left": 150,
+      "top": 812,
+      "width": 1219,
+      "height": 174
+     },
+     "lines": [
+      {
+       "text": "TICKET N° 004512",
+       "frame": {
+        "left": 150,
+        "top": 812,
+        "width": 717,
+        "height": 60
+       }
+      },
+      {
+       "text": "Date: 20/09/2026 Heure: 10:45",
+       "frame": {
+        "left": 153,
+        "top": 925,
+        "width": 1216,
+        "height": 61
+       }
+      }
+     ]
+    },
+    {
+     "text": "200 0 © © © © © ee © © © © © © ©",
+     "frame": {
+      "left": 161,
+      "top": 1090,
+      "width": 1072,
+      "height": 10
+     },
+     "lines": [
+      {
+       "text": "200 0 © © © © © ee © © © © © © ©",
+       "frame": {
+        "left": 161,
+        "top": 1090,
+        "width": 1072,
+        "height": 10
+       }
+      }
+     ]
+    },
+    {
+     "text": "GASOIL",
+     "frame": {
+      "left": 152,
+      "top": 1188,
+      "width": 267,
+      "height": 59
+     },
+     "lines": [
+      {
+       "text": "GASOIL",
+       "frame": {
+        "left": 152,
+        "top": 1188,
+        "width": 267,
+        "height": 59
+       }
+      }
+     ]
+    },
+    {
+     "text": "Qté : 50,00 L\nPrix : 2,205\nMontant : 110,250",
+     "frame": {
+      "left": 151,
+      "top": 1299,
+      "width": 713,
+      "height": 289
+     },
+     "lines": [
+      {
+       "text": "Qté : 50,00 L",
+       "frame": {
+        "left": 152,
+        "top": 1299,
+        "width": 541,
+        "height": 63
+       }
+      },
+      {
+       "text": "Prix : 2,205",
+       "frame": {
+        "left": 154,
+        "top": 1411,
+        "width": 496,
+        "height": 64
+       }
+      },
+      {
+       "text": "Montant : 110,250",
+       "frame": {
+        "left": 151,
+        "top": 1525,
+        "width": 713,
+        "height": 63
+       }
+      }
+     ]
+    },
+    {
+     "text": "TOTAL TND 110.250",
+     "frame": {
+      "left": 152,
+      "top": 1744,
+      "width": 1016,
+      "height": 78
+     },
+     "lines": [
+      {
+       "text": "TOTAL TND 110.250",
+       "frame": {
+        "left": 152,
+        "top": 1744,
+        "width": 1016,
+        "height": 78
+       }
+      }
+     ]
+    },
+    {
+     "text": "ESPECES 126.000\nRENDU 9,750",
+     "frame": {
+      "left": 152,
+      "top": 1938,
+      "width": 628,
+      "height": 167
+     },
+     "lines": [
+      {
+       "text": "ESPECES 126.000",
+       "frame": {
+        "left": 154,
+        "top": 1938,
+        "width": 626,
+        "height": 54
+       }
+      },
+      {
+       "text": "RENDU 9,750",
+       "frame": {
+        "left": 152,
+        "top": 2050,
+        "width": 460,
+        "height": 55
+       }
+      }
+     ]
+    },
+    {
+     "text": "MERCI DE VOTRE VISITE",
+     "frame": {
+      "left": 150,
+      "top": 2262,
+      "width": 881,
+      "height": 56
+     },
+     "lines": [
+      {
+       "text": "MERCI DE VOTRE VISITE",
+       "frame": {
+        "left": 150,
+        "top": 2262,
+        "width": 881,
+        "height": 56
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

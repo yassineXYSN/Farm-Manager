@@ -4,35 +4,15 @@
   {
    "width": 1600,
    "height": 2004,
-   "text": "Invoice\nInvoice Date: Jun 26, 2021 Federal Employer 1D Number: 61-1648780\nInvoice #: INV23774938\nPsyment Terms: Due Upon Receipt\nDue Date: Jun 26, 2021\nAccount Number: 114761425\nCurrency: USD\nAccount information: JEDCO\nPurchase Order Number:\nSold To Address: BERN CT.\nHARAHAN, Louisiana 70123 Tax Exempt Certificate ID:\nUnited States\nZoom W-9\nsnojsijecco.org\nBill To Address: BERNCT.\nHARAHAN, Louisiane 70123\nUnited Ststes\nsnojei@jecco.org\nCharge Details\nTAXES, FEES &\nCHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL OTHER CHARGES TOTAL\nCharge Name: Standard Pro\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.47 $15.66\nUnit Price: $14.99\nCharge Name: Webinar 500\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 26, 2021 $140.00 $6.23 $146.23\nUnit Price: $140.00\nSubtotal $154.99\nTotal (Including Tax) $161.89\nInvoice Balance $0.00\nTaxes, Fees & Other Charge Details",
+   "text": "Invoice Date: Jun 26, 2021 Federal Employer 1D Number: 61-1648780\ninvoice #: INV23774938\nPayment Terms: Due Upon Receipt\nDue Date: Jun 26, 2021\nAccount Number: 114761425\nCurrency: USO\nAccount information: JEDCO PR Ode\nSold To Address: BERN CT.\nHARAHAN, Louisiana 70123 Tax Exempt Certificate ID:\nUnited States\nZoom W-9\nsnojsijecco.org\nBill To Address: BERNCT.\nHARAHAN, Louisians 70123\nUnited Ststes\nSnojai@jedco.org\nCharge Details\nCHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL tian aman TOTAL\nCharge Name: Standard Pro\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.67 $15.66\nUnit Price: $14.99\nCharge Name: Webinar 500\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $140.00 $6.23 $146.23\nUnit Price: $140.00\nSubtotal $154.99\nTotal (Including Tax) $161.89\nInvoice Balance $0.00\nTaxes, Fees & Other Charge Details",
    "blocks": [
     {
-     "text": "Invoice",
-     "frame": {
-      "left": 58,
-      "top": 78,
-      "width": 327,
-      "height": 80
-     },
-     "lines": [
-      {
-       "text": "Invoice",
-       "frame": {
-        "left": 58,
-        "top": 78,
-        "width": 327,
-        "height": 80
-       }
-      }
-     ]
-    },
-    {
-     "text": "Invoice Date: Jun 26, 2021 Federal Employer 1D Number: 61-1648780\nInvoice #: INV23774938\nPsyment Terms: Due Upon Receipt\nDue Date: Jun 26, 2021\nAccount Number: 114761425\nCurrency: USD\nAccount information: JEDCO",
+     "text": "Invoice Date: Jun 26, 2021 Federal Employer 1D Number: 61-1648780\ninvoice #: INV23774938\nPayment Terms: Due Upon Receipt\nDue Date: Jun 26, 2021\nAccount Number: 114761425\nCurrency: USO\nAccount information: JEDCO PR Ode\nSold To Address: BERN CT.\nHARAHAN, Louisiana 70123 Tax Exempt Certificate ID:\nUnited States\nZoom W-9\nsnojsijecco.org\nBill To Address: BERNCT.\nHARAHAN, Louisians 70123\nUnited Ststes\nSnojai@jedco.org\nCharge Details\nCHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL tian aman TOTAL\nCharge Name: Standard Pro\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.67 $15.66\nUnit Price: $14.99\nCharge Name: Webinar 500\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $140.00 $6.23 $146.23\nUnit Price: $140.00\nSubtotal $154.99\nTotal (Including Tax) $161.89\nInvoice Balance $0.00",
      "frame": {
       "left": 35,
       "top": 264,
       "width": 1511,
-      "height": 269
+      "height": 1589
      },
      "lines": [
       {
@@ -41,11 +21,11 @@
         "left": 126,
         "top": 264,
         "width": 1420,
-        "height": 27
+        "height": 28
        }
       },
       {
-       "text": "Invoice #: INV23774938",
+       "text": "invoice #: INV23774938",
        "frame": {
         "left": 169,
         "top": 304,
@@ -54,12 +34,12 @@
        }
       },
       {
-       "text": "Psyment Terms: Due Upon Receipt",
+       "text": "Payment Terms: Due Upon Receipt",
        "frame": {
         "left": 95,
-        "top": 345,
+        "top": 344,
         "width": 427,
-        "height": 27
+        "height": 28
        }
       },
       {
@@ -67,8 +47,8 @@
        "frame": {
         "left": 165,
         "top": 384,
-        "width": 295,
-        "height": 25
+        "width": 296,
+        "height": 26
        }
       },
       {
@@ -76,46 +56,26 @@
        "frame": {
         "left": 76,
         "top": 426,
-        "width": 371,
+        "width": 372,
         "height": 23
        }
       },
       {
-       "text": "Currency: USD",
+       "text": "Currency: USO",
        "frame": {
         "left": 167,
         "top": 468,
-        "width": 202,
+        "width": 203,
         "height": 28
        }
       },
       {
-       "text": "Account information: JEDCO",
+       "text": "Account information: JEDCO PR Ode",
        "frame": {
         "left": 35,
         "top": 510,
-        "width": 364,
-        "height": 23
-       }
-      }
-     ]
-    },
-    {
-     "text": "Purchase Order Number:\nSold To Address: BERN CT.\nHARAHAN, Louisiana 70123 Tax Exempt Certificate ID:\nUnited States\nZoom W-9\nsnojsijecco.org",
-     "frame": {
-      "left": 84,
-      "top": 529,
-      "width": 1462,
-      "height": 240
-     },
-     "lines": [
-      {
-       "text": "Purchase Order Number:",
-       "frame": {
-        "left": 1263,
-        "top": 529,
-        "width": 283,
-        "height": 22
+        "width": 1511,
+        "height": 41
        }
       },
       {
@@ -123,7 +83,7 @@
        "frame": {
         "left": 84,
         "top": 590,
-        "width": 353,
+        "width": 354,
         "height": 22
        }
       },
@@ -131,9 +91,9 @@
        "text": "HARAHAN, Louisiana 70123 Tax Exempt Certificate ID:",
        "frame": {
         "left": 319,
-        "top": 626,
+        "top": 625,
         "width": 1221,
-        "height": 28
+        "height": 30
        }
       },
       {
@@ -141,7 +101,7 @@
        "frame": {
         "left": 319,
         "top": 667,
-        "width": 147,
+        "width": 148,
         "height": 22
        }
       },
@@ -149,9 +109,9 @@
        "text": "Zoom W-9",
        "frame": {
         "left": 1419,
-        "top": 694,
-        "width": 126,
-        "height": 21
+        "top": 693,
+        "width": 127,
+        "height": 22
        }
       },
       {
@@ -159,21 +119,10 @@
        "frame": {
         "left": 318,
         "top": 743,
-        "width": 185,
-        "height": 26
+        "width": 186,
+        "height": 27
        }
-      }
-     ]
-    },
-    {
-     "text": "Bill To Address: BERNCT.\nHARAHAN, Louisiane 70123",
-     "frame": {
-      "left": 99,
-      "top": 831,
-      "width": 532,
-      "height": 65
-     },
-     "lines": [
+      },
       {
        "text": "Bill To Address: BERNCT.",
        "frame": {
@@ -184,36 +133,25 @@
        }
       },
       {
-       "text": "HARAHAN, Louisiane 70123",
+       "text": "HARAHAN, Louisians 70123",
        "frame": {
-        "left": 319,
+        "left": 318,
         "top": 872,
-        "width": 312,
-        "height": 24
-       }
-      }
-     ]
-    },
-    {
-     "text": "United Ststes\nsnojei@jecco.org\nCharge Details\nTAXES, FEES &\nCHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL OTHER CHARGES TOTAL\nCharge Name: Standard Pro\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.47 $15.66\nUnit Price: $14.99\nCharge Name: Webinar 500\nMonthly\nQuantity: 1 Jun 24, 2021-Jul 26, 2021 $140.00 $6.23 $146.23\nUnit Price: $140.00\nSubtotal $154.99\nTotal (Including Tax) $161.89\nInvoice Balance $0.00",
-     "frame": {
-      "left": 56,
-      "top": 907,
-      "width": 1474,
-      "height": 945
-     },
-     "lines": [
-      {
-       "text": "United Ststes",
-       "frame": {
-        "left": 319,
-        "top": 907,
-        "width": 147,
-        "height": 21
+        "width": 313,
+        "height": 26
        }
       },
       {
-       "text": "snojei@jecco.org",
+       "text": "United Ststes",
+       "frame": {
+        "left": 318,
+        "top": 907,
+        "width": 148,
+        "height": 22
+       }
+      },
+      {
+       "text": "Snojai@jedco.org",
        "frame": {
         "left": 317,
         "top": 982,
@@ -231,111 +169,102 @@
        }
       },
       {
-       "text": "TAXES, FEES &",
-       "frame": {
-        "left": 1134,
-        "top": 1160,
-        "width": 180,
-        "height": 21
-       }
-      },
-      {
-       "text": "CHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL OTHER CHARGES TOTAL",
+       "text": "CHARGE DESCRIPTION SUBSCRIPTION PERIOD SUBTOTAL tian aman TOTAL",
        "frame": {
         "left": 64,
-        "top": 1174,
-        "width": 1458,
-        "height": 34
+        "top": 1159,
+        "width": 1459,
+        "height": 50
        }
       },
       {
        "text": "Charge Name: Standard Pro",
        "frame": {
         "left": 61,
-        "top": 1250,
+        "top": 1249,
         "width": 321,
-        "height": 26
+        "height": 27
        }
       },
       {
        "text": "Monthly",
        "frame": {
         "left": 61,
-        "top": 1281,
+        "top": 1280,
         "width": 93,
-        "height": 26
+        "height": 27
        }
       },
       {
-       "text": "Quantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.47 $15.66",
+       "text": "Quantity: 1 Jun 24, 2021-Jul 25, 2021 $14.59 $0.67 $15.66",
        "frame": {
         "left": 59,
-        "top": 1332,
+        "top": 1331,
         "width": 1470,
-        "height": 36
+        "height": 37
        }
       },
       {
        "text": "Unit Price: $14.99",
        "frame": {
-        "left": 56,
-        "top": 1367,
-        "width": 201,
-        "height": 37
+        "left": 60,
+        "top": 1371,
+        "width": 197,
+        "height": 26
        }
       },
       {
        "text": "Charge Name: Webinar 500",
        "frame": {
         "left": 59,
-        "top": 1474,
-        "width": 322,
-        "height": 34
+        "top": 1478,
+        "width": 318,
+        "height": 26
        }
       },
       {
        "text": "Monthly",
        "frame": {
         "left": 60,
-        "top": 1510,
+        "top": 1509,
         "width": 93,
-        "height": 26
+        "height": 27
        }
       },
       {
-       "text": "Quantity: 1 Jun 24, 2021-Jul 26, 2021 $140.00 $6.23 $146.23",
+       "text": "Quantity: 1 Jun 24, 2021-Jul 25, 2021 $140.00 $6.23 $146.23",
        "frame": {
         "left": 59,
-        "top": 1553,
+        "top": 1552,
         "width": 1470,
-        "height": 42
+        "height": 43
        }
       },
       {
        "text": "Unit Price: $140.00",
        "frame": {
-        "left": 56,
-        "top": 1597,
-        "width": 216,
-        "height": 36
+        "left": 60,
+        "top": 1600,
+        "width": 212,
+        "height": 26
        }
       },
       {
        "text": "Subtotal $154.99",
        "frame": {
-        "left": 1033,
+        "left": 1032,
         "top": 1696,
-        "width": 496,
+        "width": 497,
         "height": 38
        }
       },
       {
        "text": "Total (Including Tax) $161.89",
        "frame": {
-        "left": 893,
-        "top": 1762,
-        "width": 636,
-        "height": 27
+        "left": 892,
+        "top": 1761,
+        "width": 637,
+        "height": 28
        }
       },
       {
@@ -344,7 +273,7 @@
         "left": 950,
         "top": 1827,
         "width": 580,
-        "height": 25
+        "height": 26
        }
       }
      ]

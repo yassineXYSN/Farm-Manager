@@ -1,0 +1,275 @@
+{
+ "source": "facture_remise-net.jpg",
+ "pages": [
+  {
+   "width": 1654,
+   "height": 2339,
+   "text": "HORTI PLUS\nPépinière - Plants et semences\nZone industrielle, 8000 Nabeul\nPlants tomate (plateau de 100)\nSemences piment 500 g\nFacture N° 88/2026\nDate : 03/09/2026\nÉchéance : 03/10/2026\nCode client : 004512\n750,000\n500,000\nTotal brut 1 250,000\nRemise 5 % 62,500\nNet HT 1 187,500\nTVA 7 % 83,125\nTimbre 1,000\nNet a payer 1 271,625",
+   "blocks": [
+    {
+     "text": "HORTI PLUS",
+     "frame": {
+      "left": 115,
+      "top": 121,
+      "width": 392,
+      "height": 46
+     },
+     "lines": [
+      {
+       "text": "HORTI PLUS",
+       "frame": {
+        "left": 115,
+        "top": 121,
+        "width": 392,
+        "height": 46
+       }
+      }
+     ]
+    },
+    {
+     "text": "Pépinière - Plants et semences\nZone industrielle, 8000 Nabeul",
+     "frame": {
+      "left": 111,
+      "top": 204,
+      "width": 430,
+      "height": 66
+     },
+     "lines": [
+      {
+       "text": "Pépinière - Plants et semences",
+       "frame": {
+        "left": 112,
+        "top": 204,
+        "width": 427,
+        "height": 28
+       }
+      },
+      {
+       "text": "Zone industrielle, 8000 Nabeul",
+       "frame": {
+        "left": 111,
+        "top": 245,
+        "width": 430,
+        "height": 25
+       }
+      }
+     ]
+    },
+    {
+     "text": "Plants tomate (plateau de 100)",
+     "frame": {
+      "left": 112,
+      "top": 455,
+      "width": 434,
+      "height": 27
+     },
+     "lines": [
+      {
+       "text": "Plants tomate (plateau de 100)",
+       "frame": {
+        "left": 112,
+        "top": 455,
+        "width": 434,
+        "height": 27
+       }
+      }
+     ]
+    },
+    {
+     "text": "Semences piment 500 g",
+     "frame": {
+      "left": 112,
+      "top": 505,
+      "width": 337,
+      "height": 27
+     },
+     "lines": [
+      {
+       "text": "Semences piment 500 g",
+       "frame": {
+        "left": 112,
+        "top": 505,
+        "width": 337,
+        "height": 27
+       }
+      }
+     ]
+    },
+    {
+     "text": "Facture N° 88/2026",
+     "frame": {
+      "left": 1003,
+      "top": 127,
+      "width": 407,
+      "height": 32
+     },
+     "lines": [
+      {
+       "text": "Facture N° 88/2026",
+       "frame": {
+        "left": 1003,
+        "top": 127,
+        "width": 407,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "Date : 03/09/2026\nÉchéance : 03/10/2026",
+     "frame": {
+      "left": 1003,
+      "top": 196,
+      "width": 343,
+      "height": 70
+     },
+     "lines": [
+      {
+       "text": "Date : 03/09/2026",
+       "frame": {
+        "left": 1003,
+        "top": 196,
+        "width": 269,
+        "height": 25
+       }
+      },
+      {
+       "text": "Échéance : 03/10/2026",
+       "frame": {
+        "left": 1003,
+        "top": 236,
+        "width": 343,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Code client : 004512",
+     "frame": {
+      "left": 1001,
+      "top": 305,
+      "width": 288,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Code client : 004512",
+       "frame": {
+        "left": 1001,
+        "top": 305,
+        "width": 288,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "750,000",
+     "frame": {
+      "left": 1302,
+      "top": 456,
+      "width": 112,
+      "height": 24
+     },
+     "lines": [
+      {
+       "text": "750,000",
+       "frame": {
+        "left": 1302,
+        "top": 456,
+        "width": 112,
+        "height": 24
+       }
+      }
+     ]
+    },
+    {
+     "text": "500,000\nTotal brut 1 250,000\nRemise 5 % 62,500\nNet HT 1 187,500\nTVA 7 % 83,125\nTimbre 1,000",
+     "frame": {
+      "left": 950,
+      "top": 506,
+      "width": 501,
+      "height": 433
+     },
+     "lines": [
+      {
+       "text": "500,000",
+       "frame": {
+        "left": 1302,
+        "top": 506,
+        "width": 112,
+        "height": 24
+       }
+      },
+      {
+       "text": "Total brut 1 250,000",
+       "frame": {
+        "left": 950,
+        "top": 705,
+        "width": 501,
+        "height": 26
+       }
+      },
+      {
+       "text": "Remise 5 % 62,500",
+       "frame": {
+        "left": 953,
+        "top": 755,
+        "width": 450,
+        "height": 26
+       }
+      },
+      {
+       "text": "Net HT 1 187,500",
+       "frame": {
+        "left": 953,
+        "top": 806,
+        "width": 498,
+        "height": 25
+       }
+      },
+      {
+       "text": "TVA 7 % 83,125",
+       "frame": {
+        "left": 950,
+        "top": 856,
+        "width": 453,
+        "height": 25
+       }
+      },
+      {
+       "text": "Timbre 1,000",
+       "frame": {
+        "left": 950,
+        "top": 901,
+        "width": 434,
+        "height": 38
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net a payer 1 271,625",
+     "frame": {
+      "left": 953,
+      "top": 965,
+      "width": 536,
+      "height": 34
+     },
+     "lines": [
+      {
+       "text": "Net a payer 1 271,625",
+       "frame": {
+        "left": 953,
+        "top": 965,
+        "width": 536,
+        "height": 34
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "facture_agrisud-net": {
+  "date": "2026-09-12",
+  "montant": 2702750,
+  "bl": "4471",
+  "fournisseur": "STE AGRI-SUD SARL"
+ },
+ "facture_agrisud-photo": {
+  "date": "2026-09-12",
+  "montant": 2702750,
+  "bl": "4471",
+  "fournisseur": "STE AGRI-SUD SARL"
+ },
+ "facture_agrisud-sombre": {
+  "date": "2026-09-12",
+  "montant": 2702750,
+  "bl": "4471",
+  "fournisseur": "STE AGRI-SUD SARL"
+ },
+ "ticket_agil-net": {
+  "date": "2026-09-20",
+  "montant": 110250,
+  "bl": null,
+  "fournisseur": "STATION AGIL EL MENZAH"
+ },
+ "ticket_agil-photo": {
+  "date": "2026-09-20",
+  "montant": 110250,
+  "bl": null,
+  "fournisseur": "STATION AGIL EL MENZAH"
+ },
+ "ticket_agil-sombre": {
+  "date": "2026-09-20",
+  "montant": 110250,
+  "bl": null,
+  "fournisseur": "STATION AGIL EL MENZAH"
+ },
+ "bon_benamor-net": {
+  "date": "2026-09-15",
+  "montant": 181000,
+  "bl": "004471",
+  "fournisseur": "ETS BEN AMOR"
+ },
+ "bon_benamor-photo": {
+  "date": "2026-09-15",
+  "montant": 181000,
+  "bl": "004471",
+  "fournisseur": "ETS BEN AMOR"
+ },
+ "bon_benamor-sombre": {
+  "date": "2026-09-15",
+  "montant": 181000,
+  "bl": "004471",
+  "fournisseur": "ETS BEN AMOR"
+ },
+ "facture_remise-net": {
+  "date": "2026-09-03",
+  "montant": 1271625,
+  "bl": null,
+  "fournisseur": "HORTI PLUS"
+ },
+ "facture_remise-photo": {
+  "date": "2026-09-03",
+  "montant": 1271625,
+  "bl": null,
+  "fournisseur": "HORTI PLUS"
+ },
+ "facture_remise-sombre": {
+  "date": "2026-09-03",
+  "montant": 1271625,
+  "bl": null,
+  "fournisseur": "HORTI PLUS"
+ }
+}

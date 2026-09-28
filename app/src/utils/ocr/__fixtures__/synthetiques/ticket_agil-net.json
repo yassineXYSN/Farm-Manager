@@ -1,0 +1,226 @@
+{
+ "source": "ticket_agil-net.jpg",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2500,
+   "text": "AGIL\nSTATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567\nTICKET N° 004512\nDate: 20/09/2026 Heure: 10:45\nGASOIL\nQté : 50,00 L\nPrix : 2,205\nMontant : 110,250\nTOTAL TND 110.250\nESPECES 126.000\nRENDU 9.750\nMERCI DE VOTRE VISITE",
+   "blocks": [
+    {
+     "text": "AGIL",
+     "frame": {
+      "left": 552,
+      "top": 135,
+      "width": 425,
+      "height": 135
+     },
+     "lines": [
+      {
+       "text": "AGIL",
+       "frame": {
+        "left": 552,
+        "top": 135,
+        "width": 425,
+        "height": 135
+       }
+      }
+     ]
+    },
+    {
+     "text": "STATION AGIL EL MENZAH\nRte de Bizerte Km 7 Ariana\nTel 71 234 567",
+     "frame": {
+      "left": 151,
+      "top": 392,
+      "width": 1120,
+      "height": 274
+     },
+     "lines": [
+      {
+       "text": "STATION AGIL EL MENZAH",
+       "frame": {
+        "left": 155,
+        "top": 392,
+        "width": 1116,
+        "height": 64
+       }
+      },
+      {
+       "text": "Rte de Bizerte Km 7 Ariana",
+       "frame": {
+        "left": 154,
+        "top": 512,
+        "width": 1086,
+        "height": 54
+       }
+      },
+      {
+       "text": "Tel 71 234 567",
+       "frame": {
+        "left": 151,
+        "top": 612,
+        "width": 584,
+        "height": 54
+       }
+      }
+     ]
+    },
+    {
+     "text": "TICKET N° 004512\nDate: 20/09/2026 Heure: 10:45",
+     "frame": {
+      "left": 151,
+      "top": 814,
+      "width": 1216,
+      "height": 172
+     },
+     "lines": [
+      {
+       "text": "TICKET N° 004512",
+       "frame": {
+        "left": 151,
+        "top": 814,
+        "width": 716,
+        "height": 57
+       }
+      },
+      {
+       "text": "Date: 20/09/2026 Heure: 10:45",
+       "frame": {
+        "left": 154,
+        "top": 927,
+        "width": 1213,
+        "height": 59
+       }
+      }
+     ]
+    },
+    {
+     "text": "GASOIL",
+     "frame": {
+      "left": 153,
+      "top": 1189,
+      "width": 265,
+      "height": 57
+     },
+     "lines": [
+      {
+       "text": "GASOIL",
+       "frame": {
+        "left": 153,
+        "top": 1189,
+        "width": 265,
+        "height": 57
+       }
+      }
+     ]
+    },
+    {
+     "text": "Qté : 50,00 L\nPrix : 2,205\nMontant : 110,250",
+     "frame": {
+      "left": 152,
+      "top": 1297,
+      "width": 711,
+      "height": 291
+     },
+     "lines": [
+      {
+       "text": "Qté : 50,00 L",
+       "frame": {
+        "left": 154,
+        "top": 1297,
+        "width": 541,
+        "height": 66
+       }
+      },
+      {
+       "text": "Prix : 2,205",
+       "frame": {
+        "left": 156,
+        "top": 1412,
+        "width": 494,
+        "height": 64
+       }
+      },
+      {
+       "text": "Montant : 110,250",
+       "frame": {
+        "left": 152,
+        "top": 1527,
+        "width": 711,
+        "height": 61
+       }
+      }
+     ]
+    },
+    {
+     "text": "TOTAL TND 110.250",
+     "frame": {
+      "left": 154,
+      "top": 1745,
+      "width": 1013,
+      "height": 75
+     },
+     "lines": [
+      {
+       "text": "TOTAL TND 110.250",
+       "frame": {
+        "left": 154,
+        "top": 1745,
+        "width": 1013,
+        "height": 75
+       }
+      }
+     ]
+    },
+    {
+     "text": "ESPECES 126.000\nRENDU 9.750",
+     "frame": {
+      "left": 154,
+      "top": 1940,
+      "width": 624,
+      "height": 163
+     },
+     "lines": [
+      {
+       "text": "ESPECES 126.000",
+       "frame": {
+        "left": 156,
+        "top": 1940,
+        "width": 622,
+        "height": 51
+       }
+      },
+      {
+       "text": "RENDU 9.750",
+       "frame": {
+        "left": 154,
+        "top": 2052,
+        "width": 456,
+        "height": 51
+       }
+      }
+     ]
+    },
+    {
+     "text": "MERCI DE VOTRE VISITE",
+     "frame": {
+      "left": 152,
+      "top": 2264,
+      "width": 879,
+      "height": 52
+     },
+     "lines": [
+      {
+       "text": "MERCI DE VOTRE VISITE",
+       "frame": {
+        "left": 152,
+        "top": 2264,
+        "width": 879,
+        "height": 52
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

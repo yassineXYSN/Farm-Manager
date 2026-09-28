@@ -50,9 +50,12 @@ const READERS: Reader[] = [
     read: ([, year, month, day]) => toIso(Number(year), Number(month), Number(day)),
   },
   {
-    pattern: /(\d{1,2}) ?[/.-] ?(\d{1,2}) ?[/.-] ?(\d{4}|\d{2})/g,
-    read: ([, first, second, year]) =>
-      toIso(fullYear(year), Number(second), Number(first)) ?? toIso(fullYear(year), Number(first), Number(second)),
+    // The year may come split by OCR ("2 026"): tried after the plain forms.
+    pattern: /(\d{1,2}) ?[/.-] ?(\d{1,2}) ?[/.-] ?(\d{4}|\d{2}(?!\d)|\d(?: ?\d){3})/g,
+    read: ([, first, second, rawYear]) => {
+      const year = fullYear(rawYear.replace(/ /g, ''));
+      return toIso(year, Number(second), Number(first)) ?? toIso(year, Number(first), Number(second));
+    },
   },
   {
     // 12 septembre 2026, 1er sept. 2026, 12-sep-2026

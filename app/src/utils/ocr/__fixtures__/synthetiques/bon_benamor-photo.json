@@ -1,0 +1,286 @@
+{
+ "source": "bon_benamor-photo.jpg",
+ "pages": [
+  {
+   "width": 1762,
+   "height": 2415,
+   "text": "ETS BEN AMOR\nMatériaux de construction - Quincaillerie\nAv. Habib Bourguiba 4100 Médenine\nTél : 75 640 123\nBON DE LIVRAISON\nDate : 15/09/2026\nDoit : Ferme Ben Salah\nQté Désignation P.U.\n10 Sacs ciment 12,500\n2 Fer 12mm 28,000\nTotal\nSignature client\nN° 004471\nMontant\n125,000\n56,000\n181,000",
+   "blocks": [
+    {
+     "text": "ETS BEN AMOR",
+     "frame": {
+      "left": 76,
+      "top": 162,
+      "width": 497,
+      "height": 63
+     },
+     "lines": [
+      {
+       "text": "ETS BEN AMOR",
+       "frame": {
+        "left": 76,
+        "top": 162,
+        "width": 497,
+        "height": 63
+       }
+      }
+     ]
+    },
+    {
+     "text": "Matériaux de construction - Quincaillerie\nAv. Habib Bourguiba 4100 Médenine\nTél : 75 640 123",
+     "frame": {
+      "left": 79,
+      "top": 234,
+      "width": 556,
+      "height": 122
+     },
+     "lines": [
+      {
+       "text": "Matériaux de construction - Quincaillerie",
+       "frame": {
+        "left": 79,
+        "top": 234,
+        "width": 556,
+        "height": 49
+       }
+      },
+      {
+       "text": "Av. Habib Bourguiba 4100 Médenine",
+       "frame": {
+        "left": 81,
+        "top": 278,
+        "width": 497,
+        "height": 42
+       }
+      },
+      {
+       "text": "Tél : 75 640 123",
+       "frame": {
+        "left": 82,
+        "top": 327,
+        "width": 219,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "BON DE LIVRAISON",
+     "frame": {
+      "left": 92,
+      "top": 408,
+      "width": 492,
+      "height": 56
+     },
+     "lines": [
+      {
+       "text": "BON DE LIVRAISON",
+       "frame": {
+        "left": 92,
+        "top": 408,
+        "width": 492,
+        "height": 56
+       }
+      }
+     ]
+    },
+    {
+     "text": "Date : 15/09/2026\nDoit : Ferme Ben Salah",
+     "frame": {
+      "left": 99,
+      "top": 513,
+      "width": 343,
+      "height": 95
+     },
+     "lines": [
+      {
+       "text": "Date : 15/09/2026",
+       "frame": {
+        "left": 99,
+        "top": 513,
+        "width": 280,
+        "height": 38
+       }
+      },
+      {
+       "text": "Doit : Ferme Ben Salah",
+       "frame": {
+        "left": 103,
+        "top": 569,
+        "width": 339,
+        "height": 39
+       }
+      }
+     ]
+    },
+    {
+     "text": "Qté Désignation P.U.",
+     "frame": {
+      "left": 107,
+      "top": 638,
+      "width": 884,
+      "height": 64
+     },
+     "lines": [
+      {
+       "text": "Qté Désignation P.U.",
+       "frame": {
+        "left": 107,
+        "top": 638,
+        "width": 884,
+        "height": 64
+       }
+      }
+     ]
+    },
+    {
+     "text": "10 Sacs ciment 12,500",
+     "frame": {
+      "left": 116,
+      "top": 693,
+      "width": 922,
+      "height": 65
+     },
+     "lines": [
+      {
+       "text": "10 Sacs ciment 12,500",
+       "frame": {
+        "left": 116,
+        "top": 693,
+        "width": 922,
+        "height": 65
+       }
+      }
+     ]
+    },
+    {
+     "text": "2 Fer 12mm 28,000\nTotal",
+     "frame": {
+      "left": 116,
+      "top": 753,
+      "width": 924,
+      "height": 135
+     },
+     "lines": [
+      {
+       "text": "2 Fer 12mm 28,000",
+       "frame": {
+        "left": 116,
+        "top": 753,
+        "width": 924,
+        "height": 66
+       }
+      },
+      {
+       "text": "Total",
+       "frame": {
+        "left": 939,
+        "top": 856,
+        "width": 97,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "Signature client",
+     "frame": {
+      "left": 141,
+      "top": 1168,
+      "width": 211,
+      "height": 33
+     },
+     "lines": [
+      {
+       "text": "Signature client",
+       "frame": {
+        "left": 141,
+        "top": 1168,
+        "width": 211,
+        "height": 33
+       }
+      }
+     ]
+    },
+    {
+     "text": "N° 004471",
+     "frame": {
+      "left": 1132,
+      "top": 379,
+      "width": 243,
+      "height": 41
+     },
+     "lines": [
+      {
+       "text": "N° 004471",
+       "frame": {
+        "left": 1132,
+        "top": 379,
+        "width": 243,
+        "height": 41
+       }
+      }
+     ]
+    },
+    {
+     "text": "Montant\n125,000\n56,000",
+     "frame": {
+      "left": 1245,
+      "top": 620,
+      "width": 137,
+      "height": 151
+     },
+     "lines": [
+      {
+       "text": "Montant",
+       "frame": {
+        "left": 1245,
+        "top": 620,
+        "width": 137,
+        "height": 28
+       }
+      },
+      {
+       "text": "125,000",
+       "frame": {
+        "left": 1252,
+        "top": 678,
+        "width": 117,
+        "height": 32
+       }
+      },
+      {
+       "text": "56,000",
+       "frame": {
+        "left": 1250,
+        "top": 739,
+        "width": 102,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "181,000",
+     "frame": {
+      "left": 1259,
+      "top": 838,
+      "width": 131,
+      "height": 34
+     },
+     "lines": [
+      {
+       "text": "181,000",
+       "frame": {
+        "left": 1259,
+        "top": 838,
+        "width": 131,
+        "height": 34
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

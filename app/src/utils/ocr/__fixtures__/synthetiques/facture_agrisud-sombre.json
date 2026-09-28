@@ -1,0 +1,340 @@
+{
+ "source": "facture_agrisud-sombre.jpg",
+ "pages": [
+  {
+   "width": 1654,
+   "height": 2339,
+   "text": "STE AGRI-SUD SARL\nRoute de Gabès Km 4, 3003 Sfax\nTél : 74 234 567 - Fax : 74 234 568\nMF : 1234567/A/M/000\nRéf BL : 4471 du 10/09/2026\nDésignation Qté\nEngrais DAP 50 kg 20\nAmmonitre 33,5% 10\nFACTURE N° 2026/0158\nSfax, le 12/09/2026\nClient : Ferme Ben Salah\nRoute de Mahdia Km 12\nP.U. HT Montant HT\n95,000 1 900,000\n62,500 625,000\nTotal HT 2 525,000\nTVA7 % 176,750\nTimbre fiscal 1,000\nTotal TTC 2 701,750\nNet a payer 2 702,750\nArrétée la présente facture 4 la somme de : deux mille sept cent\ndeux dinars et 750 millimes\nRIB : 08 123 0001234567890 12 - BIAT Sfax",
+   "blocks": [
+    {
+     "text": "STE AGRI-SUD SARL",
+     "frame": {
+      "left": 112,
+      "top": 120,
+      "width": 647,
+      "height": 46
+     },
+     "lines": [
+      {
+       "text": "STE AGRI-SUD SARL",
+       "frame": {
+        "left": 112,
+        "top": 120,
+        "width": 647,
+        "height": 46
+       }
+      }
+     ]
+    },
+    {
+     "text": "Route de Gabès Km 4, 3003 Sfax\nTél : 74 234 567 - Fax : 74 234 568\nMF : 1234567/A/M/000",
+     "frame": {
+      "left": 109,
+      "top": 203,
+      "width": 488,
+      "height": 107
+     },
+     "lines": [
+      {
+       "text": "Route de Gabès Km 4, 3003 Sfax",
+       "frame": {
+        "left": 111,
+        "top": 203,
+        "width": 462,
+        "height": 28
+       }
+      },
+      {
+       "text": "Tél : 74 234 567 - Fax : 74 234 568",
+       "frame": {
+        "left": 109,
+        "top": 243,
+        "width": 488,
+        "height": 25
+       }
+      },
+      {
+       "text": "MF : 1234567/A/M/000",
+       "frame": {
+        "left": 111,
+        "top": 284,
+        "width": 315,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "Réf BL : 4471 du 10/09/2026",
+     "frame": {
+      "left": 111,
+      "top": 473,
+      "width": 430,
+      "height": 29
+     },
+     "lines": [
+      {
+       "text": "Réf BL : 4471 du 10/09/2026",
+       "frame": {
+        "left": 111,
+        "top": 473,
+        "width": 430,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "Désignation Qté\nEngrais DAP 50 kg 20\nAmmonitre 33,5% 10",
+     "frame": {
+      "left": 107,
+      "top": 578,
+      "width": 749,
+      "height": 142
+     },
+     "lines": [
+      {
+       "text": "Désignation Qté",
+       "frame": {
+        "left": 107,
+        "top": 578,
+        "width": 749,
+        "height": 39
+       }
+      },
+      {
+       "text": "Engrais DAP 50 kg 20",
+       "frame": {
+        "left": 111,
+        "top": 644,
+        "width": 724,
+        "height": 30
+       }
+      },
+      {
+       "text": "Ammonitre 33,5% 10",
+       "frame": {
+        "left": 110,
+        "top": 694,
+        "width": 725,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "FACTURE N° 2026/0158",
+     "frame": {
+      "left": 1002,
+      "top": 126,
+      "width": 517,
+      "height": 37
+     },
+     "lines": [
+      {
+       "text": "FACTURE N° 2026/0158",
+       "frame": {
+        "left": 1002,
+        "top": 126,
+        "width": 517,
+        "height": 37
+       }
+      }
+     ]
+    },
+    {
+     "text": "Sfax, le 12/09/2026",
+     "frame": {
+      "left": 1000,
+      "top": 204,
+      "width": 294,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "Sfax, le 12/09/2026",
+       "frame": {
+        "left": 1000,
+        "top": 204,
+        "width": 294,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "Client : Ferme Ben Salah",
+     "frame": {
+      "left": 1000,
+      "top": 334,
+      "width": 444,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "Client : Ferme Ben Salah",
+       "frame": {
+        "left": 1000,
+        "top": 334,
+        "width": 444,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "Route de Mahdia Km 12\nP.U. HT Montant HT\n95,000 1 900,000\n62,500 625,000\nTotal HT 2 525,000\nTVA7 % 176,750\nTimbre fiscal 1,000\nTotal TTC 2 701,750\nNet a payer 2 702,750",
+     "frame": {
+      "left": 948,
+      "top": 379,
+      "width": 542,
+      "height": 772
+     },
+     "lines": [
+      {
+       "text": "Route de Mahdia Km 12",
+       "frame": {
+        "left": 1001,
+        "top": 379,
+        "width": 332,
+        "height": 24
+       }
+      },
+      {
+       "text": "P.U. HT Montant HT",
+       "frame": {
+        "left": 1001,
+        "top": 584,
+        "width": 485,
+        "height": 24
+       }
+      },
+      {
+       "text": "95,000 1 900,000",
+       "frame": {
+        "left": 1000,
+        "top": 633,
+        "width": 442,
+        "height": 46
+       }
+      },
+      {
+       "text": "62,500 625,000",
+       "frame": {
+        "left": 1000,
+        "top": 694,
+        "width": 416,
+        "height": 26
+       }
+      },
+      {
+       "text": "Total HT 2 525,000",
+       "frame": {
+        "left": 949,
+        "top": 904,
+        "width": 504,
+        "height": 28
+       }
+      },
+      {
+       "text": "TVA7 % 176,750",
+       "frame": {
+        "left": 948,
+        "top": 954,
+        "width": 476,
+        "height": 28
+       }
+      },
+      {
+       "text": "Timbre fiscal 1,000",
+       "frame": {
+        "left": 948,
+        "top": 1003,
+        "width": 438,
+        "height": 29
+       }
+      },
+      {
+       "text": "Total TTC 2 701,750",
+       "frame": {
+        "left": 949,
+        "top": 1054,
+        "width": 503,
+        "height": 28
+       }
+      },
+      {
+       "text": "Net a payer 2 702,750",
+       "frame": {
+        "left": 952,
+        "top": 1114,
+        "width": 538,
+        "height": 37
+       }
+      }
+     ]
+    },
+    {
+     "text": "Arrétée la présente facture 4 la somme de : deux mille sept cent",
+     "frame": {
+      "left": 110,
+      "top": 1303,
+      "width": 843,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "Arrétée la présente facture 4 la somme de : deux mille sept cent",
+       "frame": {
+        "left": 110,
+        "top": 1303,
+        "width": 843,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "deux dinars et 750 millimes",
+     "frame": {
+      "left": 110,
+      "top": 1344,
+      "width": 362,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "deux dinars et 750 millimes",
+       "frame": {
+        "left": 110,
+        "top": 1344,
+        "width": 362,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "RIB : 08 123 0001234567890 12 - BIAT Sfax",
+     "frame": {
+      "left": 110,
+      "top": 2203,
+      "width": 528,
+      "height": 22
+     },
+     "lines": [
+      {
+       "text": "RIB : 08 123 0001234567890 12 - BIAT Sfax",
+       "frame": {
+        "left": 110,
+        "top": 2203,
+        "width": 528,
+        "height": 22
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

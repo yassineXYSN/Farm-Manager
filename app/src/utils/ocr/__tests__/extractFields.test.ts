@@ -102,6 +102,11 @@ describe('montant', () => {
     expect(fromText(text).montantMillimes).toEqual({ valeur: 45_500, ligne: 'Plants tomate 45,500' });
   });
 
+  it('does not take OCR noise such as "1 $" for money', () => {
+    expect(fromText('DESCRIPTION PRICE QTY. TOTAL\nm m 1 $\nor do 1 $').montantMillimes).toBeUndefined();
+    expect(fromText('Achat divers\n$45\nMerci').montantMillimes?.valeur).toBe(45_000);
+  });
+
   it('proposes nothing when no amount is written', () => {
     expect(fromText('STE HORTI PLUS\nMerci').montantMillimes).toBeUndefined();
   });

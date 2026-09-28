@@ -1,0 +1,208 @@
+{
+ "source": "bon_benamor-sombre.jpg",
+ "pages": [
+  {
+   "width": 1654,
+   "height": 2339,
+   "text": "ETS BEN AMOR\nMatériaux de construction - Quincaillerie\nAv. Habib Bourguiba 4100 Médenine\nTél : 75 640 123\nBON DE LIVRAISON N° 004471\nDate : 15/09/2026\nDoit : Ferme Ben Salah\nQté Désignation P.U. Montant\n10 Sacs ciment 12,500 125,000\n2 Fer 12 mm 28,000 56,000\nTotal 181,000\nSignature client",
+   "blocks": [
+    {
+     "text": "ETS BEN AMOR",
+     "frame": {
+      "left": 113,
+      "top": 109,
+      "width": 470,
+      "height": 45
+     },
+     "lines": [
+      {
+       "text": "ETS BEN AMOR",
+       "frame": {
+        "left": 113,
+        "top": 109,
+        "width": 470,
+        "height": 45
+       }
+      }
+     ]
+    },
+    {
+     "text": "Matériaux de construction - Quincaillerie\nAv. Habib Bourguiba 4100 Médenine\nTél : 75 640 123",
+     "frame": {
+      "left": 109,
+      "top": 188,
+      "width": 530,
+      "height": 98
+     },
+     "lines": [
+      {
+       "text": "Matériaux de construction - Quincaillerie",
+       "frame": {
+        "left": 110,
+        "top": 188,
+        "width": 529,
+        "height": 26
+       }
+      },
+      {
+       "text": "Av. Habib Bourguiba 4100 Médenine",
+       "frame": {
+        "left": 109,
+        "top": 225,
+        "width": 474,
+        "height": 29
+       }
+      },
+      {
+       "text": "Tél : 75 640 123",
+       "frame": {
+        "left": 109,
+        "top": 262,
+        "width": 209,
+        "height": 24
+       }
+      }
+     ]
+    },
+    {
+     "text": "BON DE LIVRAISON N° 004471",
+     "frame": {
+      "left": 112,
+      "top": 357,
+      "width": 1222,
+      "height": 38
+     },
+     "lines": [
+      {
+       "text": "BON DE LIVRAISON N° 004471",
+       "frame": {
+        "left": 112,
+        "top": 357,
+        "width": 1222,
+        "height": 38
+       }
+      }
+     ]
+    },
+    {
+     "text": "Date : 15/09/2026\nDoit : Ferme Ben Salah",
+     "frame": {
+      "left": 107,
+      "top": 447,
+      "width": 331,
+      "height": 101
+     },
+     "lines": [
+      {
+       "text": "Date : 15/09/2026",
+       "frame": {
+        "left": 108,
+        "top": 447,
+        "width": 273,
+        "height": 43
+       }
+      },
+      {
+       "text": "Doit : Ferme Ben Salah",
+       "frame": {
+        "left": 107,
+        "top": 506,
+        "width": 331,
+        "height": 42
+       }
+      }
+     ]
+    },
+    {
+     "text": "Qté Désignation P.U. Montant",
+     "frame": {
+      "left": 105,
+      "top": 598,
+      "width": 1228,
+      "height": 40
+     },
+     "lines": [
+      {
+       "text": "Qté Désignation P.U. Montant",
+       "frame": {
+        "left": 105,
+        "top": 598,
+        "width": 1228,
+        "height": 40
+       }
+      }
+     ]
+    },
+    {
+     "text": "10 Sacs ciment 12,500 125,000",
+     "frame": {
+      "left": 115,
+      "top": 657,
+      "width": 1204,
+      "height": 42
+     },
+     "lines": [
+      {
+       "text": "10 Sacs ciment 12,500 125,000",
+       "frame": {
+        "left": 115,
+        "top": 657,
+        "width": 1204,
+        "height": 42
+       }
+      }
+     ]
+    },
+    {
+     "text": "2 Fer 12 mm 28,000 56,000\nTotal 181,000",
+     "frame": {
+      "left": 109,
+      "top": 717,
+      "width": 1224,
+      "height": 148
+     },
+     "lines": [
+      {
+       "text": "2 Fer 12 mm 28,000 56,000",
+       "frame": {
+        "left": 109,
+        "top": 717,
+        "width": 1192,
+        "height": 41
+       }
+      },
+      {
+       "text": "Total 181,000",
+       "frame": {
+        "left": 898,
+        "top": 820,
+        "width": 435,
+        "height": 45
+       }
+      }
+     ]
+    },
+    {
+     "text": "Signature client",
+     "frame": {
+      "left": 110,
+      "top": 1104,
+      "width": 206,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "Signature client",
+       "frame": {
+        "left": 110,
+        "top": 1104,
+        "width": 206,
+        "height": 28
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

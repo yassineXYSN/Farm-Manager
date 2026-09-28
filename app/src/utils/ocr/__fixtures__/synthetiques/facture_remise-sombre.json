@@ -1,0 +1,362 @@
+{
+ "source": "facture_remise-sombre.jpg",
+ "pages": [
+  {
+   "width": 1654,
+   "height": 2339,
+   "text": "HORTI PLUS\nPépinière - Plants et semences\nZone industrielle, 8000 Nabeul\nPlants tomate (plateau de 100)\nSemences piment 500 g\nFacture N° 88/2026\nDate : 03/09/2026\nÉchéance : 03/10/2026\nCode client : 004512\nTotal brut\nRemise 5 %\nNet HT\nTVA 7 %\nTimbre\nNet a payer\n750,000\n500,000\n1 250,000\n62,500\n1 187,500\n83,125\n1,000\n1 271,625",
+   "blocks": [
+    {
+     "text": "HORTI PLUS",
+     "frame": {
+      "left": 114,
+      "top": 120,
+      "width": 394,
+      "height": 48
+     },
+     "lines": [
+      {
+       "text": "HORTI PLUS",
+       "frame": {
+        "left": 114,
+        "top": 120,
+        "width": 394,
+        "height": 48
+       }
+      }
+     ]
+    },
+    {
+     "text": "Pépinière - Plants et semences\nZone industrielle, 8000 Nabeul",
+     "frame": {
+      "left": 109,
+      "top": 203,
+      "width": 433,
+      "height": 68
+     },
+     "lines": [
+      {
+       "text": "Pépinière - Plants et semences",
+       "frame": {
+        "left": 111,
+        "top": 203,
+        "width": 429,
+        "height": 30
+       }
+      },
+      {
+       "text": "Zone industrielle, 8000 Nabeul",
+       "frame": {
+        "left": 109,
+        "top": 244,
+        "width": 433,
+        "height": 27
+       }
+      }
+     ]
+    },
+    {
+     "text": "Plants tomate (plateau de 100)\nSemences piment 500 g",
+     "frame": {
+      "left": 110,
+      "top": 453,
+      "width": 437,
+      "height": 81
+     },
+     "lines": [
+      {
+       "text": "Plants tomate (plateau de 100)",
+       "frame": {
+        "left": 111,
+        "top": 453,
+        "width": 436,
+        "height": 30
+       }
+      },
+      {
+       "text": "Semences piment 500 g",
+       "frame": {
+        "left": 110,
+        "top": 504,
+        "width": 340,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Facture N° 88/2026",
+     "frame": {
+      "left": 1002,
+      "top": 126,
+      "width": 409,
+      "height": 35
+     },
+     "lines": [
+      {
+       "text": "Facture N° 88/2026",
+       "frame": {
+        "left": 1002,
+        "top": 126,
+        "width": 409,
+        "height": 35
+       }
+      }
+     ]
+    },
+    {
+     "text": "Date : 03/09/2026",
+     "frame": {
+      "left": 1001,
+      "top": 194,
+      "width": 273,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "Date : 03/09/2026",
+       "frame": {
+        "left": 1001,
+        "top": 194,
+        "width": 273,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "Échéance : 03/10/2026",
+     "frame": {
+      "left": 1001,
+      "top": 235,
+      "width": 346,
+      "height": 32
+     },
+     "lines": [
+      {
+       "text": "Échéance : 03/10/2026",
+       "frame": {
+        "left": 1001,
+        "top": 235,
+        "width": 346,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "Code client : 004512",
+     "frame": {
+      "left": 1000,
+      "top": 304,
+      "width": 290,
+      "height": 24
+     },
+     "lines": [
+      {
+       "text": "Code client : 004512",
+       "frame": {
+        "left": 1000,
+        "top": 304,
+        "width": 290,
+        "height": 24
+       }
+      }
+     ]
+    },
+    {
+     "text": "Total brut\nRemise 5 %\nNet HT\nTVA 7 %\nTimbre",
+     "frame": {
+      "left": 948,
+      "top": 704,
+      "width": 179,
+      "height": 226
+     },
+     "lines": [
+      {
+       "text": "Total brut",
+       "frame": {
+        "left": 948,
+        "top": 704,
+        "width": 145,
+        "height": 26
+       }
+      },
+      {
+       "text": "Remise 5 %",
+       "frame": {
+        "left": 951,
+        "top": 754,
+        "width": 176,
+        "height": 26
+       }
+      },
+      {
+       "text": "Net HT",
+       "frame": {
+        "left": 951,
+        "top": 804,
+        "width": 105,
+        "height": 26
+       }
+      },
+      {
+       "text": "TVA 7 %",
+       "frame": {
+        "left": 948,
+        "top": 854,
+        "width": 126,
+        "height": 26
+       }
+      },
+      {
+       "text": "Timbre",
+       "frame": {
+        "left": 948,
+        "top": 904,
+        "width": 106,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net a payer",
+     "frame": {
+      "left": 952,
+      "top": 963,
+      "width": 223,
+      "height": 37
+     },
+     "lines": [
+      {
+       "text": "Net a payer",
+       "frame": {
+        "left": 952,
+        "top": 963,
+        "width": 223,
+        "height": 37
+       }
+      }
+     ]
+    },
+    {
+     "text": "750,000\n500,000",
+     "frame": {
+      "left": 1301,
+      "top": 454,
+      "width": 115,
+      "height": 77
+     },
+     "lines": [
+      {
+       "text": "750,000",
+       "frame": {
+        "left": 1301,
+        "top": 454,
+        "width": 115,
+        "height": 27
+       }
+      },
+      {
+       "text": "500,000",
+       "frame": {
+        "left": 1301,
+        "top": 504,
+        "width": 115,
+        "height": 27
+       }
+      }
+     ]
+    },
+    {
+     "text": "1 250,000\n62,500",
+     "frame": {
+      "left": 1301,
+      "top": 704,
+      "width": 151,
+      "height": 78
+     },
+     "lines": [
+      {
+       "text": "1 250,000",
+       "frame": {
+        "left": 1302,
+        "top": 704,
+        "width": 150,
+        "height": 28
+       }
+      },
+      {
+       "text": "62,500",
+       "frame": {
+        "left": 1301,
+        "top": 754,
+        "width": 104,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "1 187,500\n83,125\n1,000",
+     "frame": {
+      "left": 1301,
+      "top": 804,
+      "width": 152,
+      "height": 128
+     },
+     "lines": [
+      {
+       "text": "1 187,500",
+       "frame": {
+        "left": 1301,
+        "top": 804,
+        "width": 152,
+        "height": 28
+       }
+      },
+      {
+       "text": "83,125",
+       "frame": {
+        "left": 1301,
+        "top": 854,
+        "width": 103,
+        "height": 28
+       }
+      },
+      {
+       "text": "1,000",
+       "frame": {
+        "left": 1302,
+        "top": 904,
+        "width": 84,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "1 271,625",
+     "frame": {
+      "left": 1302,
+      "top": 965,
+      "width": 188,
+      "height": 33
+     },
+     "lines": [
+      {
+       "text": "1 271,625",
+       "frame": {
+        "left": 1302,
+        "top": 965,
+        "width": 188,
+        "height": 33
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
