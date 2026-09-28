@@ -91,7 +91,7 @@ describe('Crédits', () => {
     await fireEvent.press(screen.getByText('Afficher les soldés'));
     expect(await screen.findByText('Aucun crédit')).toBeTruthy();
     expect(
-      screen.getByText('Les ventes et achats à crédit apparaissent ici. Ajoutez une autre dette avec « Nouveau crédit ».'),
+      screen.getByText('Les ventes et achats à crédit apparaissent ici. Pour un autre crédit (une avance, un prêt…), touchez « Nouveau crédit ».'),
     ).toBeTruthy();
   });
 

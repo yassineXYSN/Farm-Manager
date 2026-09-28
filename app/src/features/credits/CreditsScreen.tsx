@@ -83,7 +83,7 @@ export function CreditsScreen() {
             <EmptyState
               icon="handshake-outline"
               title={soldes ? 'Aucun crédit' : 'Aucun crédit en cours'}
-              message="Les ventes et achats à crédit apparaissent ici. Ajoutez une autre dette avec « Nouveau crédit »."
+              message="Les ventes et achats à crédit apparaissent ici. Pour un autre crédit (une avance, un prêt…), touchez « Nouveau crédit »."
             />
           )
         }

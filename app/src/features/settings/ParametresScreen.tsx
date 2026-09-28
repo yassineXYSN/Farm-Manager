@@ -43,7 +43,9 @@ export function ParametresScreen() {
             <Text style={styles.ok}>Base de données OK</Text>
             <Text style={styles.line}>Écriture et lecture réussies (n° {check.data.roundTrip.id})</Text>
             <Text style={styles.line}>
-              {check.data.roundTrip.totalPings} vérification(s) enregistrée(s) sur ce téléphone
+              {check.data.roundTrip.totalPings > 1
+                ? `${check.data.roundTrip.totalPings} vérifications enregistrées sur ce téléphone`
+                : `${check.data.roundTrip.totalPings} vérification enregistrée sur ce téléphone`}
             </Text>
             <Text style={styles.line}>
               Contrôle des calculs : {check.data.checks.filter((c) => c.ok).length}/{check.data.checks.length} réussis

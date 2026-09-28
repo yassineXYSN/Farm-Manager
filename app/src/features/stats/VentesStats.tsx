@@ -55,7 +55,7 @@ export function VentesStats({ siteIdInitial }: { siteIdInitial?: number }) {
       {ventes.data && sites.length > 0 ? (
         <>
           <TousLesSites total={ventes.data.total} />
-          <Carte titre="Par site" sousTitre="Tapez un site pour voir ses ventes.">
+          <Carte titre="Par site" sousTitre="Touchez un site pour voir ses ventes.">
             <Legende />
             {sites.map((site) => (
               <SiteLigne key={site.id} site={site} onPress={() => navigation.navigate('SiteDetail', { siteId: site.id })} />
