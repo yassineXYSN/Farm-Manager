@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { documentFromMlKit, documentFromText } from '../document';
@@ -159,4 +159,33 @@ describe('synthetic Tunisian documents, clean / photographed / dim', () => {
       fournisseur: champs.fournisseur?.valeur,
     }).toEqual(attendu);
   });
+});
+
+// Real Tunisian invoices read by ML Kit on the phone ("Partager le texte"),
+// re-read from their plain text: __fixtures__/telephone/LISEZMOI.md.
+describe('invoices scanned on the phone (ML Kit text)', () => {
+  const dir = join(__dirname, '../__fixtures__/telephone');
+  const attendus = JSON.parse(readFileSync(join(dir, 'attendus.json'), 'utf8')) as Record<
+    string,
+    { today: string; date: string | null; montant: number | null; bl: string | null; fournisseur: string | null }
+  >;
+  const cas = Object.entries(attendus);
+
+  it('has a text file for every expected result', () => {
+    for (const [nom] of cas) {
+      expect(existsSync(join(dir, `${nom}.txt`))).toBe(true);
+    }
+  });
+
+  if (cas.length > 0) {
+    it.each(cas)('%s', (nom, { today, ...attendu }) => {
+      const champs = extractFields(documentFromText(readFileSync(join(dir, `${nom}.txt`), 'utf8')), { today });
+      expect({
+        date: champs.date?.valeur ?? null,
+        montant: champs.montantMillimes?.valeur ?? null,
+        bl: champs.numBonLivraison?.valeur ?? null,
+        fournisseur: champs.fournisseur?.valeur ?? null,
+      }).toEqual(attendu);
+    });
+  }
 });
