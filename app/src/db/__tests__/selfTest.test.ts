@@ -13,7 +13,8 @@ describe('runSelfTest', () => {
 
     expect(checks.filter((check) => !check.ok)).toEqual([]);
     expect(checks.map((check) => check.label)).toContain('Crédit hors vente payé en deux fois');
-    expect(checks).toHaveLength(7);
+    expect(checks.map((check) => check.label)).toContain("Statistiques d'une caisse et des crédits");
+    expect(checks).toHaveLength(8);
     db.close();
   });
 });

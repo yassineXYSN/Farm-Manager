@@ -5,6 +5,7 @@ import { createStandaloneCredit, getCredit, listCredits, recordPaiement } from '
 import { migrate } from './migrate';
 import { MIGRATIONS } from './migrations';
 import { listRubriques } from './rubriques';
+import { getCaisseStats, getTotauxCredits, getVentesStats } from './stats';
 import { createTransaction, listTransactions } from './transactions';
 import type { Db } from './types';
 import { createSite, createVente, getSiteTotals } from './ventes';
@@ -125,6 +126,34 @@ export async function runSelfTest(db: Db): Promise<SelfTestCheck[]> {
     return [
       [partiel?.statut, solde?.statut, solde?.resteMillimes, solde?.sourceType],
       ['partiel', 'solde', 0, null],
+    ];
+  });
+
+  // After the scenarios above: the caisse's six lines, the partly repaid sale
+  // credit still open, the supplier and standalone credits settled.
+  await check("Statistiques d'une caisse et des crédits", async () => {
+    const stats = await getCaisseStats(db, caisse);
+    const ventes = await getVentesStats(db);
+    const credits = await getTotauxCredits(db, '2026-09-28');
+    return [
+      [
+        stats?.rubriques.lignes.map((ligne) => [ligne.nom, ligne.totalMillimes / DT]),
+        stats?.mois.map((m) => [m.mois, m.entreesMillimes / DT, m.depensesMillimes / DT]),
+        [ventes.total.totalVentesMillimes, ventes.total.totalEncaisseMillimes, ventes.total.resteACreditMillimes].map((m) => m / DT),
+        [credits.creancesMillimes / DT, credits.nbCreances, credits.dettesMillimes, credits.nbDettes],
+      ],
+      [
+        [
+          ['Location', 31_000],
+          ['Mazout', 2770],
+          ['Divers', 950],
+          ['Réparation et entretien', 75],
+          ['Manœuvre', 50],
+        ],
+        [['2025-10', 100_000, 34_845]],
+        [3200, 2200, 1000],
+        [1000, 1, 0, 0],
+      ],
     ];
   });
 
