@@ -63,9 +63,17 @@ Yes, this is feasible with a solo/small build, in stages:
   those the open credits call for (`features/credits/rappels.ts`). Android
   gets an inexact, doze-safe alarm (the module does not ask for exact
   alarms), so a reminder may come a few minutes after the hour.
-- **Backup/export:** `expo-file-system` + `expo-sharing` to write a JSON
-  backup / Excel export to disk and open the native share sheet. Excel
-  writing via `xlsx` (SheetJS) or `exceljs`.
+- **Backup/export (Phase 8):** `expo-file-system` writes the JSON backup and
+  the Excel file, `expo-sharing` ~57.0.22 (native, SDK 57's) opens the share
+  sheet — required only when a file is shared (`features/sauvegarde/partage.ts`);
+  `expo-document-picker` picks a backup to restore. (Since Phase 6 the app
+  needs the rebuilt dev client to start at all: Expo's Metro config has
+  `inlineRequires` off, so Phase 6's native modules are loaded at start —
+  open question 7.) Excel files come from a small SpreadsheetML writer
+  (`utils/xlsx.ts`) zipped with `fflate` 0.8.3 (MIT, plain JavaScript, same
+  bytes under Hermes as under Node): SheetJS (`xlsx` 0.18.5 on npm) cannot write
+  styles and is unmaintained there, `exceljs` needs Node's streams and Buffer
+  (decision R18).
 - **No backend, no auth, no cloud service of any kind in v1.**
 
 ## Folder structure (proposed)
@@ -92,7 +100,8 @@ gestion-ferme-app/
         credits.ts             # credits linked to ventes/appro, repayments
         stats.ts               # read-only sums for Statistiques and the Accueil (Phase 7)
         diagnostics.ts, selfTest.ts   # Paramètres → "Vérifier la base de données"
-        backup.ts
+        backup.ts              # backup / check / restore, generic over the schema (Phase 8)
+        baseVide.ts            # a scratch in-memory database (expo-sqlite, new connection)
       features/
         caisses/               # screens + components for the caisse module
         ventes/
@@ -101,6 +110,7 @@ gestion-ferme-app/
         scan/                  # scanner / OCR wrappers, lecture.ts pipeline, applyScan.ts, scan UI
         stats/                 # Statistiques: three views, month chart (the only chart import), ranked bars
         accueil/               # the dashboard and its quick-add buttons
+        sauvegarde/            # Phase 8: backup / restore / Excel screens, files, sharing, caisse sheets
         settings/
       navigation/
       components/              # shared UI (buttons, inputs, list rows...)
@@ -110,6 +120,7 @@ gestion-ferme-app/
         photos.ts              # pick / persist / delete entry photos and documents
         currency.ts             # millimes <-> dinars: the only conversion point
         dates.ts
+        xlsx.ts                 # .xlsx writer (fflate), pure
       types/
     assets/
 ```
@@ -297,17 +308,54 @@ fixture set to add.
 
 ## Backup / export / import
 
-- **Export backup:** serialize all tables to one JSON file
-  (`ferme-backup-YYYY-MM-DD.json`), write to
-  `FileSystem.documentDirectory`, then open the share sheet
-  (`expo-sharing`) so the user can save it to Drive/WhatsApp/email/SD card.
-- **Restore backup:** pick a previously exported JSON file, wipe or merge
-  (ask the user) into the local SQLite DB. This is also the migration path
-  from the Samsung phone to a future iPhone: export on Android, install the
-  iOS build, import the same JSON.
-- **Excel export:** generate a workbook mirroring the familiar
-  Date/Désignation/Rubrique/Entrée/Dépenses/Solde layout per caisse, so the
-  farmer (or an accountant) can still open something Excel-shaped if wanted.
+As built in Phase 8 (design: `docs/superpowers/specs/2026-09-28-phase8-sauvegarde-design.md`).
+All three actions are in Paramètres, whose first card is the backup.
+
+- **Export backup:** every table of the schema but `diagnostic_ping` (today
+  the 11 of "Data model"), every column, every row in rowid order, the
+  AUTOINCREMENT counters and a *contrôle* (rows and `_millimes` sums per
+  table), read in one transaction (`db/backup.ts`), written as
+  `ferme-backup-YYYY-MM-DD.json` in `documentDirectory/sauvegardes/` — under a
+  temporary name, read back, then moved over the day's file — and the share
+  sheet opens so he sends it to Drive / WhatsApp / e-mail. The file says what
+  it is and what made it: `format: "gestion-ferme-sauvegarde"`,
+  `versionFormat` 1 (its layout), `versionSchema` (`PRAGMA user_version`),
+  `versionApplication`, `plateforme`, `exporteLe`. Amounts stay whole
+  millimes. One row per line: readable in a text editor. **Photos are not in
+  it** (files, not rows, and too big): entries keep their `photo_uri`, and on
+  another phone the photo field says "Photo absente de ce téléphone" (open
+  question 16; R17). The 10 latest exports and 5 latest pre-restore copies
+  are kept on the phone; "Dernière sauvegarde" shows the latest export's date.
+- **Restore backup:** **wipe and replace only, never merge** (R16). A file
+  (the phone's picker, any type — or a backup kept on the phone) is parsed,
+  its rows checked against its contrôle, then loaded into a scratch
+  in-memory database built by the app's own migrations *at the backup's
+  schema version* — every CHECK, UNIQUE and foreign key applies — read back
+  value for value, and migrated to the app's version (so an older backup is
+  upgraded by the same code that upgraded the phone; a newer one is refused:
+  "Mettez l'application à jour"). Then a preview (backup vs phone, table by
+  table), the red "Remplacer mes données par cette sauvegarde", a dialog
+  naming what will be replaced, an automatic copy of the phone's data
+  (`ferme-avant-restauration-…json`, the undo), and one transaction: delete,
+  insert (foreign-key order read from the schema, foreign keys on), counters,
+  every table read back and compared; any error rolls back ("Rien n'a été
+  modifié"). Afterwards every query is refreshed and the app returns to the
+  Accueil. This is also the migration path to a new phone or an iPhone: the
+  file is all it needs, and the new phone's default rubriques are replaced by
+  the backup's.
+- **Excel export:** the caisses — all in one workbook, one sheet each (like
+  `caisse 2025 - 2026.xlsx`), or one caisse alone — in the layout of his
+  sheets (R18): title in B3, the period in E5, the description in C6, header
+  row 7, columns B–I as his `Caisse` sheet (Date, Désignation, Rubrique,
+  Apporteur, Entrée, Dépenses, Solde, Note), Times New Roman, the grey
+  header, `#,##0.000`, a Total row and his "Répartition des dépenses". The
+  Solde is his formula chain (`=F9-G9+H8`) carrying the app's running solde
+  as its stored value (R18); the répartition uses `SUMPRODUCT(EXACT(…))`.
+- **Checks:** `scripts/export_check/recalc_check.sh` (LibreOffice recomputes
+  the workbook without its stored values: equal to the app's numbers) and
+  `hermes_check.sh` (the backup JSON and the workbook bytes under Hermes =
+  Node); "Vérifier la base de données" runs a backup round trip and an Excel
+  export on the phone (12 checks).
 - **No legacy import** (resolved decision R2): the farmer restarts his
   bookkeeping fresh each season, so there is no 2025-2026 history, balance
   or debt to carry into the app. `reference/` is a reference for field
@@ -336,8 +384,9 @@ fixture set to add.
   Total ventes / encaissé / reste, ventes by month, "Qui nous doit le plus"),
   **Appro.** (both sides, "À qui nous devons", by fournisseur, produit and
   month, filtered by side). Design: `docs/superpowers/specs/2026-09-28-phase7-statistiques-design.md`.
-- **Paramètres:** manage rubriques/fournisseurs/clients, backup/restore,
-  Excel export.
+- **Paramètres:** Sauvegarde (Exporter une sauvegarde, Restaurer une
+  sauvegarde → its own screen), Export Excel, rubriques, credit reminders,
+  "Vérifier la base de données".
 
 ## Reference workbooks (inspected in Phase 0)
 
@@ -521,6 +570,38 @@ with the son like the rest of the Phase 7 design:
   one, hence `expo-linear-gradient`. The two native modules need one
   dev-client rebuild — the same one Phase 6 is waiting for.
 
+Decided in Phase 8 (2026-09-28), as the Phase 8 brief asked — to review
+with the son like the rest of the Phase 8 design:
+
+- **R16. A restore replaces all the phone's data; it never merges.** Rows
+  have no identity shared between two phones (ids are each phone's own
+  counters, no UUID). The lookup tables could be matched by name, but the
+  entries cannot: two genuine "Manœuvre, 50 DT" on the same day are ordinary,
+  so matching by content would drop one and not matching would duplicate
+  every entry when he restores the phone's own older backup — either way the
+  Solde would be silently wrong. A safe merge needs a UUID on every row (a
+  migration) and a rule for a row changed on both sides: open question 17.
+  The replace is guarded by a scratch-database check, a preview, the red
+  button, a dialog, an automatic copy of the phone's data and one
+  transaction compared on read-back.
+- **R17. The backup is the database, not the photos.** One JSON file of
+  every table (versioned: `versionFormat`, `versionSchema`), amounts in
+  millimes as stored. Photos (1–2 Mo each, PDFs up to 15 Mo) would make it
+  too big to send by WhatsApp or e-mail and to read back on the phone in one
+  piece; the invoice text read by the scan (`ocr_raw_text`) is a column, so
+  it is in. Open question 16.
+- **R18. Excel: his layout, a live Solde, our own writer.** The Solde cells
+  are his formula chain *and* carry the app's running solde as their stored
+  value: Excel recalculates on opening (`fullCalcOnLoad`) and stays live when
+  the accountant edits a row, while viewers that do not calculate (WhatsApp
+  or Drive previews, LibreOffice by default) show the app's own number. The
+  répartition uses `SUMPRODUCT(EXACT(rubriques; "nom") * dépenses)`, not his
+  `SUMIFS`: SQLite's NOCASE only folds ASCII, so "Électricité" and
+  "électricité" can both exist and `SUMIFS` would count each in both rows,
+  and it reads `*`, `?`, `~` as wildcards — LibreOffice shows both faults
+  when `SUMIFS` is put in. The writer is `utils/xlsx.ts` on `fflate` (see
+  Tech stack).
+
 ## Open questions / assumptions to confirm with the user later
 
 - Exact business distinction between "approvisionnement de notre société"
@@ -600,6 +681,13 @@ Raised by the Phase 5 walkthrough on the Galaxy A34 (2026-09-28):
    harm: his data was intact). *Ask:* install a standalone release build
    (code inside the APK, updated only when the son decides) now rather than
    in Phase 9?
+   *Found in Phase 8:* since Phase 6 this code **does not start on the
+   phone's current dev client**: Expo's Metro config has `inlineRequires`
+   off, so Phase 6's native modules (document picker, scanner, ML Kit) are
+   loaded at start and throw when absent. Starting Metro with this branch
+   before the rebuild would leave the farmer's app unable to open (his data
+   untouched) until the dev client is rebuilt or Metro serves a pre-Phase 6
+   checkout again.
 
 Raised by Phase 6 (scan de facture), 2026-09-28 — built, not yet walked
 through on the A34 (the build session ran in the cloud, without the phone):
@@ -639,3 +727,29 @@ on the A34 (the build session ran in the cloud, without the phone):
 15. ⏳ **The rubrique breakdown counts dépenses only.** His funding caisse is
     all "Alimentation caisse"; who put the money in (the apporteur) is open
     question 2. *Ask:* would he want the entrées broken down too?
+
+Raised by Phase 8 (sauvegarde, restauration, export Excel), 2026-09-28 —
+built, not yet walked through on the A34 (the build session ran in the
+cloud, without the phone):
+
+16. ⏳ **Photos are not in the backup** (R17). Restored on another phone, an
+    entry says "Photo absente de ce téléphone"; the numbers, the invoice text
+    and everything else come back. *Ask:* does he want the photos to follow
+    too? It would be a second file ("Exporter les photos", a zip archive), not
+    part of the JSON.
+17. ⏳ **No merge** (R16). *Ask:* will anyone enter data on two phones at the
+    same time (the son and the farmer), or move one caisse from one phone to
+    another? Either needs a stable id on every row (a migration) before a
+    merge can be safe.
+18. ⏳ **Nothing reminds him to back up.** Paramètres shows the date of the
+    last export, not whether it was sent off the phone (the app cannot know).
+    *Ask:* a gentle reminder on the Accueil after N days without a backup?
+19. ⏳ **The Excel export covers the caisses only**, as scoped. *Ask:* does the
+    accountant also want the ventes, achats or crédits, or a "TOTAL CAISSES"
+    summary sheet like his `Caisse` footer?
+20. ⏳ **Photo paths are absolute** (`file:///data/user/0/com.gestionferme.app/
+    files/photos/…`). On an iPhone the app's folder has another path — and iOS
+    changes it on each reinstall or update — so stored photo paths would
+    stop matching even on the same phone. *Before the iOS build:* store the
+    photo's name relative to the photos folder (a migration), which would
+    also let a future photo archive restore them.

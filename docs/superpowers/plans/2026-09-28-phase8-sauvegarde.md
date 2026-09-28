@@ -27,7 +27,7 @@
 3. **Restoring into a fresh install** → every table and counter equal to the source, rubriques included (a deleted default stays deleted). Test: round trip into a new migrated database.
 4. **The Excel Solde** → cached value = the app's solde, and the formula recalculated by a spreadsheet gives the same. Test: Jest cell checks + LibreOffice recalculation.
 5. **A rubrique name with `*`, `?`, `~` or `"`, or two names differing only by an accented capital ("Électricité" / "électricité")** → its formula counts only it. Test: quoting + LibreOffice recalculation.
-6. **The phone still on the old dev client** → the app runs; sharing reports the missing module and the file's place. Covered by the lazy `require` in `partage.ts`.
+6. **A build without expo-sharing** → only sharing fails, naming the file's place (lazy `require` in `partage.ts`). The phone's current (pre-Phase 6) dev client cannot start the app at all — Phase 6's native modules load at start — so the rebuild comes first (Task 7).
 
 ## File map
 
@@ -50,32 +50,32 @@
 ---
 
 ### Task 1: Dependencies and helpers
-- [ ] `npm i --save-exact fflate@0.8.3`; `EXPO_OFFLINE=1 npx expo install expo-sharing` (SDK 57's `bundledNativeModules.json`: ~57.0.22).
-- [ ] Tests then code: `millimesEnDecimal` (0, negatives, 3 decimals trimmed, large), `sommeMillimes` (refuses decimals / unsafe), `serieExcel` (1900 leap-year quirk irrelevant after 1900-03-01; 2025-10-06 → 45936). Commit — "Add the helpers the backup and the Excel export need".
+- [x] `npm i --save-exact fflate@0.8.3`; `EXPO_OFFLINE=1 npx expo install expo-sharing` (SDK 57's `bundledNativeModules.json`: ~57.0.22).
+- [x] Tests then code: `millimesEnDecimal` (0, negatives, 3 decimals trimmed, large), `sommeMillimes` (refuses decimals / unsafe), `serieExcel` (1900 leap-year quirk irrelevant after 1900-03-01; 2025-10-06 → 45936). Commit — "Add the helpers the backup and the Excel export need".
 
 ### Task 2: Backup repository (TDD)
-- [ ] `creerSauvegarde` / `sauvegardeEnJson` / `lireJsonSauvegarde` / `verifierSauvegarde` / `remplacerDonnees` / `compterDonnees` per the spec, tests first on the test farm: table list, columns, order, counters, control, versions; round trips (same database, fresh database, counters continue); every refusal case leaves the target identical; v3 backup upgraded; injected failure rolls back.
-- [ ] Commit — "Back up every table and restore it after checking it on a scratch database".
+- [x] `creerSauvegarde` / `sauvegardeEnJson` / `lireJsonSauvegarde` / `verifierSauvegarde` / `remplacerDonnees` / `compterDonnees` per the spec, tests first on the test farm: table list, columns, order, counters, control, versions; round trips (same database, fresh database, counters continue); every refusal case leaves the target identical; v3 backup upgraded; injected failure rolls back.
+- [x] Commit — "Back up every table and restore it after checking it on a scratch database".
 
 ### Task 3: Excel export
-- [ ] `utils/xlsx.ts` (TDD, unzipped with fflate): parts, shared strings, style dedupe, escaping, column letters, sheet names.
-- [ ] `getDepensesParRubrique` in `db/stats.ts` (`getCaisseStats` uses it; its tests unchanged).
-- [ ] `excelCaisses.ts` (TDD): the test farm's sheets cell by cell, empty caisse, entrées only, memo line, criteria escaping, all-caisses workbook.
-- [ ] `scripts/export_check/recalc_check.sh` (LibreOffice recalculation = cached values) and `hermes_check.sh` (Hermes bytes = Node's); run both; render a sheet to an image and compare with the reference by eye.
-- [ ] Commit — "Export the caisses to Excel in the layout of his workbook".
+- [x] `utils/xlsx.ts` (TDD, unzipped with fflate): parts, shared strings, style dedupe, escaping, column letters, sheet names.
+- [x] `getDepensesParRubrique` in `db/stats.ts` (`getCaisseStats` uses it; its tests unchanged).
+- [x] `excelCaisses.ts` (TDD): the test farm's sheets cell by cell, empty caisse, entrées only, memo line, criteria escaping, all-caisses workbook.
+- [x] `scripts/export_check/recalc_check.sh` (LibreOffice recalculation = cached values) and `hermes_check.sh` (Hermes bytes = Node's); run both; render a sheet to an image and compare with the reference by eye.
+- [x] Commit — "Export the caisses to Excel in the layout of his workbook".
 
 ### Task 4: Files, sharing and screens
-- [ ] `fichiers.ts` (pure, tested), `stockage.ts`, `partage.ts`, `queries.ts`.
-- [ ] Paramètres: Sauvegarde and Export Excel cards; `Restauration` stack screen; PhotoField missing-file tile.
-- [ ] Screen tests (real SQLite, file system / picker / sharing faked): export writes and shares; Excel choice; restore preview, cancel = nothing changed, confirm = copy written then restored then Accueil; bad file = reason, nothing changed.
-- [ ] Commit — "Export, restore and share from Paramètres".
+- [x] `fichiers.ts` (pure, tested), `stockage.ts`, `partage.ts`, `queries.ts`.
+- [x] Paramètres: Sauvegarde and Export Excel cards; `Restauration` stack screen; PhotoField missing-file tile.
+- [x] Screen tests (real SQLite, file system / picker / sharing faked): export writes and shares; Excel choice; restore preview, cancel = nothing changed, confirm = copy written then restored then Accueil; bad file = reason, nothing changed.
+- [x] Commit — "Export, restore and share from Paramètres".
 
 ### Task 5: Self-check and bundle
-- [ ] `checkSauvegarde` (db/selfTest.ts) + `checkExportExcel` (features/sauvegarde/selfCheck.ts) → 12 checks; `useDatabaseCheck` test updated.
-- [ ] `npx expo export --platform android` (Hermes bytecode). Commit — "Check the backup and the Excel export on the phone".
+- [x] `checkSauvegarde` (db/selfTest.ts) + `checkExportExcel` (features/sauvegarde/selfCheck.ts) → 12 checks; `useDatabaseCheck` test updated.
+- [x] `npx expo export --platform android` (Hermes bytecode). Commit — "Check the backup and the Excel export on the phone".
 
 ### Task 6: Docs
-- [ ] ARCHITECTURE (tech stack, backup section as built, open questions 16–18), TASKS (Phase 8 ticks, walkthrough pending). Commit — "Record the Phase 8 decisions and the walkthrough still to do".
+- [x] ARCHITECTURE (tech stack, backup section as built, open questions 16–18), TASKS (Phase 8 ticks, walkthrough pending). Commit — "Record the Phase 8 decisions and the walkthrough still to do".
 
 ### Task 7: Walkthrough on the Galaxy A34 (from the son's computer — this session had no USB device)
 

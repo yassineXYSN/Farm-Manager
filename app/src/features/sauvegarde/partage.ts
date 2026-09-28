@@ -1,8 +1,9 @@
 import { DomainError } from '../../db/errors';
 
 // The only import of expo-sharing, required when a file is shared rather than
-// at start: a dev client built before this module existed still runs the app
-// (Phases 6-7 are waiting for the same rebuild) and only this action says so.
+// at start, so a build without the module fails on this action only, with a
+// message naming the file. (A dev client built before Phase 6 cannot start
+// this app anyway: Phase 6's native modules are imported at start.)
 
 interface Partage {
   mimeType: string;

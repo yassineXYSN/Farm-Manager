@@ -270,11 +270,79 @@ demoable state after each phase.
       `docs/superpowers/plans/2026-09-28-phase7-statistiques.md`, Task 7.
 
 ## Phase 8 — Backup / export / import
-- [ ] Full JSON backup export + share sheet.
-- [ ] Restore from JSON backup (with a clear warning about overwrite vs
-      merge).
-- [ ] Excel export per caisse (Date/Désignation/Rubrique/Entrée/Dépenses/
-      Solde layout, matching the original look).
+- [x] Full JSON backup export + share sheet: every table of the schema but
+      the database check's log (the 11 of "Data model"), every column, rowid
+      order, the AUTOINCREMENT counters and a contrôle (rows and millimes sums
+      per table), in one transaction; `ferme-backup-YYYY-MM-DD.json` in
+      `documentDirectory/sauvegardes/`, written under a temporary name and
+      read back before it replaces the day's file, then the share sheet
+      (`expo-sharing` ~57.0.22, native → **one dev-client rebuild, the same
+      one Phases 6–7 wait for**, required only when sharing). Version marker: `format`, `versionFormat` 1,
+      `versionSchema` 5, `versionApplication`, `plateforme`, `exporteLe`.
+      Photos are not in it (R17, open question 16). Paramètres opens on a
+      Sauvegarde card with the last export's date; 10 exports and 5
+      pre-restore copies kept.
+- [x] Restore from JSON backup — **wipe and replace only, no merge** (R16:
+      rows have no identity shared between phones, and matching entries by
+      content would drop or duplicate them — the Solde would be silently
+      wrong; open question 17). The file is checked on a scratch database
+      built by the app's own migrations at the backup's version (every
+      constraint applies, read back value for value, then migrated up — an
+      older backup is upgraded, a newer one refused); a preview compares it
+      with the phone table by table; the red "Remplacer mes données par cette
+      sauvegarde", a dialog naming what goes, an automatic
+      `ferme-avant-restauration-…json` copy, one transaction compared on
+      read-back (any failure: "Rien n'a été modifié"), then back to the
+      Accueil with every screen refreshed. Works from a fresh install (the
+      phone-to-phone / iPhone path): the backup's rubriques replace the
+      defaults. Backups kept on the phone can be restored or sent again. A
+      restored entry whose photo is not on the phone says "Photo absente de
+      ce téléphone".
+- [x] Excel export per caisse (R18): all caisses in one workbook (one sheet
+      each, like `caisse 2025 - 2026.xlsx`) or one caisse alone, in his
+      layout — title B3, period E5, description C6, grey header row 7,
+      columns B–I as his `Caisse` sheet (Date, Désignation, Rubrique,
+      Apporteur, Entrée, Dépenses, Solde, Note), Times New Roman,
+      `#,##0.000`, a Total row and his "Répartition des dépenses". Solde =
+      his formula chain `=F9-G9+H8` *with* the app's running solde stored as
+      its value (live in Excel, right in viewers that do not calculate).
+      Répartition by `SUMPRODUCT(EXACT(…))`, not `SUMIFS` (which would count
+      "Électricité" and "électricité" together and read `*` as a wildcard).
+      Writer: `utils/xlsx.ts` on `fflate` (SheetJS cannot style, exceljs needs
+      Node polyfills).
+- [x] Checked in this session: `db/backup.ts` on the hand-computed farm
+      (`fermeDeTest.ts`) — round trip into a fresh and into the same
+      database, every table and `sqlite_sequence` identical, next ids after
+      the backup's counters, soldes / site totals / credit totals unchanged;
+      every refusal case of the spec (not a backup, newer format or schema,
+      rows not matching their contrôle, a missing or unknown table or column,
+      an amount as text or with a fraction of a millime, a dangling
+      reference, a duplicate name, a statut contradicting its amounts)
+      refused with every table of the target unchanged; a v2 backup upgraded by migrations 3–5 on the way in; a
+      failure half-way rolled back; 2 500 rows. The Excel sheets cell by cell
+      against `listTransactions`, `getCaisse` and the statistics breakdown;
+      **LibreOffice Calc recomputed the test farm's workbook (4 sheets, 39
+      formulas, awkward rubrique names included) with its stored values
+      removed: identical to the app's numbers** — and the same check with
+      `SUMIFS` shows both faults; openpyxl reads it; rendered next to the
+      reference sheet (same look). Backup JSON and workbook bytes identical
+      under a Hermes VM and Node (`scripts/export_check/`). Screens on real
+      SQLite (export, Excel choice, preview, cancel = nothing changed,
+      confirm = copy then replace then Accueil, bad file refused) and drawn
+      in a browser at 360 dp (fixed the preview's number columns). Database
+      check: 12 checks ("Export Excel d'une caisse", "Sauvegarde puis
+      restauration"). `npx expo export --platform android` bundles and
+      compiles to Hermes (fflate's browser build, no Node module).
+- [ ] On-device check (Galaxy A34, dev client rebuilt — the same rebuild
+      brings Phases 6–7's modules): database check 12/12 before and after;
+      export, share to Drive, compare the JSON with SQL on a pulled copy of
+      the database; restore into the same database (nothing moves); restore
+      into a fresh install **on an emulator, never by clearing his phone**,
+      every table and counter compared; the Excel file opened on a computer
+      and on the phone (layout, running Solde, a changed cell recomputes);
+      every table compared before / after. *Not done: this phase was built
+      in a cloud session with no USB access to the phone* — the steps are in
+      `docs/superpowers/plans/2026-09-28-phase8-sauvegarde.md`, Task 7.
 - ~~Legacy importer for the two files in `reference/`~~ — dropped
   (decision R2): the farmer restarts fresh each season, nothing to import.
 
