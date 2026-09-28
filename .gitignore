@@ -6,3 +6,7 @@ Thumbs.db
 
 # Agent scratch
 .superpowers/
+
+# Stray duplicate scaffold from initial GitHub repo creation (empty, same
+# remote as this repo) — harmless but not part of the project.
+/Farm Manager/
