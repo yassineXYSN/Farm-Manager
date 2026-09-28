@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 
@@ -19,6 +20,7 @@ import { statsStyles as styles } from './styles';
 
 /** One caisse at a time: its solde, where its money went by rubrique, month by month. */
 export function CaissesStats({ caisseIdInitial }: { caisseIdInitial?: number }) {
+  const navigation = useNavigation();
   const resume = useResumeCaisses();
   const [choisie, setChoisie] = useState(caisseIdInitial);
   const caisses = resume.data?.caisses ?? [];
@@ -48,7 +50,12 @@ export function CaissesStats({ caisseIdInitial }: { caisseIdInitial?: number }) 
       {error ? <ErrorText message={errorMessage(error)} /> : null}
       {caisses.length === 0 ? (
         error ? null : (
-          <EmptyState icon="cash-register" title="Aucune caisse" message="Créez une caisse pour voir ses statistiques." />
+          <EmptyState
+            icon="cash-register"
+            title="Aucune caisse"
+            message="Créez une caisse pour voir ses statistiques."
+            action={{ label: 'Créer une caisse', onPress: () => navigation.navigate('CaisseForm', {}) }}
+          />
         )
       ) : (
         <>

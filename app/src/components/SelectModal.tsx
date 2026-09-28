@@ -32,10 +32,12 @@ interface Props {
   onClose: () => void;
   /** Extra content under the list, e.g. an inline "new rubrique" field. */
   footer?: ReactNode;
+  /** Shown instead of an empty list. */
+  emptyText?: string;
 }
 
 /** A bottom sheet listing choices (a picker) or actions (a menu). */
-export function SelectModal({ visible, title, options, selectedKey, onSelect, onClose, footer }: Props) {
+export function SelectModal({ visible, title, options, selectedKey, onSelect, onClose, footer, emptyText }: Props) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
@@ -51,6 +53,7 @@ export function SelectModal({ visible, title, options, selectedKey, onSelect, on
             keyExtractor={(option) => option.key}
             keyboardShouldPersistTaps="handled"
             ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ListEmptyComponent={emptyText ? <Text style={styles.empty}>{emptyText}</Text> : null}
             renderItem={({ item }) => {
               const selected = item.key === selectedKey;
               return (
@@ -112,6 +115,7 @@ const styles = StyleSheet.create({
   label: { fontSize: fontSize.body, color: colors.text },
   selectedLabel: { fontWeight: '700', color: colors.primary },
   sublabel: { fontSize: fontSize.label, color: colors.textMuted },
+  empty: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24, paddingVertical: spacing.sm },
   danger: { color: colors.danger, fontWeight: '600' },
   cancel: {
     minHeight: minTouchSize,

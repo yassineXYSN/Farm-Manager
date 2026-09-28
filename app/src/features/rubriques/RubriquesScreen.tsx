@@ -6,6 +6,7 @@ import { BigButton } from '../../components/BigButton';
 import { ScreenFooter } from '../../components/ScreenFooter';
 import { confirmDestructive } from '../../components/confirm';
 import { EmptyState } from '../../components/EmptyState';
+import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { SelectModal } from '../../components/SelectModal';
@@ -128,12 +129,28 @@ export function RubriquesScreen() {
         data={all}
         keyExtractor={(rubrique) => String(rubrique.id)}
         ListHeaderComponent={
-          <Text style={styles.intro}>
-            Touchez une rubrique pour la renommer, la fusionner avec une autre ou la supprimer. Les opérations ne sont
-            jamais supprimées avec une rubrique.
-          </Text>
+          <>
+            <Text style={styles.intro}>
+              Touchez une rubrique pour la renommer, la fusionner avec une autre ou la supprimer. Les opérations ne sont
+              jamais supprimées avec une rubrique.
+            </Text>
+            {rubriques.isError ? (
+              <View style={styles.error}>
+                <ErrorText message={errorMessage(rubriques.error)} />
+              </View>
+            ) : null}
+          </>
         }
-        ListEmptyComponent={<EmptyState icon="tag-off-outline" title="Aucune rubrique" />}
+        // An empty state under a loading error would claim there is nothing.
+        ListEmptyComponent={
+          rubriques.isError ? null : (
+            <EmptyState
+              icon="tag-off-outline"
+              title="Aucune rubrique"
+              message="Ajoutez-en une avec « Nouvelle rubrique », par exemple Mazout ou Manœuvre."
+            />
+          )
+        }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item }) => (
           <Pressable
@@ -182,6 +199,7 @@ export function RubriquesScreen() {
         options={all
           .filter((rubrique) => rubrique.id !== selected?.id)
           .map((rubrique) => ({ key: String(rubrique.id), label: rubrique.nom, sublabel: usageLabel(rubrique.nbOperations) }))}
+        emptyText="Aucune autre rubrique. Créez-en une avec « Nouvelle rubrique », puis fusionnez."
         onSelect={onMergeInto}
         onClose={close}
       />
@@ -216,6 +234,7 @@ export function RubriquesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   intro: { fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21, padding: spacing.md },
+  error: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

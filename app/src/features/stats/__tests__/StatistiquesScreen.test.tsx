@@ -67,9 +67,13 @@ describe('on an empty database', () => {
   it('says there is nothing yet in each view, instead of drawing empty charts', async () => {
     await renderScreen();
     expect(await screen.findByText('Aucune caisse')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Créer une caisse'));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('CaisseForm', {});
 
     await fireEvent.press(screen.getByText('Ventes'));
     expect(await screen.findByText('Aucun site de vente')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Créer un site'));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('SiteForm', {});
     expect(screen.getByText('Personne ne nous doit rien.')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Appro.'));

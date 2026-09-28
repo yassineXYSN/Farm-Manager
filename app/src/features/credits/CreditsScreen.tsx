@@ -44,7 +44,6 @@ export function CreditsScreen() {
     return <Loading />;
   }
   const error = credits.error ?? ouverts.error;
-  const filtered = cote !== 'tout' || soldes;
 
   return (
     <View style={styles.screen}>
@@ -70,12 +69,20 @@ export function CreditsScreen() {
         }
         // An empty state under a loading error would claim there is nothing.
         ListEmptyComponent={
-          error ? null : filtered ? (
-            <EmptyState icon="handshake-outline" title="Aucun crédit" message="Rien à afficher avec ce choix." />
+          error ? null : cote !== 'tout' ? (
+            <EmptyState
+              icon="handshake-outline"
+              title="Aucun crédit avec ce choix"
+              message={
+                soldes
+                  ? 'Choisissez « Tout » pour voir l’autre côté.'
+                  : 'Choisissez « Tout » pour voir l’autre côté, ou « Afficher les soldés » pour les crédits déjà payés.'
+              }
+            />
           ) : (
             <EmptyState
               icon="handshake-outline"
-              title="Aucun crédit en cours"
+              title={soldes ? 'Aucun crédit' : 'Aucun crédit en cours'}
               message="Les ventes et achats à crédit apparaissent ici. Ajoutez une autre dette avec « Nouveau crédit »."
             />
           )

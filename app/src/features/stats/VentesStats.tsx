@@ -80,7 +80,12 @@ export function VentesStats({ siteIdInitial }: { siteIdInitial?: number }) {
           </Carte>
         </>
       ) : error ? null : (
-        <EmptyState icon="fruit-grapes-outline" title="Aucun site de vente" message="Créez un site pour voir ses ventes." />
+        <EmptyState
+          icon="fruit-grapes-outline"
+          title="Aucun site de vente"
+          message="Créez un site pour voir ses ventes."
+          action={{ label: 'Créer un site', onPress: () => navigation.navigate('SiteForm', {}) }}
+        />
       )}
       {debiteurs.data ? (
         <Carte titre="Qui nous doit le plus" sousTitre="Ventes à crédit et autres crédits « On nous doit » : ce qui reste à payer.">

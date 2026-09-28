@@ -134,7 +134,11 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
         ListHeaderComponent={header}
         ListEmptyComponent={
           filtering ? (
-            <EmptyState icon="filter-remove-outline" title="Aucune opération pour ce filtre" />
+            <EmptyState
+              icon="filter-remove-outline"
+              title="Aucune opération pour ce filtre"
+              message="Changez de rubrique ou de dates, ou touchez « Effacer » pour tout revoir."
+            />
           ) : (
             <EmptyState
               icon="format-list-bulleted"
