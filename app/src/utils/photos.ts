@@ -72,3 +72,17 @@ export function deletePhotos(uris: string[]): void {
     }
   }
 }
+
+/**
+ * Whether an entry's photo or document is on this phone. After a restore on
+ * another phone (Phase 8) the entry keeps its reference, but backups carry
+ * no photos. In doubt (a URI the file system cannot read), true: never hide
+ * a photo that is there.
+ */
+export function documentPresent(uri: string): boolean {
+  try {
+    return new File(uri).exists;
+  } catch {
+    return true;
+  }
+}

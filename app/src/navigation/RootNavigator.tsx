@@ -8,6 +8,7 @@ import { CreditDetailScreen } from '../features/credits/CreditDetailScreen';
 import { CreditFormScreen } from '../features/credits/CreditFormScreen';
 import { PaiementFormScreen } from '../features/credits/PaiementFormScreen';
 import { RubriquesScreen } from '../features/rubriques/RubriquesScreen';
+import { RestaurationScreen } from '../features/sauvegarde/RestaurationScreen';
 import { ParametresScreen } from '../features/settings/ParametresScreen';
 import { SiteDetailScreen } from '../features/ventes/SiteDetailScreen';
 import { SiteFormScreen } from '../features/ventes/SiteFormScreen';
@@ -32,6 +33,7 @@ export function RootNavigator() {
         getComponent={() => require('../features/stats/StatistiquesScreen').StatistiquesScreen}
       />
       <Stack.Screen name="Parametres" component={ParametresScreen} options={{ title: 'Paramètres' }} />
+      <Stack.Screen name="Restauration" component={RestaurationScreen} options={{ title: 'Restaurer une sauvegarde' }} />
       {/* The caisse's name replaces this title once loaded. */}
       <Stack.Screen name="CaisseDetail" component={CaisseDetailScreen} options={{ title: 'Caisse' }} />
       <Stack.Screen

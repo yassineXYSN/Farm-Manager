@@ -20,6 +20,7 @@ jest.mock('../../scan/scanner', () => ({ scannerDocument: jest.fn() }));
 jest.mock('../../scan/texte', () => ({ lireTexte: jest.fn() }));
 jest.mock('../../../utils/pdf', () => ({ choisirPdf: jest.fn(), pagesDuPdf: jest.fn() }));
 jest.mock('../../../utils/photos', () => ({
+  documentPresent: () => true,
   pickPhoto: jest.fn(),
   persistPhoto: jest.fn(async (uri: string) => `file:///docs/photos/${uri.split('/').pop()}`),
   deletePhotos: jest.fn(),

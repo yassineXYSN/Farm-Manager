@@ -1,0 +1,82 @@
+import { formatDateFr, todayIso } from '../../utils/dates';
+
+// The names of the files this feature writes, and what they say to the
+// farmer. Pure: the file system itself is in stockage.ts.
+
+const SAUVEGARDE = /^ferme-backup-(\d{4}-\d{2}-\d{2})\.json$/;
+const COPIE = /^ferme-avant-restauration-(\d{4}-\d{2}-\d{2})-(\d{2}h\d{2})\.json$/;
+
+/** How many of each are kept on the phone; older ones are deleted when a new one is written. */
+const GARDER = { sauvegarde: 10, copie: 5 };
+
+const pad = (value: number) => value.toString().padStart(2, '0');
+
+/** "ferme-backup-2026-09-28.json": the name the brief gives it. */
+export const nomSauvegarde = (aujourdhui: string) => `ferme-backup-${aujourdhui}.json`;
+
+/** The copy of the phone's data written just before a restore replaces it. */
+export const nomCopieAvantRestauration = (maintenant: Date) =>
+  `ferme-avant-restauration-${todayIso(maintenant)}-${pad(maintenant.getHours())}h${pad(maintenant.getMinutes())}.json`;
+
+/** "caisses-2026-09-28.xlsx" for every caisse, "caisse-Vigne-2026-09-28.xlsx" for one. */
+export function nomExcel(caisse: string | null, aujourdhui: string): string {
+  if (caisse === null) {
+    return `caisses-${aujourdhui}.xlsx`;
+  }
+  const propre = caisse
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40);
+  return propre ? `caisse-${propre}-${aujourdhui}.xlsx` : `caisse-${aujourdhui}.xlsx`;
+}
+
+export interface DescriptionFichier {
+  type: 'sauvegarde' | 'copie';
+  libelle: string;
+  /** Sorts newest last: a backup counts as the end of its day. */
+  tri: string;
+}
+
+/** What a file of the backups folder is, or null for anything else. */
+export function decrireFichier(nom: string): DescriptionFichier | null {
+  const sauvegarde = SAUVEGARDE.exec(nom);
+  if (sauvegarde) {
+    return { type: 'sauvegarde', libelle: `Sauvegarde du ${formatDateFr(sauvegarde[1])}`, tri: `${sauvegarde[1]} 99h99` };
+  }
+  const copie = COPIE.exec(nom);
+  if (copie) {
+    return {
+      type: 'copie',
+      libelle: `Copie avant restauration du ${formatDateFr(copie[1])} à ${copie[2]}`,
+      tri: `${copie[1]} ${copie[2]}`,
+    };
+  }
+  return null;
+}
+
+/** The backups and copies beyond the 10 and 5 latest; never a file this app did not name. */
+export function fichiersASupprimer(noms: string[]): string[] {
+  const supprimer: string[] = [];
+  for (const type of ['sauvegarde', 'copie'] as const) {
+    const miens = noms
+      .map((nom) => ({ nom, description: decrireFichier(nom) }))
+      .filter((fichier) => fichier.description?.type === type)
+      .sort((a, b) => (b.description?.tri ?? '').localeCompare(a.description?.tri ?? ''));
+    supprimer.push(...miens.slice(GARDER[type]).map((fichier) => fichier.nom));
+  }
+  return supprimer;
+}
+
+/** 412000 → "402 Ko". */
+export function formatTaille(octets: number): string {
+  if (octets < 1024) {
+    return `${octets} octets`;
+  }
+  if (octets < 1024 * 1024) {
+    return `${Math.round(octets / 1024)} Ko`;
+  }
+  return `${(octets / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
+}

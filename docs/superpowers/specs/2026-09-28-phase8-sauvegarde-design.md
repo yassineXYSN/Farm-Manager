@@ -175,7 +175,7 @@ better-sqlite3 in Jest.
 
 All text in French, same theme and components.
 
-1. **Paramètres** — two new cards above "Base de données":
+1. **Paramètres** — two new cards at the top, before the rubriques (his only copy is on this phone until he exports it):
    - **Sauvegarde**: "Toutes vos données sont uniquement sur ce téléphone.
      Faites une sauvegarde régulièrement et envoyez-la ailleurs (Drive,
      WhatsApp, e-mail…) : si le téléphone est perdu, c'est elle qui permet de

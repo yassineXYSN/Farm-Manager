@@ -22,6 +22,8 @@ export type RootStackParamList = {
   /** Opened on a view, and on a caisse or a site within it; nothing = the caisses. */
   Statistiques: { vue?: VueStats; caisseId?: number; siteId?: number } | undefined;
   Parametres: undefined;
+  /** Paramètres → pick a backup, preview it, replace the phone's data with it. */
+  Restauration: undefined;
   CaisseDetail: { caisseId: number };
   /** No caisseId = a new caisse. */
   CaisseForm: { caisseId?: number };

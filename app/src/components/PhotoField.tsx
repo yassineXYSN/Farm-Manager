@@ -1,12 +1,12 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '../theme';
 import { estPdf } from '../utils/documents';
 import { errorMessage } from '../utils/errors';
 import { pagesDuPdf } from '../utils/pdf';
-import { pickPhoto } from '../utils/photos';
+import { documentPresent, pickPhoto } from '../utils/photos';
 import { Chip } from './Chip';
 import { DocumentViewer } from './DocumentViewer';
 
@@ -33,6 +33,8 @@ export function PhotoField({ label, value, onChange, apercus }: Props) {
   const [pdfPages, setPdfPages] = useState<{ uri: string; pages: string[] } | null>(null);
   const [pdfError, setPdfError] = useState<string>();
   const pdf = value !== null && estPdf(value);
+  // A backup carries no photos: restored on another phone, the entry keeps a reference to a file not here.
+  const absent = useMemo(() => value !== null && !documentPresent(value), [value]);
   const pages = !value ? [] : !pdf ? [value] : apercus?.length ? apercus : pdfPages?.uri === value ? pdfPages.pages : [];
 
   const take = async (source: 'camera' | 'galerie') => {
@@ -58,7 +60,15 @@ export function PhotoField({ label, value, onChange, apercus }: Props) {
   return (
     <View style={styles.group}>
       <Text style={styles.label}>{label}</Text>
-      {value ? (
+      {value && absent ? (
+        <View style={styles.photoRow}>
+          <View style={[styles.thumbnail, styles.pdfTile]} accessibilityLabel={pdf ? 'Document absent de ce téléphone' : 'Photo absente de ce téléphone'}>
+            <MaterialCommunityIcons name="image-off-outline" size={40} color={colors.textMuted} />
+            <Text style={styles.pdfLabel}>{pdf ? 'Document absent de ce téléphone' : 'Photo absente de ce téléphone'}</Text>
+          </View>
+          <Chip icon="close" label={pdf ? 'Retirer le document' : 'Retirer la photo'} onPress={() => onChange(null)} />
+        </View>
+      ) : value ? (
         <View style={styles.photoRow}>
           <Pressable
             onPress={open}

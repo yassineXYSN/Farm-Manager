@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
 import { colors, fontSize, radius, spacing } from '../../theme';
+import { ExcelCard } from '../sauvegarde/ExcelCard';
+import { SauvegardeCard } from '../sauvegarde/SauvegardeCard';
 import { RappelsCard } from './RappelsCard';
 import { useDatabaseCheck } from './useDatabaseCheck';
 
@@ -12,6 +14,9 @@ export function ParametresScreen() {
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      {/* First: the only copy of his data is on this phone until he exports it. */}
+      <SauvegardeCard />
+      <ExcelCard />
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Rubriques</Text>
         <Text style={styles.muted}>Renommez, fusionnez ou supprimez les rubriques des caisses.</Text>

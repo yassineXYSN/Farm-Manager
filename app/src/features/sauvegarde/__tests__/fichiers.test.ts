@@ -1,0 +1,68 @@
+import {
+  decrireFichier,
+  fichiersASupprimer,
+  formatTaille,
+  nomCopieAvantRestauration,
+  nomExcel,
+  nomSauvegarde,
+} from '../fichiers';
+
+describe('file names', () => {
+  it('names a backup after the day, as the brief asks', () => {
+    expect(nomSauvegarde('2026-09-28')).toBe('ferme-backup-2026-09-28.json');
+  });
+
+  it('names the copy kept before a restore after the minute, on the phone’s clock', () => {
+    expect(nomCopieAvantRestauration(new Date(2026, 8, 28, 15, 2))).toBe('ferme-avant-restauration-2026-09-28-15h02.json');
+  });
+
+  it('names an Excel export after what it holds', () => {
+    expect(nomExcel(null, '2026-09-28')).toBe('caisses-2026-09-28.xlsx');
+    expect(nomExcel('Vigne', '2026-09-28')).toBe('caisse-Vigne-2026-09-28.xlsx');
+    expect(nomExcel('Projet 2025/2026 : céréales', '2026-09-28')).toBe('caisse-Projet-2025-2026-céréales-2026-09-28.xlsx');
+    expect(nomExcel('???', '2026-09-28')).toBe('caisse-2026-09-28.xlsx');
+  });
+});
+
+describe('decrireFichier', () => {
+  it('says what a file is, in words', () => {
+    expect(decrireFichier('ferme-backup-2026-09-28.json')).toEqual({
+      type: 'sauvegarde',
+      libelle: 'Sauvegarde du 28/09/2026',
+      tri: '2026-09-28 99h99',
+    });
+    expect(decrireFichier('ferme-avant-restauration-2026-09-28-15h02.json')).toEqual({
+      type: 'copie',
+      libelle: 'Copie avant restauration du 28/09/2026 à 15h02',
+      tri: '2026-09-28 15h02',
+    });
+  });
+
+  it('ignores any other file', () => {
+    expect(decrireFichier('photo.jpg')).toBeNull();
+    expect(decrireFichier('ferme-backup-hier.json')).toBeNull();
+  });
+});
+
+describe('fichiersASupprimer', () => {
+  it('keeps the 10 latest backups and the 5 latest copies, never anything else', () => {
+    const sauvegardes = Array.from({ length: 12 }, (_, i) => `ferme-backup-2026-09-${String(i + 1).padStart(2, '0')}.json`);
+    const copies = Array.from({ length: 7 }, (_, i) => `ferme-avant-restauration-2026-09-28-1${i}h00.json`);
+    const noms = [...sauvegardes, ...copies, 'autre.txt'].reverse();
+    expect(fichiersASupprimer(noms).sort()).toEqual(
+      ['ferme-backup-2026-09-01.json', 'ferme-backup-2026-09-02.json', 'ferme-avant-restauration-2026-09-28-10h00.json', 'ferme-avant-restauration-2026-09-28-11h00.json'].sort(),
+    );
+  });
+
+  it('deletes nothing while there are few', () => {
+    expect(fichiersASupprimer(['ferme-backup-2026-09-28.json'])).toEqual([]);
+  });
+});
+
+describe('formatTaille', () => {
+  it('writes a size the French way', () => {
+    expect(formatTaille(850)).toBe('850 octets');
+    expect(formatTaille(412_000)).toBe('402 Ko');
+    expect(formatTaille(1_250_000)).toBe('1,2 Mo');
+  });
+});
