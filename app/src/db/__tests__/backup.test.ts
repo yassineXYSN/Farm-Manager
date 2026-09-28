@@ -237,10 +237,10 @@ describe('sauvegardeEnJson / lireJsonSauvegarde', () => {
   };
 
   it('refuses a file that is not a backup of this app', () => {
-    refuse('PK\u0003\u0004 not json', /pas une sauvegarde de Gestion Ferme/);
-    refuse('[1, 2]', /pas une sauvegarde de Gestion Ferme/);
-    refuse('{"nom": "Vigne"}', /pas une sauvegarde de Gestion Ferme/);
-    refuse('null', /pas une sauvegarde de Gestion Ferme/);
+    refuse('PK\u0003\u0004 not json', /pas une sauvegarde de Firemti/);
+    refuse('[1, 2]', /pas une sauvegarde de Firemti/);
+    refuse('{"nom": "Vigne"}', /pas une sauvegarde de Firemti/);
+    refuse('null', /pas une sauvegarde de Firemti/);
   });
 
   describe('a changed or damaged backup', () => {

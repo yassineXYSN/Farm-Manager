@@ -96,7 +96,7 @@ export function supprimerAnciennes(): void {
 }
 
 const tropGros = (taille: number) =>
-  new DomainError(`Ce fichier est trop gros pour être une sauvegarde de Gestion Ferme (${formatTaille(taille)}). Rien n'a été modifié.`);
+  new DomainError(`Ce fichier est trop gros pour être une sauvegarde de Firemti (${formatTaille(taille)}). Rien n'a été modifié.`);
 
 /** A file's text, refusing anything too big to be a backup (a video picked by mistake). */
 export async function lireFichier(uri: string): Promise<string> {

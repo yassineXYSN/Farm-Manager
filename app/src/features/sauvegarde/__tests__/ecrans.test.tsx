@@ -277,7 +277,7 @@ describe('Restaurer une sauvegarde', () => {
     await afficher(<RestaurationScreen />);
     await fireEvent.press(screen.getByText('Choisir un fichier…'));
 
-    expect(await screen.findByText("Ce fichier n'est pas une sauvegarde de Gestion Ferme. Rien n'a été modifié.")).toBeTruthy();
+    expect(await screen.findByText("Ce fichier n'est pas une sauvegarde de Firemti. Rien n'a été modifié.")).toBeTruthy();
     expect(screen.queryByText('Aperçu')).toBeNull();
     expect(await contenu(mockDb)).toEqual(avant);
   });

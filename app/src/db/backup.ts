@@ -12,6 +12,7 @@ import type { Db } from './types';
 // merge"), and only after the file went through a scratch database built by
 // the app's own migrations, where every constraint applies.
 
+// Kept after the rename to Firemti: every backup already made carries it.
 export const FORMAT_SAUVEGARDE = 'gestion-ferme-sauvegarde';
 /** The file's own layout. Raise it only for a change old apps cannot read. */
 export const VERSION_FORMAT = 1;
@@ -191,7 +192,7 @@ export function sauvegardeEnJson(sauvegarde: Sauvegarde): string {
 
 // --- Reading a file ---
 
-const PAS_UNE_SAUVEGARDE = "Ce fichier n'est pas une sauvegarde de Gestion Ferme.";
+const PAS_UNE_SAUVEGARDE = "Ce fichier n'est pas une sauvegarde de Firemti.";
 const RIEN_MODIFIE = "Rien n'a été modifié.";
 
 const abimee = (detail: string) =>
