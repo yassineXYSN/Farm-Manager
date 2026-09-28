@@ -1,0 +1,79 @@
+{
+ "source": "images (2).jpeg",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 1600,
+   "text": "INVOICE TEMPLATE\n‘s\nCOMPANY NAME\nINVOICE as\nDESCRIPTION PRICE QTY. TOTAL",
+   "blocks": [
+    {
+     "text": "INVOICE TEMPLATE",
+     "frame": {
+      "left": 610,
+      "top": 87,
+      "width": 382,
+      "height": 28
+     },
+     "lines": [
+      {
+       "text": "INVOICE TEMPLATE",
+       "frame": {
+        "left": 610,
+        "top": 87,
+        "width": 382,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "‘s\nCOMPANY NAME\nINVOICE as\nDESCRIPTION PRICE QTY. TOTAL",
+     "frame": {
+      "left": 440,
+      "top": 293,
+      "width": 720,
+      "height": 358
+     },
+     "lines": [
+      {
+       "text": "‘s",
+       "frame": {
+        "left": 1049,
+        "top": 293,
+        "width": 23,
+        "height": 27
+       }
+      },
+      {
+       "text": "COMPANY NAME",
+       "frame": {
+        "left": 961,
+        "top": 329,
+        "width": 199,
+        "height": 18
+       }
+      },
+      {
+       "text": "INVOICE as",
+       "frame": {
+        "left": 440,
+        "top": 350,
+        "width": 715,
+        "height": 66
+       }
+      },
+      {
+       "text": "DESCRIPTION PRICE QTY. TOTAL",
+       "frame": {
+        "left": 447,
+        "top": 612,
+        "width": 701,
+        "height": 39
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

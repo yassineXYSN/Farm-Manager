@@ -1,0 +1,389 @@
+{
+ "source": "images (1).png",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2260,
+   "text": "<P nz. com\nBIE To\n[Chent's company name]\n[Client's comparr address fine 1]\n[Cient’s comparry address né 2]\nDescription\nmy product\nmy service\n[Company name)\nInvoice # 356\non\n(Comparry address Ine 1}\n[Company address Ine 2]\nProne: [Prone]\nirvoKe Date: 03/01/2021\nQue Date: 03/16/2021\nUnit Price Subtotal\n300.00 2.100.00\n690.00 4,800.00\nSktotal: $6,990.00\nTAX(6 25%): $431.25\nTotal: $7,331.25\n(payment detais]\n(payment details]\n(payment detats]\n(payment étais]",
+   "blocks": [
+    {
+     "text": "<P nz. com",
+     "frame": {
+      "left": 114,
+      "top": 190,
+      "width": 385,
+      "height": 159
+     },
+     "lines": [
+      {
+       "text": "<P nz. com",
+       "frame": {
+        "left": 114,
+        "top": 190,
+        "width": 385,
+        "height": 159
+       }
+      }
+     ]
+    },
+    {
+     "text": "BIE To",
+     "frame": {
+      "left": 122,
+      "top": 478,
+      "width": 87,
+      "height": 25
+     },
+     "lines": [
+      {
+       "text": "BIE To",
+       "frame": {
+        "left": 122,
+        "top": 478,
+        "width": 87,
+        "height": 25
+       }
+      }
+     ]
+    },
+    {
+     "text": "[Chent's company name]\n[Client's comparr address fine 1]\n[Cient’s comparry address né 2]",
+     "frame": {
+      "left": 122,
+      "top": 513,
+      "width": 444,
+      "height": 101
+     },
+     "lines": [
+      {
+       "text": "[Chent's company name]",
+       "frame": {
+        "left": 122,
+        "top": 513,
+        "width": 371,
+        "height": 32
+       }
+      },
+      {
+       "text": "[Client's comparr address fine 1]",
+       "frame": {
+        "left": 122,
+        "top": 548,
+        "width": 444,
+        "height": 31
+       }
+      },
+      {
+       "text": "[Cient’s comparry address né 2]",
+       "frame": {
+        "left": 122,
+        "top": 584,
+        "width": 444,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Description",
+     "frame": {
+      "left": 122,
+      "top": 854,
+      "width": 172,
+      "height": 32
+     },
+     "lines": [
+      {
+       "text": "Description",
+       "frame": {
+        "left": 122,
+        "top": 854,
+        "width": 172,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "my product\nmy service",
+     "frame": {
+      "left": 122,
+      "top": 911,
+      "width": 152,
+      "height": 75
+     },
+     "lines": [
+      {
+       "text": "my product",
+       "frame": {
+        "left": 122,
+        "top": 911,
+        "width": 152,
+        "height": 30
+       }
+      },
+      {
+       "text": "my service",
+       "frame": {
+        "left": 122,
+        "top": 957,
+        "width": 144,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "[Company name)",
+     "frame": {
+      "left": 122,
+      "top": 1349,
+      "width": 254,
+      "height": 31
+     },
+     "lines": [
+      {
+       "text": "[Company name)",
+       "frame": {
+        "left": 122,
+        "top": 1349,
+        "width": 254,
+        "height": 31
+       }
+      }
+     ]
+    },
+    {
+     "text": "Invoice # 356",
+     "frame": {
+      "left": 649,
+      "top": 664,
+      "width": 303,
+      "height": 38
+     },
+     "lines": [
+      {
+       "text": "Invoice # 356",
+       "frame": {
+        "left": 649,
+        "top": 664,
+        "width": 303,
+        "height": 38
+       }
+      }
+     ]
+    },
+    {
+     "text": "on",
+     "frame": {
+      "left": 812,
+      "top": 910,
+      "width": 18,
+      "height": 72
+     },
+     "lines": [
+      {
+       "text": "on",
+       "frame": {
+        "left": 812,
+        "top": 910,
+        "width": 18,
+        "height": 72
+       }
+      }
+     ]
+    },
+    {
+     "text": "(Comparry address Ine 1}\n[Company address Ine 2]\nProne: [Prone]",
+     "frame": {
+      "left": 577,
+      "top": 1349,
+      "width": 342,
+      "height": 99
+     },
+     "lines": [
+      {
+       "text": "(Comparry address Ine 1}",
+       "frame": {
+        "left": 577,
+        "top": 1349,
+        "width": 342,
+        "height": 31
+       }
+      },
+      {
+       "text": "[Company address Ine 2]",
+       "frame": {
+        "left": 577,
+        "top": 1384,
+        "width": 342,
+        "height": 31
+       }
+      },
+      {
+       "text": "Prone: [Prone]",
+       "frame": {
+        "left": 578,
+        "top": 1420,
+        "width": 201,
+        "height": 28
+       }
+      }
+     ]
+    },
+    {
+     "text": "irvoKe Date: 03/01/2021\nQue Date: 03/16/2021",
+     "frame": {
+      "left": 1142,
+      "top": 514,
+      "width": 334,
+      "height": 61
+     },
+     "lines": [
+      {
+       "text": "irvoKe Date: 03/01/2021",
+       "frame": {
+        "left": 1142,
+        "top": 514,
+        "width": 334,
+        "height": 26
+       }
+      },
+      {
+       "text": "Que Date: 03/16/2021",
+       "frame": {
+        "left": 1182,
+        "top": 548,
+        "width": 294,
+        "height": 27
+       }
+      }
+     ]
+    },
+    {
+     "text": "Unit Price Subtotal\n300.00 2.100.00\n690.00 4,800.00",
+     "frame": {
+      "left": 1018,
+      "top": 854,
+      "width": 460,
+      "height": 128
+     },
+     "lines": [
+      {
+       "text": "Unit Price Subtotal",
+       "frame": {
+        "left": 1018,
+        "top": 854,
+        "width": 460,
+        "height": 26
+       }
+      },
+      {
+       "text": "300.00 2.100.00",
+       "frame": {
+        "left": 1073,
+        "top": 910,
+        "width": 405,
+        "height": 27
+       }
+      },
+      {
+       "text": "690.00 4,800.00",
+       "frame": {
+        "left": 1071,
+        "top": 956,
+        "width": 407,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "Sktotal: $6,990.00\nTAX(6 25%): $431.25\nTotal: $7,331.25",
+     "frame": {
+      "left": 1201,
+      "top": 1144,
+      "width": 285,
+      "height": 107
+     },
+     "lines": [
+      {
+       "text": "Sktotal: $6,990.00",
+       "frame": {
+        "left": 1221,
+        "top": 1144,
+        "width": 265,
+        "height": 27
+       }
+      },
+      {
+       "text": "TAX(6 25%): $431.25",
+       "frame": {
+        "left": 1201,
+        "top": 1183,
+        "width": 285,
+        "height": 27
+       }
+      },
+      {
+       "text": "Total: $7,331.25",
+       "frame": {
+        "left": 1239,
+        "top": 1222,
+        "width": 247,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "(payment detais]\n(payment details]\n(payment detats]\n(payment étais]",
+     "frame": {
+      "left": 1242,
+      "top": 1349,
+      "width": 236,
+      "height": 137
+     },
+     "lines": [
+      {
+       "text": "(payment detais]",
+       "frame": {
+        "left": 1242,
+        "top": 1349,
+        "width": 236,
+        "height": 31
+       }
+      },
+      {
+       "text": "(payment details]",
+       "frame": {
+        "left": 1242,
+        "top": 1384,
+        "width": 236,
+        "height": 31
+       }
+      },
+      {
+       "text": "(payment detats]",
+       "frame": {
+        "left": 1242,
+        "top": 1420,
+        "width": 236,
+        "height": 32
+       }
+      },
+      {
+       "text": "(payment étais]",
+       "frame": {
+        "left": 1242,
+        "top": 1455,
+        "width": 236,
+        "height": 31
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

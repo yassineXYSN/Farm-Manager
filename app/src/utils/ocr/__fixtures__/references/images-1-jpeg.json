@@ -1,0 +1,274 @@
+{
+ "source": "images (1).jpeg",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2263,
+   "text": "DANS BILL FROM: BILL TO:\n20 Hançul Company 123, Phil Donovan\nHANEUL Street, City, State One Stroct 23, 8\nREAL ESTATE CRN:P9327864 City, State\nINVOICE\nAmount due:\nSERVICE QNTY PRICE\nPisces is a zodiac constellation 12 sr\nAquarius means ‘the water-becrer” 18 $22\nArios is the first sign of the zodiac, 1 $30\nCancer constellation is visible in spring. 9 $90\nHydra is the biggest constellation. 7 $50\nCrux is the smallest constellation. 3 sis\nSirius is the brightest star. 10 $36\nSubtotal: $300\nTaxes: *16\nTotak $450\nPayment method: Bank transfer\nCONTACT: TERMS: Aquorius is © zodiac\nhanouicompany.com rehsronon Méris-prd je talagul\nà ‘ocentovion oO or. In\nhancuk@frocpik.com or Rs nome mocns in Late\n+00 000 00 000 “wotor boarar or “vassal boaror”",
+   "blocks": [
+    {
+     "text": "DANS BILL FROM: BILL TO:",
+     "frame": {
+      "left": 112,
+      "top": 221,
+      "width": 727,
+      "height": 66
+     },
+     "lines": [
+      {
+       "text": "DANS BILL FROM: BILL TO:",
+       "frame": {
+        "left": 112,
+        "top": 221,
+        "width": 727,
+        "height": 66
+       }
+      }
+     ]
+    },
+    {
+     "text": "20 Hançul Company 123, Phil Donovan\nHANEUL Street, City, State One Stroct 23, 8\nREAL ESTATE CRN:P9327864 City, State",
+     "frame": {
+      "left": 109,
+      "top": 260,
+      "width": 852,
+      "height": 115
+     },
+     "lines": [
+      {
+       "text": "20 Hançul Company 123, Phil Donovan",
+       "frame": {
+        "left": 142,
+        "top": 260,
+        "width": 776,
+        "height": 39
+       }
+      },
+      {
+       "text": "HANEUL Street, City, State One Stroct 23, 8",
+       "frame": {
+        "left": 113,
+        "top": 301,
+        "width": 848,
+        "height": 33
+       }
+      },
+      {
+       "text": "REAL ESTATE CRN:P9327864 City, State",
+       "frame": {
+        "left": 109,
+        "top": 329,
+        "width": 766,
+        "height": 46
+       }
+      }
+     ]
+    },
+    {
+     "text": "INVOICE",
+     "frame": {
+      "left": 953,
+      "top": 581,
+      "width": 519,
+      "height": 151
+     },
+     "lines": [
+      {
+       "text": "INVOICE",
+       "frame": {
+        "left": 953,
+        "top": 581,
+        "width": 519,
+        "height": 151
+       }
+      }
+     ]
+    },
+    {
+     "text": "Amount due:\nSERVICE QNTY PRICE\nPisces is a zodiac constellation 12 sr\nAquarius means ‘the water-becrer” 18 $22\nArios is the first sign of the zodiac, 1 $30\nCancer constellation is visible in spring. 9 $90\nHydra is the biggest constellation. 7 $50\nCrux is the smallest constellation. 3 sis\nSirius is the brightest star. 10 $36\nSubtotal: $300\nTaxes: *16\nTotak $450\nPayment method: Bank transfer\nCONTACT: TERMS: Aquorius is © zodiac\nhanouicompany.com rehsronon Méris-prd je talagul\nà ‘ocentovion oO or. In\nhancuk@frocpik.com or Rs nome mocns in Late",
+     "frame": {
+      "left": 98,
+      "top": 779,
+      "width": 1310,
+      "height": 1319
+     },
+     "lines": [
+      {
+       "text": "Amount due:",
+       "frame": {
+        "left": 954,
+        "top": 779,
+        "width": 187,
+        "height": 25
+       }
+      },
+      {
+       "text": "SERVICE QNTY PRICE",
+       "frame": {
+        "left": 274,
+        "top": 887,
+        "width": 1134,
+        "height": 42
+       }
+      },
+      {
+       "text": "Pisces is a zodiac constellation 12 sr",
+       "frame": {
+        "left": 274,
+        "top": 996,
+        "width": 1126,
+        "height": 25
+       }
+      },
+      {
+       "text": "Aquarius means ‘the water-becrer” 18 $22",
+       "frame": {
+        "left": 274,
+        "top": 1069,
+        "width": 1131,
+        "height": 33
+       }
+      },
+      {
+       "text": "Arios is the first sign of the zodiac, 1 $30",
+       "frame": {
+        "left": 274,
+        "top": 1142,
+        "width": 1132,
+        "height": 33
+       }
+      },
+      {
+       "text": "Cancer constellation is visible in spring. 9 $90",
+       "frame": {
+        "left": 274,
+        "top": 1214,
+        "width": 1132,
+        "height": 33
+       }
+      },
+      {
+       "text": "Hydra is the biggest constellation. 7 $50",
+       "frame": {
+        "left": 274,
+        "top": 1286,
+        "width": 1132,
+        "height": 33
+       }
+      },
+      {
+       "text": "Crux is the smallest constellation. 3 sis",
+       "frame": {
+        "left": 274,
+        "top": 1359,
+        "width": 1127,
+        "height": 26
+       }
+      },
+      {
+       "text": "Sirius is the brightest star. 10 $36",
+       "frame": {
+        "left": 274,
+        "top": 1428,
+        "width": 1132,
+        "height": 42
+       }
+      },
+      {
+       "text": "Subtotal: $300",
+       "frame": {
+        "left": 1098,
+        "top": 1552,
+        "width": 308,
+        "height": 39
+       }
+      },
+      {
+       "text": "Taxes: *16",
+       "frame": {
+        "left": 1102,
+        "top": 1588,
+        "width": 304,
+        "height": 37
+       }
+      },
+      {
+       "text": "Totak $450",
+       "frame": {
+        "left": 1102,
+        "top": 1623,
+        "width": 304,
+        "height": 38
+       }
+      },
+      {
+       "text": "Payment method: Bank transfer",
+       "frame": {
+        "left": 99,
+        "top": 1868,
+        "width": 517,
+        "height": 36
+       }
+      },
+      {
+       "text": "CONTACT: TERMS: Aquorius is © zodiac",
+       "frame": {
+        "left": 101,
+        "top": 1981,
+        "width": 791,
+        "height": 26
+       }
+      },
+      {
+       "text": "hanouicompany.com rehsronon Méris-prd je talagul",
+       "frame": {
+        "left": 102,
+        "top": 2008,
+        "width": 843,
+        "height": 57
+       }
+      },
+      {
+       "text": "à ‘ocentovion oO or. In",
+       "frame": {
+        "left": 315,
+        "top": 2045,
+        "width": 565,
+        "height": 16
+       }
+      },
+      {
+       "text": "hancuk@frocpik.com or Rs nome mocns in Late",
+       "frame": {
+        "left": 98,
+        "top": 2049,
+        "width": 861,
+        "height": 49
+       }
+      }
+     ]
+    },
+    {
+     "text": "+00 000 00 000 “wotor boarar or “vassal boaror”",
+     "frame": {
+      "left": 101,
+      "top": 2091,
+      "width": 853,
+      "height": 26
+     },
+     "lines": [
+      {
+       "text": "+00 000 00 000 “wotor boarar or “vassal boaror”",
+       "frame": {
+        "left": 101,
+        "top": 2091,
+        "width": 853,
+        "height": 26
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "source": "images (5).png",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2274,
+   "text": "Que RECEIPT\nSTAR BUILDERS BILL TO\nLom\nMate ai checks payable to STAR ELALOEE\nThonk you for y cer butineosst",
+   "blocks": [
+    {
+     "text": "Que RECEIPT",
+     "frame": {
+      "left": 329,
+      "top": 428,
+      "width": 927,
+      "height": 124
+     },
+     "lines": [
+      {
+       "text": "Que RECEIPT",
+       "frame": {
+        "left": 329,
+        "top": 428,
+        "width": 927,
+        "height": 124
+       }
+      }
+     ]
+    },
+    {
+     "text": "STAR BUILDERS BILL TO",
+     "frame": {
+      "left": 333,
+      "top": 615,
+      "width": 653,
+      "height": 30
+     },
+     "lines": [
+      {
+       "text": "STAR BUILDERS BILL TO",
+       "frame": {
+        "left": 333,
+        "top": 615,
+        "width": 653,
+        "height": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Lom",
+     "frame": {
+      "left": 1172,
+      "top": 1566,
+      "width": 93,
+      "height": 18
+     },
+     "lines": [
+      {
+       "text": "Lom",
+       "frame": {
+        "left": 1172,
+        "top": 1566,
+        "width": 93,
+        "height": 18
+       }
+      }
+     ]
+    },
+    {
+     "text": "Mate ai checks payable to STAR ELALOEE",
+     "frame": {
+      "left": 541,
+      "top": 1783,
+      "width": 500,
+      "height": 32
+     },
+     "lines": [
+      {
+       "text": "Mate ai checks payable to STAR ELALOEE",
+       "frame": {
+        "left": 541,
+        "top": 1783,
+        "width": 500,
+        "height": 32
+       }
+      }
+     ]
+    },
+    {
+     "text": "Thonk you for y cer butineosst",
+     "frame": {
+      "left": 630,
+      "top": 1838,
+      "width": 342,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "Thonk you for y cer butineosst",
+       "frame": {
+        "left": 630,
+        "top": 1838,
+        "width": 342,
+        "height": 23
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

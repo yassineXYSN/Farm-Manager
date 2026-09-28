@@ -1,0 +1,50 @@
+{
+ "source": "images (3).png",
+ "pages": [
+  {
+   "width": 1600,
+   "height": 2082,
+   "text": "Dreammse Reality\n7300 Arped Moropols | Greanretsercalty com\n(123) 907 6549 | £(12%) 007-2642 | iéo@érenrmeserselty com",
+   "blocks": [
+    {
+     "text": "Dreammse Reality\n7300 Arped Moropols | Greanretsercalty com\n(123) 907 6549 | £(12%) 007-2642 | iéo@érenrmeserselty com",
+     "frame": {
+      "left": 161,
+      "top": 1779,
+      "width": 723,
+      "height": 108
+     },
+     "lines": [
+      {
+       "text": "Dreammse Reality",
+       "frame": {
+        "left": 161,
+        "top": 1779,
+        "width": 255,
+        "height": 34
+       }
+      },
+      {
+       "text": "7300 Arped Moropols | Greanretsercalty com",
+       "frame": {
+        "left": 162,
+        "top": 1819,
+        "width": 531,
+        "height": 35
+       }
+      },
+      {
+       "text": "(123) 907 6549 | £(12%) 007-2642 | iéo@érenrmeserselty com",
+       "frame": {
+        "left": 164,
+        "top": 1852,
+        "width": 720,
+        "height": 35
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

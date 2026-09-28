@@ -1,0 +1,929 @@
+{
+ "source": "invoice_51109301.pdf",
+ "pages": [
+  {
+   "width": 2000,
+   "height": 2829,
+   "text": "Invoice no: 51109301\nDate of issue: 03/07/2023\nSeller:\nTechVision Distributors Pvt Lid\nPlot 14, MIDC Industrial Area, Andheri East\nMumbai, Maharashtra - 400093\nTax Id: 27AABCT1234F1Z5\nGSTIN: 27AABCT1234F1Z5\nITEMS\nNo. Description Qty\n1. Garmin Fenix 7 Solar Multisport GPS 9.00\n2. Apple Watch Series 9 GPS 45mm 8.00\nMidnight\n3. Xiaomi 14 Pro 512GB White 8.00\nSUMMARY\nVAT %\n10%\nTotal\nClient:\nRaj Electronics Pvt Ltd\n42 MG\nRoad\nBengaluru, Karnataka - 560001\nTax Id:\nUM\npcs\npes\npcs\nINR\n901-95-4704\nNet Price\n74,120.00\n52,083.00\n74,154.00\nNet Worth\n1,676,976.00\n1,676,976.00\nNet Worth\n667,080.00\n416,664.00\n593,232.00\nVAT\n167,697.60\nINR\n167,697.60\nVAT % Gross\nWorth\n10% 733,788.00\n10% 458,330.40\n10% 652,555.20\nGross Worth\n1,844,673.60\nINR 1,844,673.60",
+   "blocks": [
+    {
+     "text": "Invoice no: 51109301\nDate of issue: 03/07/2023",
+     "frame": {
+      "left": 213,
+      "top": 222,
+      "width": 556,
+      "height": 86
+     },
+     "lines": [
+      {
+       "text": "Invoice no: 51109301",
+       "frame": {
+        "left": 213,
+        "top": 222,
+        "width": 427,
+        "height": 33
+       }
+      },
+      {
+       "text": "Date of issue: 03/07/2023",
+       "frame": {
+        "left": 241,
+        "top": 285,
+        "width": 528,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Seller:",
+     "frame": {
+      "left": 192,
+      "top": 405,
+      "width": 89,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "Seller:",
+       "frame": {
+        "left": 192,
+        "top": 405,
+        "width": 89,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "TechVision Distributors Pvt Lid\nPlot 14, MIDC Industrial Area, Andheri East\nMumbai, Maharashtra - 400093",
+     "frame": {
+      "left": 191,
+      "top": 468,
+      "width": 580,
+      "height": 113
+     },
+     "lines": [
+      {
+       "text": "TechVision Distributors Pvt Lid",
+       "frame": {
+        "left": 191,
+        "top": 468,
+        "width": 411,
+        "height": 23
+       }
+      },
+      {
+       "text": "Plot 14, MIDC Industrial Area, Andheri East",
+       "frame": {
+        "left": 193,
+        "top": 511,
+        "width": 578,
+        "height": 26
+       }
+      },
+      {
+       "text": "Mumbai, Maharashtra - 400093",
+       "frame": {
+        "left": 193,
+        "top": 555,
+        "width": 418,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "Tax Id: 27AABCT1234F1Z5\nGSTIN: 27AABCT1234F1Z5",
+     "frame": {
+      "left": 191,
+      "top": 627,
+      "width": 380,
+      "height": 67
+     },
+     "lines": [
+      {
+       "text": "Tax Id: 27AABCT1234F1Z5",
+       "frame": {
+        "left": 191,
+        "top": 627,
+        "width": 372,
+        "height": 23
+       }
+      },
+      {
+       "text": "GSTIN: 27AABCT1234F1Z5",
+       "frame": {
+        "left": 192,
+        "top": 671,
+        "width": 379,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "ITEMS\nNo. Description Qty\n1. Garmin Fenix 7 Solar Multisport GPS 9.00\n2. Apple Watch Series 9 GPS 45mm 8.00",
+     "frame": {
+      "left": 213,
+      "top": 811,
+      "width": 754,
+      "height": 250
+     },
+     "lines": [
+      {
+       "text": "ITEMS",
+       "frame": {
+        "left": 213,
+        "top": 811,
+        "width": 99,
+        "height": 26
+       }
+      },
+      {
+       "text": "No. Description Qty",
+       "frame": {
+        "left": 253,
+        "top": 873,
+        "width": 714,
+        "height": 35
+       }
+      },
+      {
+       "text": "1. Garmin Fenix 7 Solar Multisport GPS 9.00",
+       "frame": {
+        "left": 254,
+        "top": 971,
+        "width": 712,
+        "height": 26
+       }
+      },
+      {
+       "text": "2. Apple Watch Series 9 GPS 45mm 8.00",
+       "frame": {
+        "left": 252,
+        "top": 1035,
+        "width": 714,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "Midnight\n3. Xiaomi 14 Pro 512GB White 8.00\nSUMMARY",
+     "frame": {
+      "left": 212,
+      "top": 1072,
+      "width": 754,
+      "height": 238
+     },
+     "lines": [
+      {
+       "text": "Midnight",
+       "frame": {
+        "left": 349,
+        "top": 1072,
+        "width": 99,
+        "height": 26
+       }
+      },
+      {
+       "text": "3. Xiaomi 14 Pro 512GB White 8.00",
+       "frame": {
+        "left": 252,
+        "top": 1135,
+        "width": 714,
+        "height": 21
+       }
+      },
+      {
+       "text": "SUMMARY",
+       "frame": {
+        "left": 212,
+        "top": 1284,
+        "width": 171,
+        "height": 26
+       }
+      }
+     ]
+    },
+    {
+     "text": "VAT %\n10%",
+     "frame": {
+      "left": 883,
+      "top": 1349,
+      "width": 84,
+      "height": 82
+     },
+     "lines": [
+      {
+       "text": "VAT %",
+       "frame": {
+        "left": 883,
+        "top": 1349,
+        "width": 84,
+        "height": 21
+       }
+      },
+      {
+       "text": "10%",
+       "frame": {
+        "left": 916,
+        "top": 1411,
+        "width": 51,
+        "height": 20
+       }
+      }
+     ]
+    },
+    {
+     "text": "Total",
+     "frame": {
+      "left": 252,
+      "top": 1492,
+      "width": 62,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Total",
+       "frame": {
+        "left": 252,
+        "top": 1492,
+        "width": 62,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "Client:",
+     "frame": {
+      "left": 1001,
+      "top": 405,
+      "width": 91,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "Client:",
+       "frame": {
+        "left": 1001,
+        "top": 405,
+        "width": 91,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Raj Electronics Pvt Ltd",
+     "frame": {
+      "left": 1003,
+      "top": 468,
+      "width": 300,
+      "height": 29
+     },
+     "lines": [
+      {
+       "text": "Raj Electronics Pvt Ltd",
+       "frame": {
+        "left": 1003,
+        "top": 468,
+        "width": 300,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "42 MG",
+     "frame": {
+      "left": 1001,
+      "top": 511,
+      "width": 87,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "42 MG",
+       "frame": {
+        "left": 1001,
+        "top": 511,
+        "width": 87,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Road",
+     "frame": {
+      "left": 1102,
+      "top": 511,
+      "width": 68,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "Road",
+       "frame": {
+        "left": 1102,
+        "top": 511,
+        "width": 68,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Bengaluru, Karnataka - 560001",
+     "frame": {
+      "left": 1002,
+      "top": 555,
+      "width": 412,
+      "height": 29
+     },
+     "lines": [
+      {
+       "text": "Bengaluru, Karnataka - 560001",
+       "frame": {
+        "left": 1002,
+        "top": 555,
+        "width": 412,
+        "height": 29
+       }
+      }
+     ]
+    },
+    {
+     "text": "Tax Id:",
+     "frame": {
+      "left": 1001,
+      "top": 627,
+      "width": 90,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "Tax Id:",
+       "frame": {
+        "left": 1001,
+        "top": 627,
+        "width": 90,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "UM",
+     "frame": {
+      "left": 996,
+      "top": 877,
+      "width": 39,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "UM",
+       "frame": {
+        "left": 996,
+        "top": 877,
+        "width": 39,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "pcs",
+     "frame": {
+      "left": 996,
+      "top": 976,
+      "width": 39,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "pcs",
+       "frame": {
+        "left": 996,
+        "top": 976,
+        "width": 39,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "pes",
+     "frame": {
+      "left": 996,
+      "top": 1040,
+      "width": 39,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "pes",
+       "frame": {
+        "left": 996,
+        "top": 1040,
+        "width": 39,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "pcs",
+     "frame": {
+      "left": 996,
+      "top": 1140,
+      "width": 39,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "pcs",
+       "frame": {
+        "left": 996,
+        "top": 1140,
+        "width": 39,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "INR",
+     "frame": {
+      "left": 1044,
+      "top": 1492,
+      "width": 44,
+      "height": 20
+     },
+     "lines": [
+      {
+       "text": "INR",
+       "frame": {
+        "left": 1044,
+        "top": 1492,
+        "width": 44,
+        "height": 20
+       }
+      }
+     ]
+    },
+    {
+     "text": "901-95-4704",
+     "frame": {
+      "left": 1102,
+      "top": 627,
+      "width": 169,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "901-95-4704",
+       "frame": {
+        "left": 1102,
+        "top": 627,
+        "width": 169,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net Price",
+     "frame": {
+      "left": 1158,
+      "top": 877,
+      "width": 114,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Net Price",
+       "frame": {
+        "left": 1158,
+        "top": 877,
+        "width": 114,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "74,120.00",
+     "frame": {
+      "left": 1154,
+      "top": 972,
+      "width": 117,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "74,120.00",
+       "frame": {
+        "left": 1154,
+        "top": 972,
+        "width": 117,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "52,083.00",
+     "frame": {
+      "left": 1154,
+      "top": 1036,
+      "width": 117,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "52,083.00",
+       "frame": {
+        "left": 1154,
+        "top": 1036,
+        "width": 117,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "74,154.00",
+     "frame": {
+      "left": 1154,
+      "top": 1136,
+      "width": 117,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "74,154.00",
+       "frame": {
+        "left": 1154,
+        "top": 1136,
+        "width": 117,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net Worth",
+     "frame": {
+      "left": 1127,
+      "top": 1349,
+      "width": 125,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Net Worth",
+       "frame": {
+        "left": 1127,
+        "top": 1349,
+        "width": 125,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "1,676,976.00",
+     "frame": {
+      "left": 1099,
+      "top": 1411,
+      "width": 153,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "1,676,976.00",
+       "frame": {
+        "left": 1099,
+        "top": 1411,
+        "width": 153,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "1,676,976.00",
+     "frame": {
+      "left": 1098,
+      "top": 1493,
+      "width": 154,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "1,676,976.00",
+       "frame": {
+        "left": 1098,
+        "top": 1493,
+        "width": 154,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Net Worth",
+     "frame": {
+      "left": 1336,
+      "top": 877,
+      "width": 125,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Net Worth",
+       "frame": {
+        "left": 1336,
+        "top": 877,
+        "width": 125,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "667,080.00",
+     "frame": {
+      "left": 1330,
+      "top": 972,
+      "width": 132,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "667,080.00",
+       "frame": {
+        "left": 1330,
+        "top": 972,
+        "width": 132,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "416,664.00",
+     "frame": {
+      "left": 1329,
+      "top": 1035,
+      "width": 133,
+      "height": 24
+     },
+     "lines": [
+      {
+       "text": "416,664.00",
+       "frame": {
+        "left": 1329,
+        "top": 1035,
+        "width": 133,
+        "height": 24
+       }
+      }
+     ]
+    },
+    {
+     "text": "593,232.00",
+     "frame": {
+      "left": 1330,
+      "top": 1136,
+      "width": 132,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "593,232.00",
+       "frame": {
+        "left": 1330,
+        "top": 1136,
+        "width": 132,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "VAT\n167,697.60",
+     "frame": {
+      "left": 1331,
+      "top": 1349,
+      "width": 132,
+      "height": 85
+     },
+     "lines": [
+      {
+       "text": "VAT",
+       "frame": {
+        "left": 1410,
+        "top": 1349,
+        "width": 53,
+        "height": 20
+       }
+      },
+      {
+       "text": "167,697.60",
+       "frame": {
+        "left": 1331,
+        "top": 1411,
+        "width": 131,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "INR\n167,697.60",
+     "frame": {
+      "left": 1330,
+      "top": 1474,
+      "width": 132,
+      "height": 61
+     },
+     "lines": [
+      {
+       "text": "INR",
+       "frame": {
+        "left": 1418,
+        "top": 1474,
+        "width": 44,
+        "height": 20
+       }
+      },
+      {
+       "text": "167,697.60",
+       "frame": {
+        "left": 1330,
+        "top": 1512,
+        "width": 132,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "VAT % Gross\nWorth",
+     "frame": {
+      "left": 1493,
+      "top": 877,
+      "width": 254,
+      "height": 54
+     },
+     "lines": [
+      {
+       "text": "VAT % Gross",
+       "frame": {
+        "left": 1493,
+        "top": 877,
+        "width": 254,
+        "height": 21
+       }
+      },
+      {
+       "text": "Worth",
+       "frame": {
+        "left": 1672,
+        "top": 910,
+        "width": 75,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "10% 733,788.00",
+     "frame": {
+      "left": 1526,
+      "top": 972,
+      "width": 221,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "10% 733,788.00",
+       "frame": {
+        "left": 1526,
+        "top": 972,
+        "width": 221,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "10% 458,330.40",
+     "frame": {
+      "left": 1526,
+      "top": 1035,
+      "width": 221,
+      "height": 24
+     },
+     "lines": [
+      {
+       "text": "10% 458,330.40",
+       "frame": {
+        "left": 1526,
+        "top": 1035,
+        "width": 221,
+        "height": 24
+       }
+      }
+     ]
+    },
+    {
+     "text": "10% 652,555.20",
+     "frame": {
+      "left": 1526,
+      "top": 1136,
+      "width": 221,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "10% 652,555.20",
+       "frame": {
+        "left": 1526,
+        "top": 1136,
+        "width": 221,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "Gross Worth",
+     "frame": {
+      "left": 1587,
+      "top": 1349,
+      "width": 160,
+      "height": 21
+     },
+     "lines": [
+      {
+       "text": "Gross Worth",
+       "frame": {
+        "left": 1587,
+        "top": 1349,
+        "width": 160,
+        "height": 21
+       }
+      }
+     ]
+    },
+    {
+     "text": "1,844,673.60",
+     "frame": {
+      "left": 1594,
+      "top": 1411,
+      "width": 153,
+      "height": 23
+     },
+     "lines": [
+      {
+       "text": "1,844,673.60",
+       "frame": {
+        "left": 1594,
+        "top": 1411,
+        "width": 153,
+        "height": 23
+       }
+      }
+     ]
+    },
+    {
+     "text": "INR 1,844,673.60",
+     "frame": {
+      "left": 1540,
+      "top": 1492,
+      "width": 207,
+      "height": 24
+     },
+     "lines": [
+      {
+       "text": "INR 1,844,673.60",
+       "frame": {
+        "left": 1540,
+        "top": 1492,
+        "width": 207,
+        "height": 24
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
