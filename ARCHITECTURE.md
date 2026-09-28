@@ -52,8 +52,11 @@ Yes, this is feasible with a solo/small build, in stages:
   PDFKit), then read like photos; the PDF itself is kept as the entry's
   document. PDFs over 15 Mo are refused. The PDF's own text layer is not
   used (every PDF goes through OCR, scanned or not).
-- **Charts:** `react-native-gifted-charts` or `victory-native` for the
-  statistics screens.
+- **Charts (R15, Phase 7):** `react-native-gifted-charts` (MIT), drawn with
+  `react-native-svg`, plus `expo-linear-gradient`, which its bar charts load
+  at import. Only `features/stats/MoisChart.tsx` imports it; the Statistiques
+  screen is loaded when first opened and each chart sits behind an error
+  boundary, so a dev client without these modules still runs the app.
 - **Notifications:** `expo-notifications` for local (on-device, no server)
   reminders on upcoming credit due dates (R8). The app keeps no notification
   ids: after any change it cancels all its scheduled reminders and schedules
@@ -87,6 +90,7 @@ gestion-ferme-app/
         ventes.ts              # sites, clients, ventes, site totals
         approvisionnement.ts   # fournisseurs, approvisionnements
         credits.ts             # credits linked to ventes/appro, repayments
+        stats.ts               # read-only sums for Statistiques and the Accueil (Phase 7)
         diagnostics.ts, selfTest.ts   # Paramètres → "Vérifier la base de données"
         backup.ts
       features/
@@ -95,7 +99,8 @@ gestion-ferme-app/
         approvisionnement/
         credits/
         scan/                  # scanner / OCR wrappers, lecture.ts pipeline, applyScan.ts, scan UI
-        stats/
+        stats/                 # Statistiques: three views, month chart (the only chart import), ranked bars
+        accueil/               # the dashboard and its quick-add buttons
         settings/
       navigation/
       components/              # shared UI (buttons, inputs, list rows...)
@@ -310,8 +315,12 @@ fixture set to add.
 
 ## Navigation / screens map
 
-- **Accueil (Dashboard):** solde per caisse, total créances (owed to us),
-  total dettes (owed by us), quick-add buttons.
+- **Accueil (Dashboard, Phase 7):** each caisse's solde and **Total caisses**
+  (open question 1), **Créances** · on nous doit and **Dettes** · nous devons
+  with how many are late, Total ventes / Total encaissé, Total achats — each
+  card opens its module, and each number comes from the function its module's
+  own screen uses; quick-add buttons (opération, vente, approvisionnement,
+  crédit); "Statistiques". No chart.
 - **Caisses:** list → detail (transactions list with running solde, filter by
   rubrique/date, add/edit transaction).
 - **Ventes:** list of sites → detail (daily sales, credit given, running
@@ -320,7 +329,13 @@ fixture set to add.
   detail/edit; "Scanner une facture" entry point.
 - **Crédits:** unified list of open credits (client + fournisseur), filter by
   overdue/upcoming, record a partial payment.
-- **Statistiques:** per-module charts + a global overview.
+- **Statistiques (Phase 7):** a screen above the tabs, opened from the
+  Accueil, from a caisse's header (its stats) and a site's header (the ventes,
+  that site's months). Three views: **Caisses** (solde, dépenses by rubrique
+  as ranked bars, month chart + table), **Ventes** (all sites, each site's
+  Total ventes / encaissé / reste, ventes by month, "Qui nous doit le plus"),
+  **Appro.** (both sides, "À qui nous devons", by fournisseur, produit and
+  month, filtered by side). Design: `docs/superpowers/specs/2026-09-28-phase7-statistiques-design.md`.
 - **Paramètres:** manage rubriques/fournisseurs/clients, backup/restore,
   Excel export.
 
@@ -491,6 +506,21 @@ Confirmed by the son on 2026-09-28, while designing Phase 6:
   above it, each read field marked "Lu sur la facture"; a scan never
   overwrites what he typed, and nothing is saved before "Enregistrer".
 
+Decided in Phase 7 (2026-09-28), as the Phase 7 brief asked — to review
+with the son like the rest of the Phase 7 design:
+
+- **R15. Charts: `react-native-gifted-charts`** 1.4.78 (MIT) on
+  `react-native-svg` 15.15.4 and `expo-linear-gradient` ~57.0.2 (SDK 57's own
+  versions). Both candidates are SDK 57-compatible; `victory-native` 42 was
+  rejected because it needs Skia, Reanimated 4 with worklets (a Babel plugin
+  for the whole app) and Gesture Handler — four native modules and several
+  Mo of Skia for a few bar charts — and Skia needs its own mocks in Jest.
+  gifted-charts is JavaScript over SVG and renders in Jest as is (its core
+  package ships ES modules: `package.json` → `jest.transformIgnorePatterns`).
+  Its bar charts `require` a gradient package at load time and throw without
+  one, hence `expo-linear-gradient`. The two native modules need one
+  dev-client rebuild — the same one Phase 6 is waiting for.
+
 ## Open questions / assumptions to confirm with the user later
 
 - Exact business distinction between "approvisionnement de notre société"
@@ -513,8 +543,9 @@ with the farmer and update this list.
    sheets, so every project caisse has a negative solde. *Built as:* the same
    shape — separate caisses, negative soldes allowed — plus a consolidated
    "Total caisses" (sum of every solde, the footer's 19.5 DT) on the Accueil
-   dashboard in Phase 7. *Ask:* is that consolidated figure the one he
-   actually watches?
+   dashboard. *Built in Phase 7:* under the caisses' soldes on the Accueil,
+   captioned "Somme des soldes de toutes les caisses"; not yet shown to him.
+   *Ask:* is that consolidated figure the one he actually watches?
 2. ⏳ **Who funded an entrée ("apporteur") and the partner split.** The
    `Caisse` sheet records who put the money in (association / Amine /
    Abouda) in an unlabeled column, and the footer totals it per person.
@@ -594,3 +625,17 @@ through on the A34 (the build session ran in the cloud, without the phone):
     (Phase 9).
 12. ⏳ **Dates are read day first**, always (a US invoice's 03/01/2021 reads
     as 3 January). Right for Tunisian documents; noted for imported ones.
+
+Raised by Phase 7 (statistiques), 2026-09-28 — built, not yet walked through
+on the A34 (the build session ran in the cloud, without the phone):
+
+13. ⏳ **The statistics cover everything recorded**, with no date filter: he
+    restarts his books each season (R2), so that is the season. *Ask:* does
+    he want to look at one season or a date range once a second season is in
+    the app (or will he start a fresh database, as with Excel)?
+14. ⏳ **Statistiques is not a tab**: a button on the Accueil and a chart icon
+    on a caisse and a site. Five tabs already fill the bar. *Ask:* does he
+    find it?
+15. ⏳ **The rubrique breakdown counts dépenses only.** His funding caisse is
+    all "Alimentation caisse"; who put the money in (the apporteur) is open
+    question 2. *Ask:* would he want the entrées broken down too?

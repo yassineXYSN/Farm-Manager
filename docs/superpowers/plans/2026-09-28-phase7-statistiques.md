@@ -49,24 +49,25 @@
 
 ### Task 1: Chart library and formatting helpers
 - [x] `EXPO_OFFLINE=1 npx expo install react-native-svg expo-linear-gradient` (the proxy blocks the Expo API; offline mode reads SDK 57's `bundledNativeModules.json`), `npm i --save-exact react-native-gifted-charts@1.4.78`; Jest `transformIgnorePatterns` = jest-expo's + `gifted-charts-core`. A throwaway probe rendered `BarChart` in Jest with data, empty and all-zero data (no NaN / Infinity).
-- [ ] Tests then code: `formatDinarsArrondi`, `graduations` (0, tiny, round and odd maxima, ≥ 1 DT steps), `formatMois`, `formatMoisCourt`, `formatPart`. Commit — "Pick the chart library and format chart axes".
+- [x] Tests then code: `formatDinarsArrondi`, `graduations` (0, tiny, round and odd maxima, ≥ 1 DT steps), `formatMois`, `formatMoisCourt` (the month alone; the chart adds the year), `formatPart`. Commit — "Pick the chart library and format chart axes".
 
 ### Task 2: Stats repository (TDD)
-- [ ] `classement`, `remplirMois` (pure). Caisses: breakdown (sorted, sans rubrique, entrées and other caisses excluded, autres), months (gaps, year boundary), `getResumeCaisses`. Ventes: per site = `getSiteTotals`, total = Σ, months per site / all, debtors (grouped, soldés out, partial by reste, overdue flag, standalone in). Appro: sources = `getSourceTotals`, fournisseur / produit (case-insensitive, latest spelling) / months with and without the source filter, payables. `getTotauxCredits` = `totauxCredits(listCredits())`. Empty database → zeros and empty lists.
-- [ ] Commit — "Add the statistics queries".
+- [x] `classement`, `remplirMois` (pure). Caisses: breakdown (sorted, sans rubrique, entrées and other caisses excluded, autres), months (gaps, year boundary), `getResumeCaisses`. Ventes: per site = `getSiteTotals`, total = Σ, months per site / all, debtors (grouped, soldés out, partial by reste, overdue flag, standalone in). Appro: sources = `getSourceTotals`, fournisseur / produit (case-insensitive, latest spelling) / months with and without the source filter, payables. `getTotauxCredits` = `totauxCredits(listCredits())`. Empty database → zeros and empty lists.
+- [x] Commit — "Add the statistics queries".
 
 ### Task 3: Query hooks
-- [ ] `features/stats/queries.ts`; hook tests (real SQLite): an entry, a rubrique merge, a sale, a payment and a purchase each refresh the matching stats and Accueil numbers. Commit — "Refresh the statistics with every change".
+- [x] `features/stats/queries.ts`; hook tests (real SQLite): an entry, a rubrique merge, a sale, a payment and a purchase each refresh the matching stats and Accueil numbers. Commit — "Refresh the statistics with every change".
 
 ### Task 4: Chart pieces and the Statistiques screen
-- [ ] `theme.ts` chart colours; `MoisChart`, `MoisTable`, `Classement`, `Jauge`, `ChartBoundary`; three views; navigation params, lazy `getComponent`, header icons on CaisseDetail / SiteDetail.
-- [ ] Screen tests: empty database (each empty text), populated database (hand-computed numbers), a throwing chart. Commit — "Show the statistics of the caisses, ventes and approvisionnements".
+- [x] `theme.ts` chart colours; `MoisChart`, `MoisTable`, `Classement`, `Jauge`, `ChartBoundary`; three views; navigation params, lazy `getComponent`, header icons on CaisseDetail / SiteDetail.
+- [x] Screen tests: empty database (each empty text), populated database (hand-computed numbers), a throwing chart. Commit — "Show the statistics of the caisses, ventes and approvisionnements".
+- [x] Drawn in a browser (react-native-web + headless Chromium, scratch harness outside the repo, real components fed with the repository's output for the hand-computed farm): year missing on the months the chart opens on, month names wrapping in the tables, a site's encaissé / reste line breaking mid-amount — fixed. Commit — "Fix what the rendered statistics showed".
 
 ### Task 5: Accueil
-- [ ] Dashboard + quick add (`choixRapide` pure: none / one / several). Screen test: numbers equal those of the module functions, quick add routes. Commit — "Show the soldes, Total caisses, créances and dettes on the Accueil".
+- [x] Dashboard + quick add (`choixRapide` pure: none / one / several). Screen test: numbers equal those of the module functions, quick add routes. Commit — "Show the soldes, Total caisses, créances and dettes on the Accueil".
 
 ### Task 6: Self-check, bundle, docs
-- [ ] `runSelfTest` + "Statistiques d'une caisse et des crédits" (10 checks); `npx expo export --platform android`; ARCHITECTURE (R15, tech stack, open question 1 status, new open questions), TASKS (Phase 7 ticks, walkthrough pending). Commit — "Record the Phase 7 decisions and check the statistics on the phone".
+- [x] `runSelfTest` + "Statistiques d'une caisse et des crédits" (10 checks); `npx expo export --platform android`; ARCHITECTURE (R15, tech stack, open question 1 status, new open questions), TASKS (Phase 7 ticks, walkthrough pending). Commit — "Record the Phase 7 decisions and check the statistics on the phone".
 
 ### Task 7: Walkthrough on the Galaxy A34 (from the son's computer — this session had no USB device)
 

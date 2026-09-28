@@ -218,13 +218,56 @@ demoable state after each phase.
       are in `docs/superpowers/plans/2026-09-28-phase6-scan.md`, Task 9.
 
 ## Phase 7 — Statistiques
-- [ ] Per-caisse: totals, expense breakdown by rubrique (pie/bar), monthly
-      trend.
-- [ ] Ventes: totals per site, outstanding client credit, top debtors.
-- [ ] Approvisionnement: spend by source (interne/externe), by fournisseur,
-      by produit, monthly trend, outstanding payables.
-- [ ] Accueil/Dashboard: pulls the headline numbers from the above into one
-      screen.
+- [x] Charting library (decision R15): `react-native-gifted-charts` 1.4.78 on
+      `react-native-svg` 15.15.4 + `expo-linear-gradient` ~57.0.2 (SDK 57's
+      versions; `victory-native` rejected: Skia, Reanimated 4, Gesture
+      Handler). Two native modules → **one dev-client rebuild**, shared with
+      Phase 6's. The Statistiques screen loads when first opened
+      (`getComponent`) and every chart sits behind an error boundary ("Graphique
+      indisponible", numbers kept), so the old dev client still runs the app.
+      `npx expo export --platform android` bundles and compiles to Hermes.
+- [x] Per-caisse: Solde, Entrées, Dépenses (the caisse card's own `getCaisse`),
+      dépenses by rubrique as ranked bars with amount and share (8 rows, then
+      "Autres"; "Sans rubrique"), and a month chart of entrées / dépenses
+      (empty months at 0, opens on the latest, the year under the first month,
+      each January and the last) with a table of the months. A chart icon on a
+      caisse opens its statistics.
+- [x] Ventes: all sites, then each site's Total ventes, Total encaissé, Reste à
+      crédit (`getSiteTotals`, the site screen's own) with a bar; ventes by
+      month, all sites or one; "Qui nous doit le plus" — sale and standalone
+      client credits added up per person, "En retard" when one is overdue.
+- [x] Approvisionnement: both sides' Total achats and Reste à payer
+      (`getSourceTotals`), "À qui nous devons", then by fournisseur, by produit
+      (one product whatever its capitalisation) and by month, filtered Tout /
+      De notre société / Hors société.
+- [x] Accueil/Dashboard: each caisse's solde and **Total caisses** (the sum of
+      the soldes — built as open question 1 describes, **still to confirm with
+      the farmer**), Créances · on nous doit and Dettes · nous devons with how
+      many are late, Total ventes / encaissé, Total achats; each card opens its
+      module; quick add for an opération, a vente, an approvisionnement, a
+      crédit (asks which caisse / site when there are several, creates the
+      first one when there is none); Statistiques. No chart on the Accueil.
+- [x] Checked in this session: `db/stats.ts` on a small farm worked out by
+      hand (`test-utils/fermeDeTest.ts`) and cross-checked against the Caisses,
+      Ventes, Appro. and Crédits screens' functions (debtors = Créances = "On
+      nous doit", payables = Dettes = "Nous devons", months and breakdowns add
+      up to the totals); every module's mutations refresh the statistics and
+      the Accueil (hook tests); both screens on an empty and a populated
+      database with the real chart library; an empty caisse and an empty site
+      render without a chart; database check: 10 checks ("Statistiques d'une
+      caisse et des crédits"). The views were also drawn in a browser
+      (react-native-web) with the hand-computed data: fixed the chart opening
+      on months with no year shown, month names wrapping in the tables, a
+      site's encaissé / reste line breaking mid-amount.
+- [ ] On-device check (Galaxy A34, dev client rebuilt for the chart modules —
+      the same rebuild brings Phase 6's scanner, ML Kit, PDF and document
+      picker): each view against the data already on the phone, numbers
+      compared with SQL on a pulled copy of the database, an empty caisse and
+      site, the Accueil against the module screens, a change reflected at
+      once, quick add; database check 10/10; every table compared before /
+      after, test data removed. *Not done: this phase was built in a cloud
+      session with no USB access to the phone* — the steps are in
+      `docs/superpowers/plans/2026-09-28-phase7-statistiques.md`, Task 7.
 
 ## Phase 8 — Backup / export / import
 - [ ] Full JSON backup export + share sheet.

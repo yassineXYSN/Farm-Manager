@@ -34,7 +34,7 @@ every table is unchanged afterwards (no test data left behind).
 | One screen, three views | A switch at the top: **Caisses / Ventes / Appro.** |
 | Period | Everything recorded. He restarts his books each season (R2), so that is the season. No date filter in this phase — asked as an open question. |
 | Rubrique breakdown | **Ranked bars, not a pie**: a caisse can use 30 rubriques and a pie is unreadable past ~6 slices; bars in one colour, each row with the rubrique, its amount and its share. Dépenses only (his project caisses have no entrées; the funding caisse is all "Alimentation caisse"). Entries without a rubrique are a "Sans rubrique" row. The 8 largest, then one "Autres (n rubriques)" row. |
-| Monthly trend | A gifted-charts bar chart: every month from the first entry to the last, empty months at 0; scrolls sideways and opens on the latest months. A caisse shows **Entrées** and **Dépenses** side by side when it has both (with a legend), one series otherwise. Under every chart, **a table of the months** with the exact amounts — the chart shows the shape, the table the numbers. Y axis in whole dinars on round steps ("0 · 5 000 · 10 000"). |
+| Monthly trend | A gifted-charts bar chart: every month from the first entry to the last, empty months at 0; scrolls sideways and opens on the latest months. A caisse shows **Entrées** and **Dépenses** side by side when it has both (with a legend), one series otherwise. Under every chart, **a table of the months** with the exact amounts — the chart shows the shape, the table the numbers. Y axis in whole dinars on round steps ("0 · 5 000 · 10 000"); the table says "Montants en dinars (DT)" once. |
 | Colours | Entrées / ventes **`#1baf7a`** (green), dépenses / achats **`#eb6834`** (orange), checked with the dataviz palette validator on the white card: colour-blind separation ΔE 9.2 (≥ 8). The app's own green / red pair fails that check (ΔE 6.5 for deuteranopia) so it is not used for bars; text keeps the app's colours. The green is below 3:1 on white, hence the tables. |
 | Ventes per site | For each site: **Total ventes**, then **Total encaissé**, then **Reste à crédit** — `getSiteTotals`, the site screen's own function — and a bar filled with what was collected, the rest of it (light green) what is still owed. |
 | Top debtors | **"Qui nous doit le plus"**: every open or partly paid client credit — sales on credit and standalone "On nous doit" credits — added up per person, largest first, with "En retard" when one of them is past due. The 8 largest, then "Autres". Its total is the Accueil's Créances and the Crédits screen's "On nous doit". |
@@ -93,7 +93,9 @@ Crédits:
   dinars, for axes); `graduations(maxMillimes, sections)` → `{ maxMillimes,
   pasMillimes, libelles }` on round steps of whole dinars (1, 2, 2,5, 5 × 10ⁿ).
 - `utils/dates.ts`: `formatMois('2026-09')` → "Septembre 2026",
-  `formatMoisCourt('2026-09')` → "sept. 26".
+  `formatMoisCourt('2026-09')` → "sept." — under a bar, the year on a second
+  line for the first month, each January and the last (the chart opens on the
+  last months, which must say their year).
 - `features/stats/format.ts`: `formatPart(0.234)` → "23 %", "< 1 %" for a
   tiny share, "0 %" for none.
 
