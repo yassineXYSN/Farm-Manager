@@ -13,7 +13,7 @@ import { HeaderIconButton } from '../../components/HeaderIconButton';
 import { Loading } from '../../components/Loading';
 import { ScreenFooter } from '../../components/ScreenFooter';
 import type { CaisseResume } from '../../db/caisses';
-import type { TransactionFilter } from '../../db/transactions';
+import type { TransactionAvecSolde, TransactionFilter } from '../../db/transactions';
 import { plural } from '../../db/validate';
 import type { RootStackParamList } from '../../navigation/types';
 import { colors, fontSize, radius, spacing } from '../../theme';
@@ -73,8 +73,12 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
     }
   }, [isFocused, caisse.data, navigation]);
 
+  // A purchase's dépense opens its purchase: it changes with the purchase only.
   const openEntry = useCallback(
-    (transactionId: number) => navigation.navigate('TransactionForm', { caisseId, transactionId }),
+    (entry: TransactionAvecSolde) =>
+      entry.approvisionnementId !== null
+        ? navigation.navigate('ApproForm', { source: 'interne', approId: entry.approvisionnementId })
+        : navigation.navigate('TransactionForm', { caisseId, transactionId: entry.id }),
     [navigation, caisseId],
   );
 

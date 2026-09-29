@@ -43,6 +43,7 @@ import {
   type ModePaiement,
   SOURCES,
 } from './approForm';
+import { CaisseAchatField } from './CaisseAchatField';
 import {
   useApprovisionnement,
   useDeleteApprovisionnement,
@@ -360,6 +361,10 @@ function ApproForm({ original, initial, navigation }: FormProps) {
               onChange={(dateEcheance) => update({ dateEcheance })}
             />
           </>
+        ) : null}
+
+        {form.source === 'interne' ? (
+          <CaisseAchatField caisseId={form.caisseId} rubriqueId={form.rubriqueId} produit={form.produit} onChange={update} />
         ) : null}
 
         <PhotoField

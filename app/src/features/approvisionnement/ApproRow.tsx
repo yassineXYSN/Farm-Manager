@@ -44,6 +44,11 @@ export const ApproRow = memo(function ApproRow({ item, onPress }: Props) {
           {origine}
         </Text>
       ) : null}
+      {item.caisseNom ? (
+        <Text style={styles.muted} numberOfLines={1}>
+          Dépense dans la caisse « {item.caisseNom} »
+        </Text>
+      ) : null}
       {credit ? (
         <Text style={[styles.credit, paye && styles.creditPaye]}>
           dont {formatDinars(item.montantCreditMillimes)} à crédit

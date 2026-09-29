@@ -53,6 +53,8 @@ function useInvalidate() {
     await Promise.all([
       client.invalidateQueries({ queryKey: caisseKeys.all }),
       client.invalidateQueries({ queryKey: rubriqueKeys.all }),
+      // Deleting a caisse leaves the purchases paid from it without a caisse.
+      client.invalidateQueries({ queryKey: ['approvisionnements'] }),
     ]);
   };
 }

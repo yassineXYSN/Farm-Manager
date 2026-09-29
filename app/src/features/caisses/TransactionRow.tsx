@@ -9,7 +9,7 @@ import { formatDateFr } from '../../utils/dates';
 
 interface Props {
   item: TransactionAvecSolde;
-  onPress: (id: number) => void;
+  onPress: (item: TransactionAvecSolde) => void;
 }
 
 /** One line of the caisse, like a row of his sheet: date, désignation, rubrique, amount, solde. */
@@ -17,7 +17,7 @@ export const TransactionRow = memo(function TransactionRow({ item, onPress }: Pr
   const entree = item.entreeMillimes > 0;
   return (
     <Pressable
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item)}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
@@ -26,6 +26,9 @@ export const TransactionRow = memo(function TransactionRow({ item, onPress }: Pr
         <Text style={[styles.designation, !item.designation && styles.muted]} numberOfLines={1}>
           {item.designation || 'Sans désignation'}
         </Text>
+        {item.approvisionnementId !== null ? (
+          <MaterialCommunityIcons name="truck-delivery-outline" size={20} color={colors.textMuted} accessibilityLabel="Achat" />
+        ) : null}
         {item.photoUri ? (
           <MaterialCommunityIcons name="camera-outline" size={20} color={colors.textMuted} accessibilityLabel="Photo jointe" />
         ) : null}
@@ -33,6 +36,7 @@ export const TransactionRow = memo(function TransactionRow({ item, onPress }: Pr
       <View style={styles.line}>
         <Text style={[styles.rubrique, !item.rubriqueNom && styles.sansRubrique]} numberOfLines={1}>
           {item.rubriqueNom ?? 'Sans rubrique'}
+          {item.approvisionnementId !== null ? ' · achat' : ''}
         </Text>
         {entree || item.depenseMillimes > 0 ? (
           <Amount

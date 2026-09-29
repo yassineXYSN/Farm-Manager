@@ -19,8 +19,10 @@ import { saveWithPhoto } from '../../utils/photoSave';
 import { deletePhotos } from '../../utils/photos';
 
 // React Query over the approvisionnement repository. Every mutation
-// invalidates the purchase queries and the credits ones (a purchase opens,
-// changes or closes a supplier credit).
+// invalidates the purchase queries, the credits ones (a purchase opens,
+// changes or closes a supplier credit) and the caisses and rubriques ones (a
+// purchase de notre société writes its dépense in a caisse, and may create
+// the "Approvisionnement" rubrique).
 
 export const approKeys = {
   all: ['approvisionnements'] as const,
@@ -32,6 +34,8 @@ export const approKeys = {
 };
 
 const CREDITS_PREFIX = ['credits'] as const;
+const CAISSES_PREFIX = ['caisses'] as const;
+const RUBRIQUES_PREFIX = ['rubriques'] as const;
 
 function useInvalidate() {
   const client = useQueryClient();
@@ -39,6 +43,8 @@ function useInvalidate() {
     await Promise.all([
       client.invalidateQueries({ queryKey: approKeys.all }),
       client.invalidateQueries({ queryKey: CREDITS_PREFIX }),
+      client.invalidateQueries({ queryKey: CAISSES_PREFIX }),
+      client.invalidateQueries({ queryKey: RUBRIQUES_PREFIX }),
     ]);
   };
 }
