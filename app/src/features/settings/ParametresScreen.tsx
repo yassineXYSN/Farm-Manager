@@ -5,6 +5,7 @@ import { BigButton } from '../../components/BigButton';
 import { colors, fontSize, radius, spacing } from '../../theme';
 import { ExcelCard } from '../sauvegarde/ExcelCard';
 import { SauvegardeCard } from '../sauvegarde/SauvegardeCard';
+import { WidgetsCard } from '../../widgets/WidgetsCard';
 import { RappelsCard } from './RappelsCard';
 import { useDatabaseCheck } from './useDatabaseCheck';
 
@@ -16,6 +17,7 @@ export function ParametresScreen() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {/* First: the only copy of his data is on this phone until he exports it. */}
       <SauvegardeCard />
+      <WidgetsCard />
       <ExcelCard />
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Importer depuis Excel</Text>
