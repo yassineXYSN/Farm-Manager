@@ -18,6 +18,18 @@ export function ParametresScreen() {
       <SauvegardeCard />
       <ExcelCard />
       <View style={styles.card}>
+        <Text style={styles.cardTitle}>Importer depuis Excel</Text>
+        <Text style={styles.muted}>
+          Reprenez les caisses de votre classeur Excel : chaque feuille devient une caisse, avec ses opérations.
+        </Text>
+        <BigButton
+          icon="microsoft-excel"
+          variant="secondary"
+          label="Importer un fichier Excel"
+          onPress={() => navigation.navigate('ImportExcel')}
+        />
+      </View>
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Rubriques</Text>
         <Text style={styles.muted}>Renommez, fusionnez ou supprimez les rubriques des caisses.</Text>
         <BigButton

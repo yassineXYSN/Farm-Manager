@@ -24,6 +24,8 @@ export type RootStackParamList = {
   Parametres: undefined;
   /** Paramètres → pick a backup, preview it, replace the phone's data with it. */
   Restauration: undefined;
+  /** Paramètres → read his old Excel caisses into the app. */
+  ImportExcel: undefined;
   CaisseDetail: { caisseId: number };
   /** No caisseId = a new caisse. */
   CaisseForm: { caisseId?: number };

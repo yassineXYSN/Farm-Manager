@@ -5,6 +5,7 @@ import { formatDateFr, todayIso } from '../../utils/dates';
 
 const SAUVEGARDE = /^ferme-backup-(\d{4}-\d{2}-\d{2})\.json$/;
 const COPIE = /^ferme-avant-restauration-(\d{4}-\d{2}-\d{2})-(\d{2}h\d{2})\.json$/;
+const IMPORT = /^ferme-avant-import-(\d{4}-\d{2}-\d{2})-(\d{2}h\d{2})\.json$/;
 const MISE_A_JOUR = /^ferme-avant-mise-a-jour-v\d+-(\d{4}-\d{2}-\d{2})-(\d{2}h\d{2})\.json$/;
 
 /** How many of each are kept on the phone; older ones are deleted when a new one is written. */
@@ -18,6 +19,10 @@ export const nomSauvegarde = (aujourdhui: string) => `ferme-backup-${aujourdhui}
 /** The copy of the phone's data written just before a restore replaces it. */
 export const nomCopieAvantRestauration = (maintenant: Date) =>
   `ferme-avant-restauration-${todayIso(maintenant)}-${pad(maintenant.getHours())}h${pad(maintenant.getMinutes())}.json`;
+
+/** The copy of the phone's data written just before an Excel import adds to it. */
+export const nomCopieAvantImport = (maintenant: Date) =>
+  `ferme-avant-import-${todayIso(maintenant)}-${pad(maintenant.getHours())}h${pad(maintenant.getMinutes())}.json`;
 
 /**
  * The copy written when an update of the app is about to change the
@@ -60,6 +65,14 @@ export function decrireFichier(nom: string): DescriptionFichier | null {
       type: 'copie',
       libelle: `Copie avant restauration du ${formatDateFr(copie[1])} à ${copie[2]}`,
       tri: `${copie[1]} ${copie[2]}`,
+    };
+  }
+  const avantImport = IMPORT.exec(nom);
+  if (avantImport) {
+    return {
+      type: 'copie',
+      libelle: `Copie avant import Excel du ${formatDateFr(avantImport[1])} à ${avantImport[2]}`,
+      tri: `${avantImport[1]} ${avantImport[2]}`,
     };
   }
   const miseAJour = MISE_A_JOUR.exec(nom);

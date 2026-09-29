@@ -108,6 +108,16 @@ export async function lireFichier(uri: string): Promise<string> {
   return file.text();
 }
 
+/** A file's bytes (an Excel workbook to import), refusing anything far too big for one. */
+export async function lireOctets(uri: string): Promise<Uint8Array> {
+  const file = new File(uri);
+  const taille = tailleDe(file);
+  if (taille !== null && taille > TAILLE_MAX) {
+    throw new DomainError(`Ce fichier est trop gros pour être un classeur de caisses (${formatTaille(taille)}).`);
+  }
+  return file.bytes();
+}
+
 /**
  * The phone's file picker (Drive, Téléchargements, WhatsApp…), any type: a
  * backup received on WhatsApp is not always labelled JSON. The file is

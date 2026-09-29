@@ -38,7 +38,8 @@ export function CaissesScreen() {
             <EmptyState
               icon="cash-register"
               title="Aucune caisse"
-              message="Créez votre première caisse, par exemple Céréales ou Vignes."
+              message="Créez votre première caisse, par exemple Céréales ou Vignes, ou reprenez celles de votre fichier Excel."
+              action={{ label: 'Importer depuis Excel', icon: 'microsoft-excel', onPress: () => navigation.navigate('ImportExcel') }}
             />
           )
         }

@@ -2,6 +2,7 @@ import {
   decrireFichier,
   fichiersASupprimer,
   formatTaille,
+  nomCopieAvantImport,
   nomCopieAvantMiseAJour,
   nomCopieAvantRestauration,
   nomExcel,
@@ -24,6 +25,16 @@ describe('file names', () => {
       type: 'miseAJour',
       libelle: 'Copie avant mise à jour du 29/09/2026 à 09h05',
       tri: '2026-09-29 09h05',
+    });
+  });
+
+  it('names the copy kept before an Excel import, kept with the copies made before a restore', () => {
+    const nom = nomCopieAvantImport(new Date(2026, 8, 29, 18, 40));
+    expect(nom).toBe('ferme-avant-import-2026-09-29-18h40.json');
+    expect(decrireFichier(nom)).toEqual({
+      type: 'copie',
+      libelle: 'Copie avant import Excel du 29/09/2026 à 18h40',
+      tri: '2026-09-29 18h40',
     });
   });
 
