@@ -1,4 +1,4 @@
-import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, type LinkingOptions, type Theme } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +12,7 @@ import { useRappelsSync } from './features/credits/useRappelsSync';
 import { copierAvantMiseAJour } from './features/sauvegarde/avantMiseAJour';
 import { navigationRef } from './navigation/navigationRef';
 import { RootNavigator } from './navigation/RootNavigator';
+import type { RootStackParamList } from './navigation/types';
 import { colors } from './theme';
 
 // All data is local SQLite: never pause a query waiting for a network
@@ -32,6 +33,22 @@ const navigationTheme: Theme = {
     card: colors.surface,
     text: colors.text,
     border: colors.border,
+  },
+};
+
+/**
+ * The home-screen widgets open gestionferme://ajout/caisse (or /vente, /achat)
+ * ?depuis=widget: the quick-add screen, above the app as it was left.
+ */
+const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: ['gestionferme://'],
+  config: {
+    initialRouteName: 'Onglets',
+    screens: {
+      AjoutCaisse: 'ajout/caisse',
+      AjoutVente: 'ajout/vente',
+      AjoutAchat: 'ajout/achat',
+    },
   },
 };
 
@@ -62,7 +79,7 @@ export default function App() {
       <SQLiteProvider databaseName={DATABASE_NAME} onInit={ouvrirBase}>
         <QueryClientProvider client={queryClient}>
           <RappelsSync />
-          <NavigationContainer ref={navigationRef} theme={navigationTheme} onReady={onNavigationReady}>
+          <NavigationContainer ref={navigationRef} theme={navigationTheme} linking={linking} onReady={onNavigationReady}>
             <RootNavigator />
           </NavigationContainer>
         </QueryClientProvider>

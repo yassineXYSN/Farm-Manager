@@ -2,7 +2,7 @@
   "expo": {
     "name": "Firemti",
     "slug": "firemti",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,7 +22,8 @@
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -52,6 +53,58 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "AjoutCaisse",
+              "label": "Firemti · Caisse",
+              "description": "Ajouter une dépense ou une entrée dans une caisse",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "320dp",
+              "maxResizeHeight": "120dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/caisse.png",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "AjoutVente",
+              "label": "Firemti · Vente",
+              "description": "Ajouter une vente",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "320dp",
+              "maxResizeHeight": "120dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/vente.png",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "AjoutAchat",
+              "label": "Firemti · Achat",
+              "description": "Ajouter un approvisionnement",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "320dp",
+              "maxResizeHeight": "120dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/achat.png",
+              "updatePeriodMillis": 0
+            }
+          ]
         }
       ]
     ],

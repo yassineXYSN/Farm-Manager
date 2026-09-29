@@ -26,6 +26,13 @@ export type RootStackParamList = {
   Restauration: undefined;
   /** Paramètres → read his old Excel caisses into the app. */
   ImportExcel: undefined;
+  /**
+   * Quick add, opened by a home-screen widget (gestionferme://ajout/caisse?depuis=widget):
+   * saving goes back to what he was doing.
+   */
+  AjoutCaisse: { depuis?: string } | undefined;
+  AjoutVente: { depuis?: string } | undefined;
+  AjoutAchat: { depuis?: string } | undefined;
   CaisseDetail: { caisseId: number };
   /** No caisseId = a new caisse. */
   CaisseForm: { caisseId?: number };

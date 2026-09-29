@@ -8,6 +8,9 @@ import { CreditDetailScreen } from '../features/credits/CreditDetailScreen';
 import { CreditFormScreen } from '../features/credits/CreditFormScreen';
 import { PaiementFormScreen } from '../features/credits/PaiementFormScreen';
 import { ImportExcelScreen } from '../features/import/ImportExcelScreen';
+import { AjoutAchatScreen } from '../features/rapide/AjoutAchatScreen';
+import { AjoutCaisseScreen } from '../features/rapide/AjoutCaisseScreen';
+import { AjoutVenteScreen } from '../features/rapide/AjoutVenteScreen';
 import { RubriquesScreen } from '../features/rubriques/RubriquesScreen';
 import { RestaurationScreen } from '../features/sauvegarde/RestaurationScreen';
 import { ParametresScreen } from '../features/settings/ParametresScreen';
@@ -36,6 +39,10 @@ export function RootNavigator() {
       <Stack.Screen name="Parametres" component={ParametresScreen} options={{ title: 'Paramètres' }} />
       <Stack.Screen name="Restauration" component={RestaurationScreen} options={{ title: 'Restaurer une sauvegarde' }} />
       <Stack.Screen name="ImportExcel" component={ImportExcelScreen} options={{ title: 'Importer depuis Excel' }} />
+      {/* The home-screen widgets' quick-add screens (gestionferme://ajout/…, see App.tsx). */}
+      <Stack.Screen name="AjoutCaisse" component={AjoutCaisseScreen} options={{ title: 'Ajouter à une caisse' }} />
+      <Stack.Screen name="AjoutVente" component={AjoutVenteScreen} options={{ title: 'Nouvelle vente' }} />
+      <Stack.Screen name="AjoutAchat" component={AjoutAchatScreen} options={{ title: 'Nouvel achat' }} />
       {/* The caisse's name replaces this title once loaded. */}
       <Stack.Screen name="CaisseDetail" component={CaisseDetailScreen} options={{ title: 'Caisse' }} />
       <Stack.Screen
