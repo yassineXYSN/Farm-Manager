@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BigButton } from '../../components/BigButton';
 import { ErrorText } from '../../components/ErrorText';
+import { Loading } from '../../components/Loading';
 import { PickerField } from '../../components/PickerField';
 import { SelectModal } from '../../components/SelectModal';
 import type { CaisseResume } from '../../db/caisses';
@@ -45,6 +46,18 @@ export function ImportExcelScreen() {
   const choisir = useChoisirClasseur();
   const importer = useImporter();
   const bottomInset = useSafeAreaInsets().bottom;
+
+  // Where each sheet goes by default depends on the caisses: they must be known first.
+  if (caisses.isPending) {
+    return <Loading />;
+  }
+  if (caisses.error) {
+    return (
+      <View style={styles.content}>
+        <ErrorText message={errorMessage(caisses.error)} />
+      </View>
+    );
+  }
 
   const ouvrir = () =>
     choisir.mutate(undefined, {
