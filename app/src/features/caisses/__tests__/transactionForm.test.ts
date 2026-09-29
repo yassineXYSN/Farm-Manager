@@ -94,6 +94,7 @@ describe('fromTransaction', () => {
       apporteur: null,
       note: null,
       photoUri: 'file:///docs/photos/p.jpg',
+      approvisionnementId: null,
     };
 
     const state = fromTransaction(entry);
@@ -124,6 +125,7 @@ describe('fromTransaction', () => {
       apporteur: 'Amine',
       note: 'chèque',
       photoUri: null,
+      approvisionnementId: null,
     });
 
     expect(state).toMatchObject({ type: 'entree', montant: '2000,5', apporteur: 'Amine', note: 'chèque' });

@@ -57,6 +57,8 @@ export async function deleteCaisse(db: Db, id: number): Promise<string[]> {
       [id],
     );
     photos = rows.map((row) => row.photoUri);
+    // Purchases paid from it stay in Approvisionnement, now without a caisse.
+    await db.runAsync('UPDATE approvisionnements SET caisse_id = NULL WHERE caisse_id = ?', [id]);
     await db.runAsync('DELETE FROM transactions WHERE caisse_id = ?', [id]);
     await db.runAsync('DELETE FROM rubriques WHERE caisse_id = ?', [id]);
     await db.runAsync('DELETE FROM caisses WHERE id = ?', [id]);

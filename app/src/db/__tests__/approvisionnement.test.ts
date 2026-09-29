@@ -185,6 +185,10 @@ describe('approvisionnement', () => {
       photoUri: null,
       ocrRawText: null,
       note: 'livré au dépôt',
+      caisseId: null,
+      caisseNom: null,
+      depenseId: null,
+      depenseRubriqueId: null,
     });
     expect(await getApprovisionnement(db, 999)).toBeNull();
   });

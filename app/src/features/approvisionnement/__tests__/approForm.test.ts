@@ -22,8 +22,17 @@ describe('toApproInput', () => {
         photoUri: null,
         ocrRawText: null,
         note: null,
+        caisseId: null,
+        rubriqueId: null,
       },
     });
+  });
+
+  it('keeps the caisse and its rubrique de notre société, never hors société', () => {
+    const interne = { ...base, source: 'interne' as const, caisseId: 3, rubriqueId: 9 };
+    expect(toApproInput(interne)).toMatchObject({ ok: true, input: { caisseId: 3, rubriqueId: 9 } });
+    expect(toApproInput({ ...interne, source: 'externe' })).toMatchObject({ ok: true, input: { caisseId: null, rubriqueId: null } });
+    expect(toApproInput({ ...interne, caisseId: null })).toMatchObject({ ok: true, input: { caisseId: null, rubriqueId: null } });
   });
 
   it('keeps the quantity with its unit, the bon de livraison, the supplier, the photo and the OCR text', () => {
@@ -113,6 +122,10 @@ describe('fromAppro', () => {
     photoUri: 'file:///docs/photos/bl.jpg',
     ocrRawText: 'BL 12',
     note: null,
+    caisseId: 7,
+    caisseNom: 'Vignes',
+    depenseId: 30,
+    depenseRubriqueId: 12,
   };
 
   it('round-trips a purchase being edited', () => {
@@ -133,6 +146,8 @@ describe('fromAppro', () => {
       photoUri: 'file:///docs/photos/bl.jpg',
       ocrRawText: 'BL 12',
       note: '',
+      caisseId: 7,
+      rubriqueId: 12,
     });
     expect(toApproInput(state)).toMatchObject({
       ok: true,
@@ -141,9 +156,11 @@ describe('fromAppro', () => {
   });
 });
 
-it('keeps the side, the day and Comptant / À crédit for the next purchase', () => {
-  expect(nextApproAfterSave({ ...credit, source: 'interne', date: '2026-08-01', photoUri: 'file:///x' })).toEqual({
-    ...emptyApproForm('interne', '2026-08-01'),
+it('keeps the side, the day, the caisse and Comptant / À crédit for the next purchase', () => {
+  expect(
+    nextApproAfterSave({ ...credit, source: 'interne', date: '2026-08-01', photoUri: 'file:///x', caisseId: 3, rubriqueId: 9 }),
+  ).toEqual({
+    ...emptyApproForm('interne', '2026-08-01', 3),
     mode: 'credit',
   });
 });

@@ -210,6 +210,7 @@ describe('transactions and the running solde', () => {
       apporteur: null,
       note: 'bidon',
       photoUri: 'file:///docs/photos/p.jpg',
+      approvisionnementId: null,
     });
     expect(await getTransaction(db, 999)).toBeNull();
   });

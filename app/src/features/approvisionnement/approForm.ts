@@ -31,6 +31,10 @@ export interface ApproFormState {
   /** Not shown; kept from the scan (Phase 6) so an edit does not lose it. */
   ocrRawText: string | null;
   note: string;
+  /** De notre société: the caisse it was paid from, where its value becomes a dépense. */
+  caisseId: number | null;
+  /** That dépense's rubrique; null = found from the product. */
+  rubriqueId: number | null;
 }
 
 export interface ApproFormErrors {
@@ -43,7 +47,7 @@ export interface ApproFormErrors {
 
 export type ApproFormResult = { ok: true; input: ApprovisionnementInput } | { ok: false; errors: ApproFormErrors };
 
-export function emptyApproForm(source: SourceAppro, date: string): ApproFormState {
+export function emptyApproForm(source: SourceAppro, date: string, caisseId: number | null = null): ApproFormState {
   return {
     source,
     date,
@@ -59,6 +63,8 @@ export function emptyApproForm(source: SourceAppro, date: string): ApproFormStat
     photoUri: null,
     ocrRawText: null,
     note: '',
+    caisseId,
+    rubriqueId: null,
   };
 }
 
@@ -82,6 +88,8 @@ export function fromAppro(achat: ApprovisionnementLigne): ApproFormState {
     photoUri: achat.photoUri,
     ocrRawText: achat.ocrRawText,
     note: achat.note ?? '',
+    caisseId: achat.caisseId,
+    rubriqueId: achat.caisseId === null ? null : achat.depenseRubriqueId,
   };
 }
 
@@ -162,11 +170,14 @@ export function toApproInput(state: ApproFormState): ApproFormResult {
       photoUri: state.photoUri,
       ocrRawText: state.ocrRawText,
       note: optional(state.note),
+      // Only a purchase de notre société is paid from one of his caisses.
+      caisseId: state.source === 'interne' ? state.caisseId : null,
+      rubriqueId: state.source === 'interne' && state.caisseId !== null ? state.rubriqueId : null,
     },
   };
 }
 
-/** After "Enregistrer et ajouter une autre": same side, day and Comptant / À crédit. */
+/** After "Enregistrer et ajouter une autre": same side, day, caisse and Comptant / À crédit. */
 export function nextApproAfterSave(state: ApproFormState): ApproFormState {
-  return { ...emptyApproForm(state.source, state.date), mode: state.mode };
+  return { ...emptyApproForm(state.source, state.date, state.caisseId), mode: state.mode };
 }

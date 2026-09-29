@@ -26,6 +26,8 @@ export interface Transaction {
   apporteur: string | null;
   note: string | null;
   photoUri: string | null;
+  /** Set when this is a purchase's dépense: it changes with the purchase only. */
+  approvisionnementId: number | null;
 }
 
 export interface TransactionAvecSolde extends Transaction {
@@ -44,7 +46,7 @@ const COLUMNS = `
   t.id, t.caisse_id AS caisseId, t.date, t.designation,
   t.rubrique_id AS rubriqueId, r.nom AS rubriqueNom,
   t.entree_millimes AS entreeMillimes, t.depense_millimes AS depenseMillimes,
-  t.apporteur, t.note, t.photo_uri AS photoUri`;
+  t.apporteur, t.note, t.photo_uri AS photoUri, t.approvisionnement_id AS approvisionnementId`;
 
 function toColumns(input: TransactionInput): SqlValue[] {
   const entree = input.entreeMillimes ?? 0;
@@ -77,13 +79,29 @@ export async function createTransaction(db: Db, caisseId: number, input: Transac
   return lastInsertRowId;
 }
 
+const DEPENSE_D_ACHAT =
+  "Cette dépense vient d'un approvisionnement : modifiez ou supprimez l'achat dans Approvisionnement.";
+
+/** A purchase's dépense is changed through the purchase, never on its own. */
+async function assertPasUnAchat(db: Db, id: number) {
+  const row = await db.getFirstAsync<{ achat: number | null }>(
+    'SELECT approvisionnement_id AS achat FROM transactions WHERE id = ?',
+    [id],
+  );
+  if (row?.achat != null) {
+    throw new DomainError(DEPENSE_D_ACHAT);
+  }
+}
+
 export async function updateTransaction(db: Db, id: number, input: TransactionInput): Promise<void> {
+  const columns = toColumns(input);
+  await assertPasUnAchat(db, id);
   const { changes } = await db.runAsync(
     `UPDATE transactions
         SET date = ?, designation = ?, rubrique_id = ?, entree_millimes = ?, depense_millimes = ?,
             apporteur = ?, note = ?, photo_uri = ?
       WHERE id = ?`,
-    [...toColumns(input), id],
+    [...columns, id],
   );
   if (changes === 0) {
     throw new DomainError("Cette opération n'existe plus : elle a été supprimée entre-temps.");
@@ -94,6 +112,7 @@ export async function updateTransaction(db: Db, id: number, input: TransactionIn
 export async function deleteTransaction(db: Db, id: number): Promise<string | null> {
   let photoUri: string | null = null;
   await db.withTransactionAsync(async () => {
+    await assertPasUnAchat(db, id);
     const row = await db.getFirstAsync<{ photoUri: string | null }>(
       'SELECT photo_uri AS photoUri FROM transactions WHERE id = ?',
       [id],

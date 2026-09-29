@@ -1,5 +1,5 @@
 import { DomainError } from './errors';
-import { normalizeLabel, type Sens } from './seed/rubriques';
+import { DEFAULT_RUBRIQUES, findDefaultRubrique, normalizeLabel, type Sens } from './seed/rubriques';
 import type { Db } from './types';
 import { nowIso, requiredText } from './validate';
 
@@ -129,6 +129,66 @@ export async function mergeRubrique(db: Db, fromId: number, intoId: number): Pro
     await db.runAsync('DELETE FROM rubriques WHERE id = ?', [fromId]);
   });
   return moved;
+}
+
+/**
+ * The rubrique a label means: the same name whatever the case, accents or
+ * stray spaces, or a spelling the default rubriques list as a variant
+ * ("manœuvres" → Manœuvre, "Gasoil" → Mazout). With `motEntier`, also a
+ * rubrique named by a whole word of the label, the longest name first
+ * ("Engrais NPK 20 sacs" → Engrais). Undefined when nothing fits.
+ */
+export function trouverRubrique<R extends { nom: string }>(
+  rubriques: R[],
+  libelle: string,
+  { motEntier = false }: { motEntier?: boolean } = {},
+): R | undefined {
+  const cherche = normalizeLabel(libelle);
+  if (!cherche) {
+    return undefined;
+  }
+  const exacte = rubriques.find((rubrique) => normalizeLabel(rubrique.nom) === cherche);
+  if (exacte) {
+    return exacte;
+  }
+  const parDefaut = findDefaultRubrique(libelle);
+  const variante = parDefaut && rubriques.find((rubrique) => normalizeLabel(rubrique.nom) === normalizeLabel(parDefaut.nom));
+  if (variante || !motEntier) {
+    return variante;
+  }
+  const mots = ` ${cherche} `;
+  // Each rubrique by its name and its default's other spellings, longest first.
+  const orthographes = rubriques.flatMap((rubrique) => {
+    const nom = normalizeLabel(rubrique.nom);
+    const variantes = DEFAULT_RUBRIQUES.find((defaut) => normalizeLabel(defaut.nom) === nom)?.variantes ?? [];
+    return [nom, ...variantes.map(normalizeLabel)].map((orthographe) => ({ rubrique, orthographe }));
+  });
+  return orthographes
+    .sort((a, b) => b.orthographe.length - a.orthographe.length)
+    .find(({ orthographe }) => mots.includes(` ${orthographe} `))?.rubrique;
+}
+
+/** Name of the rubrique a purchase's dépense gets when its product names none. */
+export const RUBRIQUE_APPROVISIONNEMENT = 'Approvisionnement';
+
+/**
+ * The rubrique for a purchase's dépense in a caisse: the one its product
+ * names (Mazout, Engrais…), else "Approvisionnement", created the first time.
+ */
+export async function rubriquePourAchat(db: Db, caisseId: number, produit: string): Promise<number> {
+  const rubriques = await listRubriques(db, { caisseId, sens: 'depense' });
+  const trouvee = trouverRubrique(rubriques, produit, { motEntier: true });
+  if (trouvee) {
+    return trouvee.id;
+  }
+  const existante = await db.getFirstAsync<{ id: number }>(
+    'SELECT id FROM rubriques WHERE nom = ? COLLATE NOCASE AND caisse_id IS NULL',
+    [RUBRIQUE_APPROVISIONNEMENT],
+  );
+  if (existante) {
+    return existante.id;
+  }
+  return createRubrique(db, { nom: RUBRIQUE_APPROVISIONNEMENT, sens: 'depense' });
 }
 
 /**
