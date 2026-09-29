@@ -6,8 +6,10 @@ import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DATABASE_NAME, initDatabase } from './db/client';
+import type { Db } from './db/types';
 import { configureNotifications, onRappelOpened } from './features/credits/notifications';
 import { useRappelsSync } from './features/credits/useRappelsSync';
+import { copierAvantMiseAJour } from './features/sauvegarde/avantMiseAJour';
 import { navigationRef } from './navigation/navigationRef';
 import { RootNavigator } from './navigation/RootNavigator';
 import { colors } from './theme';
@@ -33,6 +35,9 @@ const navigationTheme: Theme = {
   },
 };
 
+/** Opens the database; an update that changes its layout first keeps a copy of his data. */
+const ouvrirBase = (db: Db) => initDatabase(db, { avantMigration: copierAvantMiseAJour });
+
 /** Keeps the phone's credit reminders in step with the data (see useRappelsSync). */
 function RappelsSync() {
   useRappelsSync();
@@ -54,7 +59,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={ouvrirBase}>
         <QueryClientProvider client={queryClient}>
           <RappelsSync />
           <NavigationContainer ref={navigationRef} theme={navigationTheme} onReady={onNavigationReady}>

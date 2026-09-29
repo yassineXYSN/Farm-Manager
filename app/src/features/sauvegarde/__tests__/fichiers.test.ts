@@ -2,6 +2,7 @@ import {
   decrireFichier,
   fichiersASupprimer,
   formatTaille,
+  nomCopieAvantMiseAJour,
   nomCopieAvantRestauration,
   nomExcel,
   nomSauvegarde,
@@ -14,6 +15,21 @@ describe('file names', () => {
 
   it('names the copy kept before a restore after the minute, on the phone’s clock', () => {
     expect(nomCopieAvantRestauration(new Date(2026, 8, 28, 15, 2))).toBe('ferme-avant-restauration-2026-09-28-15h02.json');
+  });
+
+  it('names the copy kept before an update after the layout it had and the minute', () => {
+    const nom = nomCopieAvantMiseAJour(5, new Date(2026, 8, 29, 9, 5));
+    expect(nom).toBe('ferme-avant-mise-a-jour-v5-2026-09-29-09h05.json');
+    expect(decrireFichier(nom)).toEqual({
+      type: 'miseAJour',
+      libelle: 'Copie avant mise à jour du 29/09/2026 à 09h05',
+      tri: '2026-09-29 09h05',
+    });
+  });
+
+  it('keeps the 3 latest copies made before an update', () => {
+    const noms = [1, 2, 3, 4].map((jour) => nomCopieAvantMiseAJour(5, new Date(2026, 8, jour, 8, 0)));
+    expect(fichiersASupprimer(noms)).toEqual([noms[0]]);
   });
 
   it('names an Excel export after what it holds', () => {
