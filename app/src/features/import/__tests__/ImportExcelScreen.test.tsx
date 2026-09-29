@@ -9,7 +9,11 @@ import { choisirFichier } from '../../sauvegarde/stockage';
 import { ImportExcelScreen } from '../ImportExcelScreen';
 
 // The import screen on real SQLite with his real workbook; only the natives
-// are faked: the file picker, the file read and the backups folder.
+// are faked: the file picker, the file read and the backups folder. Writing
+// his 645 operations takes a moment when the whole suite runs in parallel.
+
+const LENT = { timeout: 15_000 };
+jest.setTimeout(60_000);
 
 let mockDb: TestDb;
 jest.mock('../../../db/useDb', () => ({ useDb: () => mockDb }));
@@ -54,7 +58,7 @@ describe('ImportExcelScreen', () => {
     await afficher();
     await fireEvent.press(await screen.findByText('Choisir le fichier Excel'));
 
-    expect(await screen.findByText('Feuille « céréales »')).toBeTruthy();
+    expect(await screen.findByText('Feuille « céréales »', {}, LENT)).toBeTruthy();
     expect(screen.getAllByText('✓ Identique au solde de la feuille Excel')).toHaveLength(4);
     expect(screen.getByText("Caisse « Vigne » (déjà dans l'application)")).toBeTruthy();
     expect(screen.getByText('Nouvelle caisse « SGR »')).toBeTruthy();
@@ -62,10 +66,10 @@ describe('ImportExcelScreen', () => {
 
     // He leaves the Caisse sheet out.
     await fireEvent.press(screen.getByText('Feuille « Caisse »'));
-    const bouton = await screen.findByText(`Importer ${161 + 374 + 63} opérations`);
+    const bouton = await screen.findByText(`Importer ${161 + 374 + 63} opérations`, {}, LENT);
     await fireEvent.press(bouton);
 
-    expect(await screen.findByText('Import terminé')).toBeTruthy();
+    expect(await screen.findByText('Import terminé', {}, LENT)).toBeTruthy();
     expect(mockCopies).toEqual([expect.stringMatching(/^ferme-avant-import-\d{4}-\d{2}-\d{2}-\d{2}h\d{2}\.json$/)]);
     expect((await listCaisses(mockDb)).map((c) => [c.nom, c.nbOperations])).toEqual([
       ['Vigne', 374],
@@ -77,8 +81,8 @@ describe('ImportExcelScreen', () => {
   it('says there is nothing new the second time', async () => {
     await afficher();
     await fireEvent.press(await screen.findByText('Choisir le fichier Excel'));
-    await fireEvent.press(await screen.findByText('Importer 645 opérations'));
-    await screen.findByText('Import terminé');
+    await fireEvent.press(await screen.findByText('Importer 645 opérations', {}, LENT));
+    await screen.findByText('Import terminé', {}, LENT);
 
     await fireEvent.press(screen.getByText('Voir les caisses'));
     expect(mockNavigation.reset).toHaveBeenCalled();
@@ -88,7 +92,7 @@ describe('ImportExcelScreen', () => {
     await fireEvent.press(await screen.findByText('Choisir le fichier Excel'));
     await waitFor(() =>
       expect(screen.getAllByText('Toutes ces opérations sont déjà dans cette caisse : rien ne sera ajouté.')).toHaveLength(4),
-    );
+    LENT);
     expect(screen.getByText('Rien à importer')).toBeTruthy();
   });
 });
