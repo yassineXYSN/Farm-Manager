@@ -78,3 +78,29 @@ export function serieExcel(isoDate: string): number {
   const [year, month, day] = isoDate.split('-').map(Number);
   return Math.round((Date.UTC(year, month - 1, day) - EXCEL_EPOCH_UTC) / 86_400_000);
 }
+
+/** Days between Excel's 1900 and 1904 day 0s, for workbooks saved with the 1904 system. */
+const DECALAGE_1904 = 1462;
+
+/** 45936 → '2025-10-06': the day a spreadsheet date number stands for (its time of day ignored). */
+export function dateDeSerieExcel(serie: number, date1904 = false): string | null {
+  if (!Number.isFinite(serie) || serie < 1) {
+    return null;
+  }
+  const jours = Math.floor(serie) + (date1904 ? DECALAGE_1904 : 0);
+  const date = new Date(EXCEL_EPOCH_UTC + jours * 86_400_000);
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+}
+
+/** '06/10/2025', '6-10-25' or '2025-10-06' typed as text → '2025-10-06'; null for anything else. */
+export function dateDeTexte(texte: string): string | null {
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(texte.trim());
+  const fr = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(texte.trim());
+  const [annee, mois, jour] = iso
+    ? [Number(iso[1]), Number(iso[2]), Number(iso[3])]
+    : fr
+      ? [Number(fr[3].length === 2 ? `20${fr[3]}` : fr[3]), Number(fr[2]), Number(fr[1])]
+      : [0, 0, 0];
+  const resultat = `${annee}-${pad(mois)}-${pad(jour)}`;
+  return annee > 0 && isIsoDate(resultat) ? resultat : null;
+}

@@ -112,3 +112,15 @@ export function sommeMillimes(montants: number[]): number {
   }
   return total;
 }
+
+/**
+ * A number read from a spreadsheet cell (dinars, e.g. 336184.5) → millimes,
+ * rounded to the millime; null when it is not a finite amount.
+ */
+export function nombreEnMillimes(dinars: number): number | null {
+  if (!Number.isFinite(dinars)) {
+    return null;
+  }
+  const millimes = Math.round(dinars * MILLIMES_PER_DINAR);
+  return Number.isSafeInteger(millimes) ? millimes + 0 : null;
+}
