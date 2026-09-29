@@ -368,10 +368,13 @@ All three actions are in Paramètres, whose first card is the backup.
   `hermes_check.sh` (the backup JSON and the workbook bytes under Hermes =
   Node); "Vérifier la base de données" runs a backup round trip and an Excel
   export on the phone (12 checks).
-- **No legacy import** (resolved decision R2): the farmer restarts his
-  bookkeeping fresh each season, so there is no 2025-2026 history, balance
-  or debt to carry into the app. `reference/` is a reference for field
-  names and category values only, not data to migrate.
+- **Legacy import of his caisse sheets** (decision R19, reversing R2's
+  "no legacy import"): Paramètres → "Importer depuis Excel".
+  `utils/xlsxLecture.ts` reads the workbook (fflate + the sheet XML, cached
+  values), `features/import/lectureCaisses.ts` finds each sheet's header and
+  reads its operations, `db/importCaisses.ts` writes them in one
+  transaction. A copy of the phone's data is written first
+  (`ferme-avant-import-….json`).
 
 ## Navigation / screens map
 
@@ -478,7 +481,8 @@ Confirmed by the son on 2026-09-27 (they were raised at the end of Phase 1).
 - **R1. Approvisionnements can be partially à crédit**, like ventes. Kept
   as built in Phase 1: `montant_credit_millimes` is the part still owed;
   "comptant" just means 0 owed.
-- **R2. Standalone credits: yes. Legacy import: no.** A credit not tied to an
+- **R2. Standalone credits: yes. Legacy import: no** (the import part
+  reversed by R19, 2026-09-29). A credit not tied to an
   in-app vente/approvisionnement (a verbal or off-app debt such as "Kefi
   owes 1700 DT") is a general feature, built in Phase 5 with the Crédits
   screens. The farmer restarts his bookkeeping fresh each season, so there
@@ -613,6 +617,61 @@ with the son like the rest of the Phase 8 design:
   and it reads `*`, `?`, `~` as wildcards — LibreOffice shows both faults
   when `SUMIFS` is put in. The writer is `utils/xlsx.ts` on `fflate` (see
   Tech stack).
+- **R19. His caisse workbook can be imported** (2026-09-29, the son: "make
+  a way to import old data from excel sheets … he could do it easily"). This
+  reverses R2's "legacy import: no". Each sheet with a "Date | Désignation |
+  Rubrique | Entrée | Dépenses" header (anywhere in the first 40 rows) is a
+  caisse, read down to its "Total" row; a blank Date is the row above's; the
+  unlabelled column between Rubrique and Entrée is the apporteur (his
+  `Caisse` sheet), unlabelled columns after Solde are the note; a line with
+  no amount is kept as a memo line, its rubrique text in the note (SGR's
+  "achat beton — annulé"); a negative amount goes to the other side and a
+  row with both an entrée and a dépense becomes two (neither happens in his
+  file). The preview shows, per sheet, the operations, totals and solde next
+  to "✓ Identique au solde de la feuille Excel", where it goes (a sheet goes
+  into the caisse of the same name, "Vignes" into his "Vigne", else a new
+  caisse), the rubriques used and created. Rubriques are matched by name and
+  old spelling (`trouverRubrique`): his file needs no new one. An operation
+  already in the target caisse (same day, désignation and amounts, counted
+  as a multiset) is not written again, so a second import adds only what
+  is new. On his file: 161 / 374 / 63 / 47 operations, soldes −162 886,
+  −336 184,500, −103 752 and 602 842 DT, as Excel shows. The ventes workbook
+  is not imported.
+- **R20. A purchase de notre société can be paid from a caisse** (2026-09-29,
+  the son). `approvisionnements.caisse_id` (migration 6) and
+  `transactions.approvisionnement_id` link the purchase and its dépense.
+  The dépense is the **full value**, credit included (the son's choice over
+  "cash paid, then each repayment"): the caisse records what was bought,
+  and a later repayment of the supplier credit is not a second dépense. It
+  follows the purchase (edited, moved to another caisse, removed when the
+  caisse is cleared, the side set to hors société or the purchase deleted)
+  and cannot be edited or deleted on its own; deleting the caisse keeps the
+  purchase without a caisse. Its rubrique is the one its product names
+  ("Gasoil 200 L" → Mazout), else "Approvisionnement" (created once), so
+  the caisse's breakdown by rubrique stays meaningful; the form can pick
+  another.
+- **R21. Three home-screen widgets open quick-add screens** (2026-09-29, the
+  son: "so easy to use … he could do it while doing other things").
+  `react-native-android-widget` (Android only; iOS would need WidgetKit):
+  "+ Caisse", "+ Vente", "+ Achat", each a button opening
+  `gestionferme://ajout/…?depuis=widget`. The son chose "the app opens on a
+  small entry screen, Save returns him" over a floating window drawn over
+  other apps (a second native screen outside React Native, fragile across
+  One UI updates). The screens preselect the last caisse / site / side
+  (`parametres`), open the number keypad on the amount, offer what he types
+  most as one-tap chips (each with its last rubrique), take "Payé
+  aujourd'hui" on credit (the rest is owed), and keep Enregistrer above the
+  keyboard. Saved from a widget: the screen leaves the stack, a toast says
+  what was saved, and `BackHandler.exitApp()` puts the app behind the home
+  screen (Android 12+ keeps a root activity alive on Back).
+- **R22. Updates keep his data, with a copy first.** The APK he installs is
+  an update of the one he has: package `com.gestionferme.app`, the same
+  signing key (the React Native template's debug keystore, checked before
+  every install; a different key would force an uninstall, which deletes
+  his data) and a higher `versionCode` (1.1.0 = 2). When a new version
+  finds his database in an older layout, it first writes a full backup in
+  that layout (`ferme-avant-mise-a-jour-v5-….json`, 3 kept, listed in
+  "Restaurer une sauvegarde"), then migrates. Migrations only add.
 
 ## Open questions / assumptions to confirm with the user later
 

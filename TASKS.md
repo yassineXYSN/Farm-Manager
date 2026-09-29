@@ -417,3 +417,30 @@ demoable state after each phase.
       way the phone does into a fresh install and into the same database,
       every table and counter equal; a changed row is caught. On the phone:
       Task 6, step D.
+
+## Phase 10 — Import Excel, achats payés par une caisse, widgets (2026-09-29)
+
+Asked by the son after Phase 9: import the old caisse workbook, three
+home-screen widgets for quick entry, and a purchase de notre société paid
+from a caisse — without his data ever being lost by an update.
+
+- [x] Updates keep his data (R22): version 1.1.0 / versionCode 2, same
+      package and signing key; a full backup is written before a migration
+      runs on his database (`ferme-avant-mise-a-jour-v5-….json`).
+- [x] Migration 6 (only ADD COLUMN): `approvisionnements.caisse_id`,
+      `transactions.approvisionnement_id`; upgrading a version 5 database
+      tested row for row.
+- [x] A purchase de notre société paid from a caisse writes its full value as
+      a dépense there, kept in step with the purchase (R20); "Payé depuis la
+      caisse" on the purchase form, "· achat" in the caisse.
+- [x] Importer depuis Excel (R19): reader, sheet interpretation, one-
+      transaction write with duplicate skipping, preview screen checked
+      against Excel's own solde; tested on `reference/caisse 2025 - 2026.xlsx`
+      (161 / 374 / 63 / 47 operations, every solde equal to Excel's).
+- [x] Three widgets "+ Caisse", "+ Vente", "+ Achat" and their quick-add
+      screens (R21).
+- [ ] On-device check on the Galaxy A34: the update installed over 1.1.0's
+      predecessor with his data kept (snapshot compared), the three widgets
+      added to the home screen and each used end to end, the import of his
+      workbook previewed (and, with the son's OK, imported), a purchase paid
+      from a caisse.

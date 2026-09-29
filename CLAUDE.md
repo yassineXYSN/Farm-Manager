@@ -97,11 +97,17 @@ modules and how they map to the old Excel sheets:
    Build a "export full backup" (JSON) and "restore from backup" flow early,
    not as a last-minute add-on. Also offer an Excel export so the farmer can
    still share a spreadsheet with others (e.g. an accountant) if needed.
-5. **No legacy import** (decided 2026-09-27, `ARCHITECTURE.md` →
-   "Resolved decisions" R2). The farmer restarts his bookkeeping fresh each
-   season, so there is no history, balance or debt to import. `reference/`
-   is only a reference for field names and category values — don't build
-   an importer for it.
+5. **Legacy import: yes, of his caisse sheets** (reversed 2026-09-29 at the
+   son's request, `ARCHITECTURE.md` → "Resolved decisions" R19). Paramètres
+   → "Importer depuis Excel" reads a workbook laid out like
+   `reference/caisse 2025 - 2026.xlsx` into caisses, previewed and checked
+   against the solde Excel shows before anything is written. The ventes
+   workbook is not imported (yet).
+6. **Updates never lose his data.** A new APK is installed over the old one:
+   same package, same signing key (`app/android/app/debug.keystore`, the
+   React Native template's), a higher `versionCode`. Migrations only ever
+   add (never edit a shipped one), and the app writes a full backup before
+   a migration runs on his database (R22).
 
 ## Working conventions
 
