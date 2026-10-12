@@ -14,3 +14,6 @@ Thumbs.db
 # Python bytecode (scripts/)
 __pycache__/
 *.pyc
+
+# graphify knowledge-graph output (generated, re-buildable with /graphify)
+graphify-out/
