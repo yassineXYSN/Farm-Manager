@@ -1,0 +1,339 @@
+{
+ "lignesIgnorees": [
+  161
+ ],
+ "nbMouvements": 156,
+ "stock": {
+  "0 0 50": {
+   "borj touta": 450000
+  },
+  "10 0 40": {
+   "borj touta": 1275000
+  },
+  "acrux": {
+   "borj touta": 100,
+   "mehrine": 2200
+  },
+  "agriatec": {
+   "borj touta": 20000,
+   "mehrine": 41000
+  },
+  "agrical zn mn": {
+   "borj touta": 21000,
+   "mehrine": 25000
+  },
+  "agrosoufre": {
+   "borj touta": 0,
+   "mehrine": 740000
+  },
+  "associate": {
+   "mehrine": 1000
+  },
+  "bazoka": {
+   "mehrine": 18500
+  },
+  "belkab extrat": {
+   "mehrine": 20400
+  },
+  "biofert active": {
+   "borj touta": 40000,
+   "mehrine": 30000
+  },
+  "cal fort": {
+   "mehrine": 8000
+  },
+  "calbrix": {
+   "mehrine": 4000
+  },
+  "calphos": {
+   "borj touta": 7500
+  },
+  "cimoxate rover": {
+   "borj touta": 300
+  },
+  "cocoly": {
+   "borj touta": 20000
+  },
+  "colonel": {
+   "mehrine": 20000
+  },
+  "correcteur": {
+   "borj touta": 6500
+  },
+  "cupromax": {
+   "mehrine": 2000
+  },
+  "cuprosate": {
+   "mehrine": 25000
+  },
+  "cyfoxil wp": {
+   "mehrine": 12000
+  },
+  "decibel max": {
+   "borj touta": 900,
+   "mehrine": 900
+  },
+  "delfin": {
+   "borj touta": 17000,
+   "mehrine": 14000
+  },
+  "dicozeb": {
+   "mehrine": 20000
+  },
+  "dimethoate": {
+   "borj touta": 2000,
+   "mehrine": 4000
+  },
+  "farina di baselti": {
+   "borj touta": 75000
+  },
+  "fortal 10 10 60": {
+   "borj touta": 20000
+  },
+  "frugico": {
+   "borj touta": 25000,
+   "mehrine": 17750
+  },
+  "fungistop": {
+   "mehrine": 11000
+  },
+  "galben": {
+   "mehrine": 95000
+  },
+  "gelben m": {
+   "borj touta": 15000,
+   "mehrine": 275000
+  },
+  "globastar": {
+   "borj touta": 9500,
+   "mehrine": 5500
+  },
+  "gluco cu": {
+   "borj touta": 6000
+  },
+  "hagar": {
+   "borj touta": 18200,
+   "mehrine": 10800
+  },
+  "hily": {
+   "mehrine": 100000
+  },
+  "impacat": {
+   "borj touta": 2000,
+   "mehrine": 9500
+  },
+  "kabuto": {
+   "mehrine": 1500
+  },
+  "kenja": {
+   "borj touta": 200
+  },
+  "kuick": {
+   "borj touta": 2000
+  },
+  "laitane": {
+   "borj touta": 1000
+  },
+  "luna sensation": {
+   "borj touta": 250,
+   "mehrine": 1750
+  },
+  "magic": {
+   "borj touta": 200
+  },
+  "magic flowers": {
+   "borj touta": 3500,
+   "mehrine": 6000
+  },
+  "magic grow": {
+   "borj touta": 6000
+  },
+  "mancotine": {
+   "borj touta": 9000
+  },
+  "map": {
+   "borj touta": 25000
+  },
+  "markate": {
+   "borj touta": 6250
+  },
+  "mastor": {
+   "borj touta": 5200,
+   "mehrine": 2000
+  },
+  "mature k": {
+   "mehrine": 80000
+  },
+  "max calbor": {
+   "borj touta": 1000,
+   "mehrine": 10000
+  },
+  "megacal": {
+   "borj touta": 25000
+  },
+  "microfert": {
+   "mehrine": 20000
+  },
+  "miltop ou phenatyl": {
+   "borj touta": 13500,
+   "mehrine": 29000
+  },
+  "molybore": {
+   "borj touta": 3000
+  },
+  "natur mix": {
+   "borj touta": 2000
+  },
+  "nitrate de calcium": {
+   "borj touta": 1875000,
+   "mehrine": 1075000
+  },
+  "nitrate de mg": {
+   "borj touta": 75000
+  },
+  "nitrate de potasse 10 0 40": {
+   "mehrine": 250000
+  },
+  "nuvola": {
+   "borj touta": 4000
+  },
+  "orandis ultra": {
+   "borj touta": 1500
+  },
+  "organopro": {
+   "mehrine": 475000
+  },
+  "patrole": {
+   "borj touta": 10000,
+   "mehrine": 2000
+  },
+  "peptiram": {
+   "borj touta": 3000,
+   "mehrine": 5000
+  },
+  "petroil": {
+   "borj touta": 65000,
+   "mehrine": 50000
+  },
+  "pointer duo": {
+   "borj touta": 0
+  },
+  "progibb": {
+   "borj touta": 7000,
+   "mehrine": 8000
+  },
+  "prolectus": {
+   "borj touta": 1000
+  },
+  "protector": {
+   "borj touta": 1000,
+   "mehrine": 1500
+  },
+  "qatar": {
+   "borj touta": 3000,
+   "mehrine": 7500
+  },
+  "quima bore": {
+   "borj touta": 5000,
+   "mehrine": 15000
+  },
+  "quimat fosphyt": {
+   "borj touta": 3000,
+   "mehrine": 11000
+  },
+  "ravane": {
+   "borj touta": 17550,
+   "mehrine": 4750
+  },
+  "ruberon": {
+   "mehrine": 4250
+  },
+  "serenade prime": {
+   "mehrine": 21000
+  },
+  "siamine acid": {
+   "borj touta": 40000
+  },
+  "signum": {
+   "borj touta": 3100,
+   "mehrine": 600
+  },
+  "solvinex": {
+   "borj touta": 220000,
+   "mehrine": 90000
+  },
+  "soufre": {
+   "borj touta": 0
+  },
+  "spinobest": {
+   "borj touta": 600,
+   "mehrine": 1000
+  },
+  "sulfate d ammonium": {
+   "borj touta": 25000
+  },
+  "sulfate de fer": {
+   "borj touta": 125000
+  },
+  "sulfate de potasse 0 0 50": {
+   "mehrine": 175000
+  },
+  "sulfate magnisium": {
+   "mehrine": 250000
+  },
+  "sulfate mongaese": {
+   "borj touta": 50000
+  },
+  "super 45": {
+   "mehrine": 200000
+  },
+  "super fer": {
+   "borj touta": 5000,
+   "mehrine": 185000
+  },
+  "super fulvik": {
+   "borj touta": 8000,
+   "mehrine": 10000
+  },
+  "thoonic": {
+   "borj touta": 2000
+  },
+  "topenco": {
+   "borj touta": 1000,
+   "mehrine": 15500
+  },
+  "tornado": {
+   "borj touta": 2250,
+   "mehrine": 7000
+  },
+  "tripsol": {
+   "borj touta": -1500,
+   "mehrine": 14250
+  },
+  "turbo": {
+   "mehrine": 5000
+  },
+  "venol": {
+   "borj touta": 12750,
+   "mehrine": 118000
+  },
+  "ventax": {
+   "borj touta": 1500,
+   "mehrine": 3500
+  },
+  "x 25 0 0": {
+   "borj touta": 1000
+  },
+  "zener": {
+   "borj touta": 4500,
+   "mehrine": 6000
+  },
+  "zincabore": {
+   "mehrine": 3000
+  },
+  "zinche": {
+   "borj touta": 1000,
+   "mehrine": 8000
+  }
+ }
+}
