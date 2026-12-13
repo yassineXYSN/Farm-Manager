@@ -2,7 +2,7 @@
   "expo": {
     "name": "Firemti",
     "slug": "firemti",
-    "version": "1.1.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -23,7 +23,7 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
       ],
-      "versionCode": 2
+      "versionCode": 9
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -43,7 +43,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#2F6B3A"
+          "color": "#15140F"
         }
       ],
       [
@@ -59,7 +59,9 @@
         "react-native-android-widget",
         {
           "fonts": [
-            "./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"
+            "./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf",
+            "./node_modules/@expo-google-fonts/barlow-condensed/800ExtraBold/BarlowCondensed_800ExtraBold.ttf",
+            "./node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf"
           ],
           "widgets": [
             {
@@ -103,10 +105,53 @@
               "resizeMode": "horizontal|vertical",
               "previewImage": "./assets/widgets/achat.png",
               "updatePeriodMillis": 0
+            },
+            {
+              "name": "AjoutStock",
+              "label": "Firemti · Stock",
+              "description": "Noter une entrée ou une sortie de stock",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "320dp",
+              "maxResizeHeight": "120dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/stock.png",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "AjoutPointage",
+              "label": "Firemti · Pointage",
+              "description": "Pointer la présence des employés aujourd'hui",
+              "minWidth": "110dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "320dp",
+              "maxResizeHeight": "120dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/pointage.png",
+              "updatePeriodMillis": 0
+            },
+            {
+              "name": "StatsFerme",
+              "label": "Firemti · Chiffres",
+              "description": "Total des caisses, ce qu'on vous doit, ce que vous devez et les dépenses du mois",
+              "minWidth": "180dp",
+              "minHeight": "100dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "400dp",
+              "maxResizeHeight": "250dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widgets/stats.png",
+              "updatePeriodMillis": 1800000
             }
           ]
         }
-      ]
+      ],
+      "expo-font"
     ],
     "scheme": "gestionferme"
   }
