@@ -1,16 +1,22 @@
-import { StyleSheet, Text } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize } from '../theme';
+import { colors, fonts, spacing, type } from '../theme';
 
-/** A French error message under a field or above a form's buttons. */
+/** A French error message under a field or above a form's buttons, with an icon so red is never alone. */
 export function ErrorText({ message }: { message: string }) {
   return (
-    <Text style={styles.error} accessibilityRole="alert">
-      {message}
-    </Text>
+    <View style={styles.row}>
+      <MaterialCommunityIcons name="alert-circle" size={18} color={colors.danger} style={styles.icon} />
+      <Text style={styles.error} accessibilityRole="alert">
+        {message}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  error: { fontSize: fontSize.label, fontWeight: '600', color: colors.danger, lineHeight: 21 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs + 2 },
+  icon: { marginTop: 1 },
+  error: { ...type.label, fontFamily: fonts.semibold, color: colors.danger, flex: 1 },
 });

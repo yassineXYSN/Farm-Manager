@@ -2,10 +2,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, minTouchSize, radius, spacing } from '../theme';
+import { colors, spacing } from '../theme';
 import { formatDateFr, todayIso } from '../utils/dates';
 import { Chip } from './Chip';
 import { DatePickerDialog } from './DatePickerDialog';
+import { field } from './fieldStyles';
 
 interface Props {
   label: string;
@@ -18,18 +19,18 @@ interface Props {
 export function OptionalDateField({ label, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={field.group}>
+      <Text style={field.label}>{label}</Text>
       {value ? (
         <View style={styles.row}>
           <Pressable
             onPress={() => setOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={`${label} : ${formatDateFr(value)}. Changer la date`}
-            style={({ pressed }) => [styles.box, pressed && styles.pressed]}
+            style={({ pressed }) => [field.box, styles.box, pressed && field.pressed]}
           >
-            <MaterialCommunityIcons name="calendar-month-outline" size={24} color={colors.primary} />
-            <Text style={styles.value}>{formatDateFr(value)}</Text>
+            <MaterialCommunityIcons name="calendar-month-outline" size={22} color={colors.text} />
+            <Text style={field.value}>{formatDateFr(value)}</Text>
           </Pressable>
           <Chip icon="close" label="Retirer" onPress={() => onChange(null)} accessibilityLabel={`Retirer la date : ${label}`} />
         </View>
@@ -44,21 +45,6 @@ export function OptionalDateField({ label, value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { gap: spacing.xs },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  box: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: minTouchSize,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-  },
-  pressed: { backgroundColor: colors.surfacePressed },
-  value: { fontSize: fontSize.body, color: colors.text, fontWeight: '600' },
+  box: { flex: 1 },
 });

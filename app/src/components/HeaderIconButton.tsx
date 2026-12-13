@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { colors, minTouchSize, spacing } from '../theme';
+import { colors } from '../theme';
 
 interface Props {
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
@@ -17,10 +17,16 @@ export function HeaderIconButton({ icon, label, onPress }: Props) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={spacing.sm}
-      style={{ minWidth: minTouchSize, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+      hitSlop={4}
+      android_ripple={{ color: colors.surfacePressed, borderless: true, radius: 24 }}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <MaterialCommunityIcons name={icon} size={26} color={colors.text} />
+      <MaterialCommunityIcons name={icon} size={24} color={colors.text} />
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  button: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
+});

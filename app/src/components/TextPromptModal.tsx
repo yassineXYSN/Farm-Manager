@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '../theme';
+import { colors, elevation, radii, spacing, type } from '../theme';
 import { BigButton } from './BigButton';
 import { ErrorText } from './ErrorText';
 import { TextField } from './TextField';
@@ -51,8 +51,10 @@ export function TextPromptModal({
           <TextField label={label} value={value} onChangeText={setValue} autoFocus />
           {children}
           {error ? <ErrorText message={error} /> : null}
-          <BigButton label={confirmLabel} onPress={() => onConfirm(value)} disabled={busy} />
-          <BigButton label="Annuler" variant="secondary" onPress={onClose} disabled={busy} />
+          <View style={styles.actions}>
+            <BigButton label={confirmLabel} onPress={() => onConfirm(value)} disabled={busy} />
+            <BigButton label="Annuler" variant="secondary" onPress={onClose} disabled={busy} />
+          </View>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -61,6 +63,7 @@ export function TextPromptModal({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'center', padding: spacing.md },
-  card: { backgroundColor: colors.surface, borderRadius: radius * 1.5, padding: spacing.md, gap: spacing.md },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
+  card: { backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md, ...elevation },
+  title: { ...type.title },
+  actions: { gap: spacing.sm, marginTop: spacing.xs },
 });

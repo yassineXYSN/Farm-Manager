@@ -3,8 +3,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, minTouchSize, radius, spacing } from '../theme';
+import { colors } from '../theme';
 import { formatHeure } from '../utils/dates';
+import { field } from './fieldStyles';
 
 interface Props {
   label: string;
@@ -23,16 +24,16 @@ export function TimeField({ label, heure, minute, onChange }: Props) {
     }
   };
   return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={field.group}>
+      <Text style={field.label}>{label}</Text>
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={`${label} : ${formatHeure(heure, minute)}. Changer l'heure`}
-        style={({ pressed }) => [styles.box, pressed && styles.pressed]}
+        style={({ pressed }) => [field.box, pressed && field.pressed]}
       >
-        <MaterialCommunityIcons name="clock-outline" size={24} color={colors.primary} />
-        <Text style={styles.value}>{formatHeure(heure, minute)}</Text>
+        <MaterialCommunityIcons name="clock-outline" size={22} color={colors.text} />
+        <Text style={[field.value, styles.figures]}>{formatHeure(heure, minute)}</Text>
       </Pressable>
       {/* On Android, rendering the picker opens the clock dialog. */}
       {open ? (
@@ -43,19 +44,5 @@ export function TimeField({ label, heure, minute, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { gap: spacing.xs },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
-  box: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: minTouchSize,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-  },
-  pressed: { backgroundColor: colors.surfacePressed },
-  value: { fontSize: fontSize.body, color: colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  figures: { fontVariant: ['tabular-nums'] },
 });

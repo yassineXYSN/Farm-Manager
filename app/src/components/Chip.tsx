@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { colors, fontSize, spacing } from '../theme';
+import { colors, radii, spacing, type } from '../theme';
+import { PressableScale } from './PressableScale';
 
 interface Props {
   label: string;
@@ -11,37 +12,38 @@ interface Props {
   accessibilityLabel?: string;
 }
 
-/** A pill-shaped button for quick choices and filters. */
+/** A pill for quick choices and filters; selected = printed in ink. */
 export function Chip({ label, onPress, selected, icon, accessibilityLabel }: Props) {
+  const fg = selected ? colors.onPrimary : colors.text;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: Boolean(selected) }}
-      hitSlop={4}
-      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
+      hitSlop={5}
+      style={({ pressed }) => [styles.chip, selected ? styles.selected : pressed && styles.pressed]}
     >
-      {icon && <MaterialCommunityIcons name={icon} size={20} color={selected ? colors.primary : colors.text} />}
-      <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
-    </Pressable>
+      {icon && <MaterialCommunityIcons name={icon} size={16} color={fg} />}
+      <Text style={[styles.label, { color: fg }]}>{label}</Text>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 44,
+    // 38 + 2 × 5 hit slop: 48 dp to touch.
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: 5,
+    paddingHorizontal: spacing.md - 4,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: colors.outline,
     backgroundColor: colors.surface,
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.selected },
+  selected: { borderColor: colors.primary, backgroundColor: colors.primary },
   pressed: { backgroundColor: colors.surfacePressed },
-  label: { fontSize: fontSize.label, color: colors.text },
-  selectedLabel: { color: colors.primary, fontWeight: '700' },
+  label: { ...type.label, fontSize: 14, lineHeight: 18 },
 });

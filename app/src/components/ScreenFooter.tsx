@@ -14,13 +14,13 @@ import { colors, spacing } from '../theme';
 export function ScreenFooter({ children }: { children: ReactNode }) {
   const insideTabs = useContext(BottomTabBarHeightContext) !== undefined;
   const { bottom } = useSafeAreaInsets();
-  return <View style={[styles.footer, { paddingBottom: spacing.md + (insideTabs ? 0 : bottom) }]}>{children}</View>;
+  return <View style={[styles.footer, { paddingBottom: spacing.sm + (insideTabs ? 0 : bottom) }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
     gap: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,

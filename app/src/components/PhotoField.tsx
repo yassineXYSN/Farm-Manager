@@ -2,7 +2,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '../theme';
+import { colors, radii, spacing, type } from '../theme';
+import { field } from './fieldStyles';
 import { estPdf } from '../utils/documents';
 import { errorMessage } from '../utils/errors';
 import { pagesDuPdf } from '../utils/pdf';
@@ -59,11 +60,11 @@ export function PhotoField({ label, value, onChange, apercus }: Props) {
 
   return (
     <View style={styles.group}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={field.label}>{label}</Text>
       {value && absent ? (
         <View style={styles.photoRow}>
           <View style={[styles.thumbnail, styles.pdfTile]} accessibilityLabel={pdf ? 'Document absent de ce téléphone' : 'Photo absente de ce téléphone'}>
-            <MaterialCommunityIcons name="image-off-outline" size={40} color={colors.textMuted} />
+            <MaterialCommunityIcons name="image-off-outline" size={28} color={colors.textMuted} />
             <Text style={styles.pdfLabel}>{pdf ? 'Document absent de ce téléphone' : 'Photo absente de ce téléphone'}</Text>
           </View>
           <Chip icon="close" label={pdf ? 'Retirer le document' : 'Retirer la photo'} onPress={() => onChange(null)} />
@@ -77,7 +78,7 @@ export function PhotoField({ label, value, onChange, apercus }: Props) {
           >
             {pdf ? (
               <View style={[styles.thumbnail, styles.pdfTile]}>
-                <MaterialCommunityIcons name="file-pdf-box" size={48} color={colors.danger} />
+                <MaterialCommunityIcons name="file-pdf-box" size={32} color={colors.danger} />
                 <Text style={styles.pdfLabel}>Document PDF</Text>
               </View>
             ) : (
@@ -104,18 +105,18 @@ export function PhotoField({ label, value, onChange, apercus }: Props) {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
+  group: { gap: spacing.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  thumbnail: { width: 120, height: 160, borderRadius: radius, backgroundColor: colors.border },
+  thumbnail: { width: 72, height: 96, borderRadius: radii.md, backgroundColor: colors.border },
   pdfTile: {
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
+    padding: spacing.sm,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: colors.outline,
   },
-  pdfLabel: { fontSize: fontSize.label, color: colors.text, textAlign: 'center' },
+  pdfLabel: { ...type.caption, color: colors.text, textAlign: 'center' },
 });
