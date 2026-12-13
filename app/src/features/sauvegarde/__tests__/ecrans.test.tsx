@@ -71,7 +71,7 @@ jest.mock('@react-navigation/native', () => ({ useNavigation: () => mockNavigati
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: Object.assign(() => null, { glyphMap: {} }) }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
-const TABLES = ['caisses', 'rubriques', 'transactions', 'sites_vente', 'clients', 'ventes', 'fournisseurs', 'approvisionnements', 'credits', 'paiements_credit', 'parametres'];
+const TABLES = ['caisses', 'rubriques', 'transactions', 'sites_vente', 'clients', 'ventes', 'fournisseurs', 'approvisionnements', 'credits', 'paiements_credit', 'parametres', 'produits', 'sites_stock', 'mouvements_stock', 'employes', 'pointages', 'versements_employe'];
 async function contenu(db: Db) {
   const tables: Record<string, unknown[]> = {};
   for (const table of TABLES) {
