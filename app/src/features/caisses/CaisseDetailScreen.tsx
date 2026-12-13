@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
@@ -12,15 +13,17 @@ import { ErrorText } from '../../components/ErrorText';
 import { HeaderIconButton } from '../../components/HeaderIconButton';
 import { Loading } from '../../components/Loading';
 import { ScreenFooter } from '../../components/ScreenFooter';
+import { ListSeparator, surfaces } from '../../components/ui';
 import type { CaisseResume } from '../../db/caisses';
 import type { TransactionAvecSolde, TransactionFilter } from '../../db/transactions';
 import { plural } from '../../db/validate';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { bandFor, colors, fonts, radii, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { formatDateFr, todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
-import { useCaisse, useRubriques, useTransactions } from './queries';
+import { entreesPermises } from './ChampsOperation';
+import { useCaisse, useCaisses, useRubriques, useTransactions } from './queries';
 import { RubriquePicker } from './RubriquePicker';
 import { TransactionRow } from './TransactionRow';
 import { dropMissingRubriqueFilter, isFilterActive, sumTransactions } from './transactionForm';
@@ -34,6 +37,7 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
   const [filter, setFilter] = useState<TransactionFilter>({});
   const [picker, setPicker] = useState<OpenPicker>(null);
   const caisse = useCaisse(caisseId);
+  const caisses = useCaisses();
   const rows = useTransactions(caisseId, filter);
   const rubriques = useRubriques(caisseId);
   const isFocused = useIsFocused();
@@ -42,7 +46,10 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
     navigation.setOptions({
       title: caisse.data?.nom ?? 'Caisse',
       headerRight: () => (
-        <View style={styles.headerButtons}>
+        <View style={surfaces.headerButtons}>
+          {caisse.data?.globale ? (
+            <HeaderIconButton icon="scale-balance" label="Bilan de la caisse globale" onPress={() => navigation.navigate('BilanGlobal', { caisseId })} />
+          ) : null}
           <HeaderIconButton
             icon="chart-bar"
             label="Statistiques de la caisse"
@@ -56,7 +63,7 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
         </View>
       ),
     });
-  }, [navigation, caisse.data?.nom, caisseId]);
+  }, [navigation, caisse.data?.nom, caisse.data?.globale, caisseId]);
 
   // The filtered rubrique may be deleted or merged away from the Rubriques screen.
   useEffect(() => {
@@ -73,11 +80,11 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
     }
   }, [isFocused, caisse.data, navigation]);
 
-  // A purchase's dépense opens its purchase: it changes with the purchase only.
+  // A payment's dépense opens its payment: it changes with that only.
   const openEntry = useCallback(
     (entry: TransactionAvecSolde) =>
-      entry.approvisionnementId !== null
-        ? navigation.navigate('ApproForm', { source: 'interne', approId: entry.approvisionnementId })
+      entry.versementId !== null && entry.versementEmployeId !== null
+        ? navigation.navigate('VersementForm', { employeId: entry.versementEmployeId, versementId: entry.versementId })
         : navigation.navigate('TransactionForm', { caisseId, transactionId: entry.id }),
     [navigation, caisseId],
   );
@@ -94,10 +101,12 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
         ? 'Sans rubrique'
         : (rubriques.data?.find((r) => r.id === filter.rubriqueId)?.nom ?? 'Rubrique');
   const today = todayIso();
+  // Only the global caisse takes entrées (R28): the others note dépenses.
+  const ajouter = entreesPermises(caisseId, caisses.data ?? []) ? 'Nouvelle opération' : 'Ajouter une dépense';
   const data = rows.data ?? [];
 
   const header = (
-    <View style={styles.header}>
+    <View style={surfaces.listHeader}>
       {caisse.data ? <SoldeCard caisse={caisse.data} /> : null}
       {caisse.isError || rows.isError ? <ErrorText message={errorMessage(caisse.error ?? rows.error)} /> : null}
       <View style={styles.filters}>
@@ -129,12 +138,12 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
   );
 
   return (
-    <View style={styles.screen}>
+    <View style={surfaces.screen}>
       <FlatList
         data={data}
         keyExtractor={(row) => String(row.id)}
         renderItem={({ item }) => <TransactionRow item={item} onPress={openEntry} />}
-        ItemSeparatorComponent={Separator}
+        ItemSeparatorComponent={ListSeparator}
         ListHeaderComponent={header}
         ListEmptyComponent={
           filtering ? (
@@ -147,11 +156,11 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
             <EmptyState
               icon="format-list-bulleted"
               title="Aucune opération"
-              message="Ajoutez la première avec « Nouvelle opération »."
+              message={`Ajoutez la première avec « ${ajouter} ».`}
             />
           )
         }
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={surfaces.listContent}
         refreshControl={
           <RefreshControl
             refreshing={rows.isRefetching || caisse.isRefetching}
@@ -159,14 +168,15 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
               void caisse.refetch();
               void rows.refetch();
             }}
-            colors={[colors.primary]}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.accent}
           />
         }
       />
       <ScreenFooter>
         <BigButton
           icon="plus"
-          label="Nouvelle opération"
+          label={ajouter}
           onPress={() => navigation.navigate('TransactionForm', { caisseId })}
         />
       </ScreenFooter>
@@ -203,13 +213,31 @@ export function CaisseDetailScreen({ navigation, route }: Props) {
 }
 
 function SoldeCard({ caisse }: { caisse: CaisseResume }) {
+  const band = bandFor(caisse.id);
   return (
     <View style={styles.soldeCard}>
-      <Text style={styles.soldeLabel}>Solde actuel</Text>
-      <Amount millimes={caisse.soldeMillimes} kind="solde" style={styles.solde} />
-      <Text style={styles.totals}>
-        Entrées : {formatDinars(caisse.totalEntreesMillimes)} · Dépenses : {formatDinars(caisse.totalDepensesMillimes)}
-      </Text>
+      <View style={[styles.soldeBand, { backgroundColor: band.fill }]}>
+        <Text style={[styles.soldeLabel, { color: band.on }]}>Solde actuel</Text>
+        {caisse.description ? (
+          <Text style={[styles.description, { color: band.on }]} numberOfLines={1}>
+            {caisse.description}
+          </Text>
+        ) : null}
+      </View>
+      <View style={styles.soldeBody}>
+        <Amount millimes={caisse.soldeMillimes} kind="solde" style={styles.solde} />
+        <View style={styles.flux}>
+          <View style={styles.fluxCol}>
+            <Text style={type.caption}>Entrées</Text>
+            <Text style={[styles.fluxMontant, { color: colors.success }]}>+{formatDinars(caisse.totalEntreesMillimes)}</Text>
+          </View>
+          <View style={styles.fluxDivider} />
+          <View style={styles.fluxCol}>
+            <Text style={type.caption}>Dépenses</Text>
+            <Text style={[styles.fluxMontant, { color: colors.danger }]}>−{formatDinars(caisse.totalDepensesMillimes)}</Text>
+          </View>
+        </View>
+      </View>
     </View>
   );
 }
@@ -217,34 +245,41 @@ function SoldeCard({ caisse }: { caisse: CaisseResume }) {
 function FilterTotals({ rows }: { rows: { entreeMillimes: number; depenseMillimes: number }[] }) {
   const { entreesMillimes, depensesMillimes } = sumTransactions(rows);
   return (
-    <Text style={styles.filterTotals}>
-      {rows.length === 0 ? 'Aucune opération' : plural(rows.length, 'opération')} · Entrées : {formatDinars(entreesMillimes)}{' '}
-      · Dépenses : {formatDinars(depensesMillimes)}
-    </Text>
+    <View style={styles.filterTotals}>
+      <MaterialCommunityIcons name="filter-variant" size={18} color={colors.text} />
+      <Text style={styles.filterTotalsText}>
+        {rows.length === 0 ? 'Aucune opération' : plural(rows.length, 'opération')} · Entrées : {formatDinars(entreesMillimes)}{' '}
+        · Dépenses : {formatDinars(depensesMillimes)}
+      </Text>
+    </View>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  listContent: { paddingBottom: spacing.md, flexGrow: 1 },
-  header: { padding: spacing.md, gap: spacing.md },
-  headerButtons: { flexDirection: 'row' },
   soldeCard: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius,
-    padding: spacing.md,
-    gap: spacing.xs,
+    borderRadius: radii.lg,
+    overflow: 'hidden',
   },
-  soldeLabel: { fontSize: fontSize.label, color: colors.textMuted },
-  solde: { fontSize: fontSize.heading },
-  totals: { fontSize: fontSize.label, color: colors.textMuted },
+  soldeBand: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: 2 },
+  soldeLabel: { ...type.section, color: undefined },
+  description: { ...type.label, color: undefined },
+  soldeBody: { padding: spacing.md, paddingTop: spacing.sm + 4, gap: spacing.md },
+  solde: { ...type.display },
+  flux: { flexDirection: 'row', gap: spacing.md, paddingTop: spacing.sm + 2, borderTopWidth: 1, borderTopColor: colors.border },
+  fluxCol: { flex: 1, gap: 2 },
+  fluxDivider: { width: 1, backgroundColor: colors.border },
+  fluxMontant: { ...type.amount },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  filterTotals: { fontSize: fontSize.label, fontWeight: '600', color: colors.text, lineHeight: 21 },
-  separator: { height: 1, backgroundColor: colors.border },
+  filterTotals: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    padding: spacing.sm + 4,
+    borderRadius: radii.md,
+    backgroundColor: colors.selected,
+  },
+  filterTotalsText: { ...type.label, fontFamily: fonts.semibold, flex: 1 },
 });

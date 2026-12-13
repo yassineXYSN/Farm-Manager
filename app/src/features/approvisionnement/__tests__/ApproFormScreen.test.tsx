@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Image } from 'react-native';
 
-import { listApprovisionnements } from '../../../db/approvisionnement';
+import { createApprovisionnement, listApprovisionnements } from '../../../db/approvisionnement';
+import { listCredits } from '../../../db/credits';
 import { createMigratedTestDb, type TestDb } from '../../../test-utils/createMigratedTestDb';
 import { factureAgriSud } from '../../../utils/ocr/__fixtures__/tunisie';
 import { pickPhoto } from '../../../utils/photos';
@@ -108,9 +109,53 @@ it('pre-fills the form from a scan, saves nothing before "Enregistrer", then sav
       fournisseurNom: 'STE AGRI-SUD SARL',
       photoUri: 'file:///docs/photos/p1.jpg',
       ocrRawText: factureAgriSud.text,
-      montantCreditMillimes: 0,
+      // Always à crédit (R27): the supplier read on the invoice is owed all of it.
+      montantCreditMillimes: 2_701_750,
+      creditResteMillimes: 2_701_750,
     }),
   ]);
+});
+
+it('records every achat à crédit, owed to a supplier who must be named (R27)', async () => {
+  await renderForm();
+  expect(screen.getByText('Un achat est toujours à crédit : il apparaît dans Crédits, « Nous devons ».')).toBeTruthy();
+  expect(screen.queryByText('Comptant')).toBeNull();
+  expect(screen.queryByText(/Payé depuis la caisse/)).toBeNull();
+
+  await fireEvent.changeText(screen.getByLabelText('Produit'), 'Mazout');
+  await fireEvent.changeText(screen.getByLabelText('Valeur'), '1200');
+  await fireEvent.press(screen.getByText('Enregistrer'));
+  expect(await screen.findByText('Indiquez le fournisseur : un achat est toujours à crédit.')).toBeTruthy();
+  expect(await listApprovisionnements(mockDb, 'externe')).toEqual([]);
+
+  await fireEvent.changeText(screen.getByLabelText('Fournisseur'), 'Station Agil');
+  await fireEvent.press(screen.getByText('Enregistrer'));
+
+  await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled());
+  expect(await listCredits(mockDb)).toEqual([
+    expect.objectContaining({ type: 'fournisseur', contrepartieNom: 'Station Agil', montantTotalMillimes: 1_200_000, resteMillimes: 1_200_000 }),
+  ]);
+});
+
+it('suggests the products and suppliers already used, and fills in the unit of the product picked', async () => {
+  await createApprovisionnement(mockDb, {
+    source: 'externe',
+    date: '2026-09-01',
+    produit: 'Mazout',
+    quantite: 200,
+    unite: 'L',
+    valeurMillimes: 400_000,
+    fournisseurNom: 'Station Agil',
+  });
+  await renderForm();
+  await fireEvent.changeText(screen.getByLabelText('Produit'), 'maz');
+  await fireEvent.press(await screen.findByText('Mazout'));
+  expect(screen.getByDisplayValue('Mazout')).toBeTruthy();
+  await waitFor(() => expect(screen.getByLabelText('Unité').props.value).toBe('L'));
+
+  await fireEvent.changeText(screen.getByLabelText('Fournisseur'), 'agil');
+  await fireEvent.press(await screen.findByText('Station Agil'));
+  expect(screen.getByLabelText('Fournisseur').props.value).toBe('Station Agil');
 });
 
 it('keeps what he typed before scanning, and offers the value read instead', async () => {

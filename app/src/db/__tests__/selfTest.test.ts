@@ -1,4 +1,5 @@
 import { createMigratedTestDb } from '../../test-utils/createMigratedTestDb';
+import { createCaisse } from '../caisses';
 import { createTestDb } from '../../test-utils/createTestDb';
 import { getDatabaseInfo } from '../diagnostics';
 import { MIGRATIONS } from '../migrations';
@@ -17,6 +18,16 @@ describe('runSelfTest', () => {
     expect(checks.map((check) => check.label)).toContain('Crédit hors vente payé en deux fois');
     expect(checks.map((check) => check.label)).toContain("Statistiques d'une caisse et des crédits");
     expect(checks).toHaveLength(8);
+    db.close();
+  });
+});
+
+describe('runSelfTest on a phone that has a global caisse', () => {
+  it('still passes: its history is written past the rule that only the global caisse takes entrées (R28)', async () => {
+    const db = await createMigratedTestDb();
+    await createCaisse(db, { nom: 'Alimentation caisse', globale: true });
+
+    expect((await runSelfTest(db)).filter((check) => !check.ok)).toEqual([]);
     db.close();
   });
 });

@@ -1,7 +1,6 @@
 import { deleteOrphanFournisseurs, findOrCreateFournisseur } from './contreparties';
 import { deleteCreditForSource, syncCreditForSource, type CreditStatut } from './credits';
 import { DomainError } from './errors';
-import { rubriquePourAchat } from './rubriques';
 import type { Db } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText, requiredText } from './validate';
 
@@ -20,22 +19,21 @@ export interface ApprovisionnementInput {
   unite?: string | null;
   valeurMillimes: number;
   numBonLivraison?: string | null;
-  /** Required when part of the purchase is on credit. */
+  /**
+   * The supplier who gives credit: required. An achat is always entirely à
+   * crédit (R27); paying cash is a dépense in a caisse instead. Only an
+   * achat that was already paid cash before R27 can be edited without one.
+   */
   fournisseurNom?: string | null;
-  /** Part not paid on delivery: 0 = comptant, = valeur = entirely à crédit. */
-  montantCreditMillimes?: number;
   dateEcheance?: string | null;
   photoUri?: string | null;
   ocrRawText?: string | null;
   note?: string | null;
   /**
-   * De notre société only: the caisse it was paid from. Its full value is
-   * then a dépense in that caisse, kept in step with the purchase (ignored
-   * hors société).
+   * The caisse this achat belongs to (R31): a label only. Nothing is written
+   * in that caisse and its solde never changes, the achat is still à crédit.
    */
   caisseId?: number | null;
-  /** That dépense's rubrique; absent or null = the one the product names, else "Approvisionnement". */
-  rubriqueId?: number | null;
 }
 
 export interface ApprovisionnementLigne {
@@ -49,6 +47,8 @@ export interface ApprovisionnementLigne {
   numBonLivraison: string | null;
   fournisseurId: number | null;
   fournisseurNom: string | null;
+  caisseId: number | null;
+  caisseNom: string | null;
   montantCreditMillimes: number;
   creditId: number | null;
   creditStatut: CreditStatut | null;
@@ -60,11 +60,6 @@ export interface ApprovisionnementLigne {
   photoUri: string | null;
   ocrRawText: string | null;
   note: string | null;
-  caisseId: number | null;
-  caisseNom: string | null;
-  /** Its dépense in that caisse. */
-  depenseId: number | null;
-  depenseRubriqueId: number | null;
 }
 
 export interface SourceTotals {
@@ -78,24 +73,22 @@ export interface SourceTotals {
 const APPRO_COLUMNS = `
   a.id, a.source, a.date, a.produit, a.quantite, a.unite, a.valeur_millimes AS valeurMillimes,
   a.num_bon_livraison AS numBonLivraison, a.fournisseur_id AS fournisseurId, f.nom AS fournisseurNom,
+  a.caisse_id AS caisseId, k.nom AS caisseNom,
   a.montant_credit_millimes AS montantCreditMillimes,
   c.id AS creditId, c.statut AS creditStatut,
   c.montant_total_millimes - c.montant_paye_millimes AS creditResteMillimes,
   c.montant_paye_millimes AS creditPayeMillimes, c.date_echeance AS creditDateEcheance,
   (SELECT COUNT(*) FROM paiements_credit p WHERE p.credit_id = c.id) AS nbRemboursements,
-  a.photo_uri AS photoUri, a.ocr_raw_text AS ocrRawText, a.note,
-  a.caisse_id AS caisseId, k.nom AS caisseNom, t.id AS depenseId, t.rubrique_id AS depenseRubriqueId`;
+  a.photo_uri AS photoUri, a.ocr_raw_text AS ocrRawText, a.note`;
 
 const APPRO_FROM = `
   FROM approvisionnements a
   LEFT JOIN fournisseurs f ON f.id = a.fournisseur_id
-  LEFT JOIN credits c ON c.source_type = 'approvisionnement' AND c.source_id = a.id
   LEFT JOIN caisses k ON k.id = a.caisse_id
-  LEFT JOIN transactions t ON t.approvisionnement_id = a.id`;
+  LEFT JOIN credits c ON c.source_type = 'approvisionnement' AND c.source_id = a.id`;
 
-async function prepare(db: Db, input: ApprovisionnementInput) {
+async function prepare(db: Db, input: ApprovisionnementInput, credit: number) {
   const valeur = input.valeurMillimes;
-  const credit = input.montantCreditMillimes ?? 0;
   assertIsoDate(input.date);
   assertMillimes(valeur, 'valeurMillimes');
   assertMillimes(credit, 'montantCreditMillimes');
@@ -116,11 +109,11 @@ async function prepare(db: Db, input: ApprovisionnementInput) {
   if (credit > 0 && !fournisseurNom) {
     throw new DomainError('Indiquez le fournisseur qui fait crédit.');
   }
-  const fournisseurId = fournisseurNom ? await findOrCreateFournisseur(db, fournisseurNom) : null;
-  const caisseId = input.source === 'interne' ? (input.caisseId ?? null) : null;
-  if (caisseId !== null && !(await db.getFirstAsync('SELECT id FROM caisses WHERE id = ?', [caisseId]))) {
+  const caisseId = input.caisseId ?? null;
+  if (caisseId !== null && !(await db.getFirstAsync('SELECT 1 FROM caisses WHERE id = ?', [caisseId]))) {
     throw new DomainError("Cette caisse n'existe plus : choisissez-en une autre.");
   }
+  const fournisseurId = fournisseurNom ? await findOrCreateFournisseur(db, fournisseurNom) : null;
   return {
     columns: [
       input.source,
@@ -141,7 +134,6 @@ async function prepare(db: Db, input: ApprovisionnementInput) {
     credit,
     fournisseurId,
     fournisseurNom,
-    caisseId,
   };
 }
 
@@ -161,61 +153,49 @@ async function syncCredit(db: Db, id: number, input: ApprovisionnementInput, p: 
 }
 
 /**
- * The purchase's dépense in its caisse: written, moved or updated to match
- * it, or removed when it has no caisse. The full value counts, credit
- * included (decided 2026-09-29): the caisse records what was bought, and a
- * later repayment of the credit is not a second dépense.
+ * The insert alone, for callers that already hold a transaction (SQLite has no
+ * nested ones). An achat is entirely à crédit (R27); only history passes
+ * another `creditMillimes` (the Excel import writes what was paid cash, the
+ * test fixtures replay old purchases).
  */
-async function syncDepense(db: Db, id: number, input: ApprovisionnementInput, p: Awaited<ReturnType<typeof prepare>>) {
-  const existante = await db.getFirstAsync<{ id: number }>('SELECT id FROM transactions WHERE approvisionnement_id = ?', [id]);
-  if (p.caisseId === null) {
-    if (existante) {
-      await db.runAsync('DELETE FROM transactions WHERE id = ?', [existante.id]);
-    }
-    return;
-  }
-  const rubriqueId = input.rubriqueId ?? (await rubriquePourAchat(db, p.caisseId, p.produit));
-  const colonnes = [p.caisseId, input.date, p.produit, rubriqueId, input.valeurMillimes];
-  if (existante) {
-    await db.runAsync(
-      `UPDATE transactions
-          SET caisse_id = ?, date = ?, designation = ?, rubrique_id = ?, depense_millimes = ?, entree_millimes = 0
-        WHERE id = ?`,
-      [...colonnes, existante.id],
-    );
-  } else {
-    await db.runAsync(
-      `INSERT INTO transactions (caisse_id, date, designation, rubrique_id, depense_millimes, approvisionnement_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [...colonnes, id, nowIso()],
-    );
-  }
+export async function insertApprovisionnement(
+  db: Db,
+  input: ApprovisionnementInput,
+  creditMillimes = input.valeurMillimes,
+): Promise<number> {
+  const p = await prepare(db, input, creditMillimes);
+  const { lastInsertRowId } = await db.runAsync(
+    `INSERT INTO approvisionnements
+       (source, date, produit, quantite, unite, valeur_millimes, num_bon_livraison, fournisseur_id,
+        montant_credit_millimes, photo_uri, ocr_raw_text, note, caisse_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [...p.columns, nowIso()],
+  );
+  await syncCredit(db, lastInsertRowId, input, p);
+  return lastInsertRowId;
 }
 
 export async function createApprovisionnement(db: Db, input: ApprovisionnementInput): Promise<number> {
   let id = 0;
   await db.withTransactionAsync(async () => {
-    const p = await prepare(db, input);
-    const { lastInsertRowId } = await db.runAsync(
-      `INSERT INTO approvisionnements
-         (source, date, produit, quantite, unite, valeur_millimes, num_bon_livraison, fournisseur_id,
-          montant_credit_millimes, photo_uri, ocr_raw_text, note, caisse_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [...p.columns, nowIso()],
-    );
-    id = lastInsertRowId;
-    await syncCredit(db, id, input, p);
-    await syncDepense(db, id, input, p);
+    id = await insertApprovisionnement(db, input);
   });
   return id;
 }
 
 export async function updateApprovisionnement(db: Db, id: number, input: ApprovisionnementInput): Promise<void> {
   await db.withTransactionAsync(async () => {
-    if (!(await db.getFirstAsync('SELECT id FROM approvisionnements WHERE id = ?', [id]))) {
+    const ancien = await db.getFirstAsync<{ valeur: number; credit: number }>(
+      'SELECT valeur_millimes AS valeur, montant_credit_millimes AS credit FROM approvisionnements WHERE id = ?',
+      [id],
+    );
+    if (!ancien) {
       throw new DomainError("Cet approvisionnement n'existe plus : il a été supprimé entre-temps.");
     }
-    const p = await prepare(db, input);
+    // An edit never makes an old achat owe more than it did: one paid cash
+    // before R27 stays comptant, one part-paid keeps its part. Else all of it.
+    const credit = ancien.credit === ancien.valeur ? input.valeurMillimes : Math.min(ancien.credit, input.valeurMillimes);
+    const p = await prepare(db, input, credit);
     // Credit first: if repayments forbid the change, nothing is written.
     await syncCredit(db, id, input, p);
     await db.runAsync(
@@ -226,7 +206,6 @@ export async function updateApprovisionnement(db: Db, id: number, input: Approvi
         WHERE id = ?`,
       [...p.columns, id],
     );
-    await syncDepense(db, id, input, p);
     await deleteOrphanFournisseurs(db);
   });
 }
@@ -244,7 +223,6 @@ export async function deleteApprovisionnement(db: Db, id: number): Promise<strin
     );
     photoUri = row?.photoUri ?? null;
     await deleteCreditForSource(db, { type: 'approvisionnement', id });
-    await db.runAsync('DELETE FROM transactions WHERE approvisionnement_id = ?', [id]);
     await db.runAsync('DELETE FROM approvisionnements WHERE id = ?', [id]);
     await deleteOrphanFournisseurs(db);
   });

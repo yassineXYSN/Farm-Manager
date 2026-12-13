@@ -1,4 +1,4 @@
-import { createApprovisionnement } from '../db/approvisionnement';
+import { createApprovisionnement, insertApprovisionnement } from '../db/approvisionnement';
 import { createCaisse } from '../db/caisses';
 import { createStandaloneCredit, listCredits, recordPaiement } from '../db/credits';
 import { listRubriques } from '../db/rubriques';
@@ -107,38 +107,28 @@ export async function remplirFerme(db: Db) {
   });
   await recordPaiement(db, amine, { date: '2026-09-04', montantMillimes: 2_000 * DT });
 
-  await createApprovisionnement(db, {
-    source: 'interne',
-    date: '2026-09-01',
-    produit: 'Semences',
-    valeurMillimes: 2_000 * DT,
-    fournisseurNom: 'Coop',
-  });
+  // Since R27 an achat is entirely à crédit; the ones already paid (cash or part) are history, written with their credit.
+  await insertApprovisionnement(
+    db,
+    { source: 'interne', date: '2026-09-01', produit: 'Semences', valeurMillimes: 2_000 * DT, fournisseurNom: 'Coop' },
+    0,
+  );
   await createApprovisionnement(db, {
     source: 'interne',
     date: '2026-09-15',
     produit: 'semences',
     valeurMillimes: 1_000 * DT,
-    montantCreditMillimes: 1_000 * DT,
     fournisseurNom: 'Coop',
     dateEcheance: '2026-09-20',
   });
-  await createApprovisionnement(db, {
-    source: 'externe',
-    date: '2026-08-10',
-    produit: 'Mazout',
-    valeurMillimes: 1_200_500,
-    montantCreditMillimes: 700 * DT,
-    fournisseurNom: 'Station Agil',
-  });
+  await insertApprovisionnement(
+    db,
+    { source: 'externe', date: '2026-08-10', produit: 'Mazout', valeurMillimes: 1_200_500, fournisseurNom: 'Station Agil' },
+    700 * DT,
+  );
   const agil = (await listCredits(db, { type: 'fournisseur' })).find((c) => c.contrepartieNom === 'Station Agil');
   await recordPaiement(db, agil!.id, { date: '2026-08-20', montantMillimes: 200 * DT });
-  await createApprovisionnement(db, {
-    source: 'externe',
-    date: '2026-09-12',
-    produit: 'Engrais',
-    valeurMillimes: 3_500 * DT,
-  });
+  await insertApprovisionnement(db, { source: 'externe', date: '2026-09-12', produit: 'Engrais', valeurMillimes: 3_500 * DT }, 0);
   await createStandaloneCredit(db, {
     type: 'fournisseur',
     nom: 'Station Agil',

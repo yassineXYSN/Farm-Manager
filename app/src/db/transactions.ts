@@ -1,3 +1,4 @@
+import { assertEntreeAutorisee } from './caisses';
 import { DomainError } from './errors';
 import type { Db, SqlValue } from './types';
 import { assertIsoDate, assertMillimes, nowIso, optionalText } from './validate';
@@ -26,8 +27,12 @@ export interface Transaction {
   apporteur: string | null;
   note: string | null;
   photoUri: string | null;
-  /** Set when this is a purchase's dépense: it changes with the purchase only. */
+  /** Always null since R27 (migration 10 cut the link of the dépenses once written for a purchase). */
   approvisionnementId: number | null;
+  /** Set when this is the dépense of a payment to an employee: it changes with that payment only. */
+  versementId: number | null;
+  /** The employee that payment went to. */
+  versementEmployeId: number | null;
 }
 
 export interface TransactionAvecSolde extends Transaction {
@@ -46,7 +51,8 @@ const COLUMNS = `
   t.id, t.caisse_id AS caisseId, t.date, t.designation,
   t.rubrique_id AS rubriqueId, r.nom AS rubriqueNom,
   t.entree_millimes AS entreeMillimes, t.depense_millimes AS depenseMillimes,
-  t.apporteur, t.note, t.photo_uri AS photoUri, t.approvisionnement_id AS approvisionnementId`;
+  t.apporteur, t.note, t.photo_uri AS photoUri, t.approvisionnement_id AS approvisionnementId,
+  t.versement_id AS versementId, (SELECT v.employe_id FROM versements_employe v WHERE v.id = t.versement_id) AS versementEmployeId`;
 
 function toColumns(input: TransactionInput): SqlValue[] {
   const entree = input.entreeMillimes ?? 0;
@@ -69,7 +75,8 @@ function toColumns(input: TransactionInput): SqlValue[] {
   ];
 }
 
-export async function createTransaction(db: Db, caisseId: number, input: TransactionInput): Promise<number> {
+/** The insert alone, without R28's rule: history (the Excel import, the self-test) may put entrées in any caisse. */
+export async function insertTransaction(db: Db, caisseId: number, input: TransactionInput): Promise<number> {
   const { lastInsertRowId } = await db.runAsync(
     `INSERT INTO transactions
        (date, designation, rubrique_id, entree_millimes, depense_millimes, apporteur, note, photo_uri, caisse_id, created_at)
@@ -79,23 +86,47 @@ export async function createTransaction(db: Db, caisseId: number, input: Transac
   return lastInsertRowId;
 }
 
+/** A new entry typed by him: an entrée only goes in the global caisse (R28), a dépense anywhere. */
+export async function createTransaction(db: Db, caisseId: number, input: TransactionInput): Promise<number> {
+  if ((input.entreeMillimes ?? 0) > 0) {
+    await assertEntreeAutorisee(db, caisseId);
+  }
+  return insertTransaction(db, caisseId, input);
+}
+
 const DEPENSE_D_ACHAT =
   "Cette dépense vient d'un approvisionnement : modifiez ou supprimez l'achat dans Approvisionnement.";
 
-/** A purchase's dépense is changed through the purchase, never on its own. */
+const DEPENSE_DE_PAIEMENT =
+  "Cette dépense vient d'un paiement à un employé : modifiez ou supprimez le paiement dans Employés.";
+
+/** A purchase's or a payment's dépense is changed through it, never on its own. */
 async function assertPasUnAchat(db: Db, id: number) {
-  const row = await db.getFirstAsync<{ achat: number | null }>(
-    'SELECT approvisionnement_id AS achat FROM transactions WHERE id = ?',
+  const row = await db.getFirstAsync<{ achat: number | null; paiement: number | null }>(
+    'SELECT approvisionnement_id AS achat, versement_id AS paiement FROM transactions WHERE id = ?',
     [id],
   );
   if (row?.achat != null) {
     throw new DomainError(DEPENSE_D_ACHAT);
+  }
+  if (row?.paiement != null) {
+    throw new DomainError(DEPENSE_DE_PAIEMENT);
   }
 }
 
 export async function updateTransaction(db: Db, id: number, input: TransactionInput): Promise<void> {
   const columns = toColumns(input);
   await assertPasUnAchat(db, id);
+  if ((input.entreeMillimes ?? 0) > 0) {
+    // An entrée already there (history, Excel import) stays editable; a dépense cannot become one on a project caisse.
+    const avant = await db.getFirstAsync<{ caisseId: number; entree: number }>(
+      'SELECT caisse_id AS caisseId, entree_millimes AS entree FROM transactions WHERE id = ?',
+      [id],
+    );
+    if (avant && avant.entree === 0) {
+      await assertEntreeAutorisee(db, avant.caisseId);
+    }
+  }
   const { changes } = await db.runAsync(
     `UPDATE transactions
         SET date = ?, designation = ?, rubrique_id = ?, entree_millimes = ?, depense_millimes = ?,

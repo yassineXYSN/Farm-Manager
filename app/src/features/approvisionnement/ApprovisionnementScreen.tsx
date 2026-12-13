@@ -1,16 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorText } from '../../components/ErrorText';
+import { HeaderIconButton } from '../../components/HeaderIconButton';
 import { Loading } from '../../components/Loading';
 import { ScreenFooter } from '../../components/ScreenFooter';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
+import { ListSeparator, StatLine, surfaces } from '../../components/ui';
 import type { SourceAppro, SourceTotals } from '../../db/approvisionnement';
 import { plural } from '../../db/validate';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, radii, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { errorMessage } from '../../utils/errors';
 import { SOURCES } from './approForm';
@@ -23,6 +25,14 @@ export function ApprovisionnementScreen() {
   const rows = useApprovisionnements(source);
   const totals = useSourceTotals(source);
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <HeaderIconButton icon="microsoft-excel" label="Importer depuis Excel" onPress={() => navigation.navigate('ImportAppro')} />
+      ),
+    });
+  }, [navigation]);
+
   const openAchat = useCallback(
     (approId: number) => navigation.navigate('ApproForm', { source, approId }),
     [navigation, source],
@@ -34,14 +44,14 @@ export function ApprovisionnementScreen() {
   const error = rows.error ?? totals.error;
 
   return (
-    <View style={styles.screen}>
+    <View style={surfaces.screen}>
       <FlatList
         data={rows.data ?? []}
         keyExtractor={(row) => String(row.id)}
         renderItem={({ item }) => <ApproRow item={item} onPress={openAchat} />}
-        ItemSeparatorComponent={Separator}
+        ItemSeparatorComponent={ListSeparator}
         ListHeaderComponent={
-          <View style={styles.header}>
+          <View style={surfaces.listHeader}>
             <SegmentedSwitch options={SOURCES} value={source} onChange={setSource} />
             {totals.data ? <TotalsCard totals={totals.data} /> : null}
             {error ? <ErrorText message={errorMessage(error)} /> : null}
@@ -57,7 +67,7 @@ export function ApprovisionnementScreen() {
             />
           )
         }
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={surfaces.listContent}
         refreshControl={
           <RefreshControl
             refreshing={rows.isRefetching || totals.isRefetching}
@@ -65,7 +75,8 @@ export function ApprovisionnementScreen() {
               void rows.refetch();
               void totals.refetch();
             }}
-            colors={[colors.primary]}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.accent}
           />
         }
       />
@@ -84,39 +95,32 @@ function TotalsCard({ totals }: { totals: SourceTotals }) {
   const reste = totals.resteACreditMillimes;
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>Total achats</Text>
-      <Text style={styles.total}>{formatDinars(totals.totalMillimes)}</Text>
-      <View style={styles.cardLine}>
-        <Text style={styles.lineLabel}>Reste à payer</Text>
-        <Text style={[styles.lineValue, reste > 0 && styles.reste]}>{formatDinars(reste)}</Text>
+      <View style={styles.head}>
+        <Text style={type.caption}>Total achats</Text>
+        <Text style={type.caption}>{totals.nbAchats === 0 ? 'Aucun achat' : plural(totals.nbAchats, 'achat')}</Text>
       </View>
-      <Text style={styles.count}>{totals.nbAchats === 0 ? 'Aucun achat' : plural(totals.nbAchats, 'achat')}</Text>
+      <Text style={styles.total}>{formatDinars(totals.totalMillimes)}</Text>
+      <View style={styles.lines}>
+        <StatLine
+          label="Reste à payer"
+          value={formatDinars(reste)}
+          valueStyle={reste > 0 ? { color: colors.danger } : undefined}
+        />
+      </View>
     </View>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  listContent: { paddingBottom: spacing.md, flexGrow: 1 },
-  header: { padding: spacing.md, gap: spacing.md },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius,
+    borderRadius: radii.lg,
     padding: spacing.md,
     gap: spacing.xs,
   },
-  label: { fontSize: fontSize.label, color: colors.textMuted },
-  total: { fontSize: fontSize.heading, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  cardLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  lineLabel: { fontSize: fontSize.body, color: colors.textMuted },
-  lineValue: { fontSize: fontSize.body, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
-  reste: { color: colors.danger },
-  count: { fontSize: fontSize.label, color: colors.textMuted },
-  separator: { height: 1, backgroundColor: colors.border },
+  head: { flexDirection: 'row', justifyContent: 'space-between' },
+  total: { ...type.display, fontVariant: ['tabular-nums'] },
+  lines: { paddingTop: spacing.sm + 2, marginTop: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
 });

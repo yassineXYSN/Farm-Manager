@@ -10,20 +10,20 @@ export interface DerniersChoix {
   caisseId: number | null;
   siteId: number | null;
   sourceAchat: SourceAppro | null;
-  /** The caisse the last purchase de notre société was paid from. */
-  caisseAchatId: number | null;
+  /** The site of the last stock movement. */
+  siteStockId: number | null;
 }
 
 const CLES = {
   caisseId: 'rapide_caisse',
   siteId: 'rapide_site',
   sourceAchat: 'rapide_source_achat',
-  caisseAchatId: 'rapide_caisse_achat',
+  siteStockId: 'rapide_site_stock',
 } as const;
 
 export async function getDerniersChoix(db: Db): Promise<DerniersChoix> {
   const rows = await db.getAllAsync<{ cle: string; valeur: string }>(
-    `SELECT cle, valeur FROM parametres WHERE cle IN (?, ?, ?, ?)`,
+    `SELECT cle, valeur FROM parametres WHERE cle IN (${Object.values(CLES).map(() => '?').join(', ')})`,
     Object.values(CLES),
   );
   const lu = new Map(rows.map((row) => [row.cle, row.valeur]));
@@ -33,7 +33,7 @@ export async function getDerniersChoix(db: Db): Promise<DerniersChoix> {
     caisseId: id(CLES.caisseId),
     siteId: id(CLES.siteId),
     sourceAchat: source === 'interne' || source === 'externe' ? source : null,
-    caisseAchatId: id(CLES.caisseAchatId),
+    siteStockId: id(CLES.siteStockId),
   };
 }
 
@@ -72,7 +72,6 @@ export interface SuggestionsCaisse {
 /**
  * What he types most in this caisse on this side (entrée or dépense): the
  * désignations, each with the rubrique it had last time, and the rubriques.
- * A purchase's dépense is left out: it is written by its purchase.
  */
 export async function getSuggestionsCaisse(
   db: Db,
@@ -86,7 +85,7 @@ export async function getSuggestionsCaisse(
        FROM transactions t
        JOIN (SELECT MAX(id) AS id, COUNT(*) AS n
                FROM transactions
-              WHERE caisse_id = ? AND ${cote} AND approvisionnement_id IS NULL AND trim(designation) <> ''
+              WHERE caisse_id = ? AND ${cote} AND trim(designation) <> ''
               GROUP BY trim(designation) COLLATE NOCASE) g ON g.id = t.id
       ORDER BY g.n DESC, t.id DESC
       LIMIT ?`,
@@ -96,7 +95,7 @@ export async function getSuggestionsCaisse(
     `SELECT r.id, r.nom
        FROM rubriques r
        JOIN transactions t ON t.rubrique_id = r.id
-      WHERE t.caisse_id = ? AND t.${cote} AND t.approvisionnement_id IS NULL
+      WHERE t.caisse_id = ? AND t.${cote}
       GROUP BY r.id
       ORDER BY COUNT(*) DESC, MAX(t.id) DESC
       LIMIT ?`,

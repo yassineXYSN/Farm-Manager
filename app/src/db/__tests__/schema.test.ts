@@ -54,13 +54,19 @@ describe('schema', () => {
       'caisses',
       'clients',
       'credits',
+      'employes',
       'fournisseurs',
+      'mouvements_stock',
       'paiements_credit',
       'parametres',
+      'pointages',
+      'produits',
       'rubriques',
+      'sites_stock',
       'sites_vente',
       'transactions',
       'ventes',
+      'versements_employe',
     ]);
   });
 

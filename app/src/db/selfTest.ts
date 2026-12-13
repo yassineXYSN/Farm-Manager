@@ -15,7 +15,7 @@ import { MIGRATIONS } from './migrations';
 import { setRappelSettings } from './parametres';
 import { listRubriques } from './rubriques';
 import { getCaisseStats, getTotauxCredits, getVentesStats } from './stats';
-import { createTransaction, listTransactions } from './transactions';
+import { createTransaction, insertTransaction, listTransactions } from './transactions';
 import type { Db } from './types';
 import { createSite, createVente, getSiteTotals } from './ventes';
 
@@ -67,7 +67,7 @@ export async function runSelfTest(db: Db): Promise<SelfTestCheck[]> {
   });
 
   await check('Une opération antidatée se range à sa date', async () => {
-    await createTransaction(db, caisse, { date: '2025-10-01', designation: 'antidatée', entreeMillimes: 100_000 * DT });
+    await insertTransaction(db, caisse, { date: '2025-10-01', designation: 'antidatée', entreeMillimes: 100_000 * DT });
     const [first, ...rest] = await listTransactions(db, caisse);
     return [[first.designation, rest[rest.length - 1].soldeMillimes / DT], ['antidatée', 65_155]];
   });
@@ -105,17 +105,16 @@ export async function runSelfTest(db: Db): Promise<SelfTestCheck[]> {
     ];
   });
 
-  await check('Crédit fournisseur partiel puis remboursé', async () => {
+  await check('Crédit fournisseur puis remboursé', async () => {
     await createApprovisionnement(db, {
       source: 'externe',
       date: '2026-09-10',
       produit: 'Mazout',
       valeurMillimes: 1_200_500,
-      montantCreditMillimes: 700_000,
       fournisseurNom: 'Autotest fournisseur',
     });
     const [credit] = await listCredits(db, { type: 'fournisseur' });
-    await recordPaiement(db, credit.id, { date: '2026-09-20', montantMillimes: 700_000 });
+    await recordPaiement(db, credit.id, { date: '2026-09-20', montantMillimes: 1_200_500 });
     const [after] = await listCredits(db, { type: 'fournisseur', includeSoldes: true });
     return [[credit.statut, after.statut, after.resteMillimes], ['ouvert', 'solde', 0]];
   });

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { Platform } from 'react-native';
 
 import {
   createApprovisionnement,
@@ -14,15 +15,21 @@ import {
   type ApprovisionnementLigne,
   type SourceAppro,
 } from '../../db/approvisionnement';
+import appConfig from '../../../app.json';
+import { creerSauvegarde, sauvegardeEnJson } from '../../db/backup';
+import { apercuImportAppro, importerAppro, type LigneAppro } from '../../db/importAppro';
 import { useDb } from '../../db/useDb';
+import { lireClasseur } from '../../utils/xlsxLecture';
+import { nomCopieAvantImport } from '../sauvegarde/fichiers';
+import { choisirFichier, ecrireSauvegarde, lireOctets, supprimerAnciennes } from '../sauvegarde/stockage';
+import { lireAppro, type ApproLu } from './lectureAppro';
 import { saveWithPhoto } from '../../utils/photoSave';
 import { deletePhotos } from '../../utils/photos';
 
 // React Query over the approvisionnement repository. Every mutation
-// invalidates the purchase queries, the credits ones (a purchase opens,
-// changes or closes a supplier credit) and the caisses and rubriques ones (a
-// purchase de notre société writes its dépense in a caisse, and may create
-// the "Approvisionnement" rubrique).
+// invalidates the purchase queries and the credits ones: a purchase is always
+// à crédit (R27), so it opens, changes or closes a supplier credit. It never
+// touches a caisse.
 
 export const approKeys = {
   all: ['approvisionnements'] as const,
@@ -34,8 +41,6 @@ export const approKeys = {
 };
 
 const CREDITS_PREFIX = ['credits'] as const;
-const CAISSES_PREFIX = ['caisses'] as const;
-const RUBRIQUES_PREFIX = ['rubriques'] as const;
 
 function useInvalidate() {
   const client = useQueryClient();
@@ -43,8 +48,6 @@ function useInvalidate() {
     await Promise.all([
       client.invalidateQueries({ queryKey: approKeys.all }),
       client.invalidateQueries({ queryKey: CREDITS_PREFIX }),
-      client.invalidateQueries({ queryKey: CAISSES_PREFIX }),
-      client.invalidateQueries({ queryKey: RUBRIQUES_PREFIX }),
     ]);
   };
 }
@@ -147,5 +150,59 @@ export function useDeleteApprovisionnement() {
       }
     },
     onSuccess: invalidate,
+  });
+}
+
+// --- Import of an approvisionnement workbook: pick and read the file (nothing
+// written), preview against the phone's data, then write after a copy of the data.
+
+export interface ClasseurAppro {
+  nomFichier: string;
+  /** Null: the file has no purchases table. */
+  lu: ApproLu | null;
+}
+
+/** Opens the phone's file picker and reads the workbook. Null if cancelled. */
+export function useChoisirClasseurAppro() {
+  return useMutation({
+    mutationFn: async (): Promise<ClasseurAppro | null> => {
+      const fichier = await choisirFichier();
+      if (!fichier) {
+        return null;
+      }
+      return { nomFichier: fichier.nom, lu: lireAppro(lireClasseur(await lireOctets(fichier.uri))) };
+    },
+  });
+}
+
+export function useApercuImportAppro(lignes: LigneAppro[]) {
+  const db = useDb();
+  return useQuery({
+    queryKey: ['approvisionnements', 'apercu', lignes.length, lignes[0]?.ligneExcel],
+    queryFn: () => apercuImportAppro(db, lignes),
+    staleTime: 0,
+    gcTime: 0,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useImporterAppro() {
+  const db = useDb();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (lignes: LigneAppro[]) => {
+      const maintenant = new Date();
+      const sauvegarde = await creerSauvegarde(db, {
+        versionApplication: appConfig.expo.version,
+        plateforme: Platform.OS,
+        maintenant,
+      });
+      const copie = nomCopieAvantImport(maintenant);
+      await ecrireSauvegarde(copie, sauvegardeEnJson(sauvegarde));
+      supprimerAnciennes();
+      return { resultat: await importerAppro(db, lignes), copie };
+    },
+    // Purchases, suppliers, credits and caisse dépenses: every screen reads again.
+    onSettled: () => client.invalidateQueries(),
   });
 }
