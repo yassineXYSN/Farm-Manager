@@ -1,28 +1,28 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text, View, type ScrollView, type TextInput } from 'react-native';
 
+import { AutoCompleteField } from '../../components/AutoCompleteField';
 import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
-import { ErrorText } from '../../components/ErrorText';
+import { FormScroll } from '../../components/FormScroll';
+import { Choix, Enregistre, PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
 import { OptionalDateField } from '../../components/OptionalDateField';
 import { RecordUnavailable } from '../../components/RecordUnavailable';
-import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Vente } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
 import { useConfirmLeave } from '../../navigation/useConfirmLeave';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, radii, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
-import { suggestions } from '../../utils/suggestions';
+import { MODES } from '../rapide/AjoutVenteScreen';
 import { messageSupprimerVente } from './messages';
 import { useClients, useDeleteVente, useReadVente, useSaveVente, useVente } from './queries';
 import {
@@ -30,7 +30,6 @@ import {
   fromVente,
   nextVenteAfterSave,
   toVenteInput,
-  type ModePaiement,
   type VenteFormErrors,
   type VenteFormState,
 } from './venteForm';
@@ -74,11 +73,6 @@ interface FormProps {
   navigation: Props['navigation'];
 }
 
-const MODES: { value: ModePaiement; label: string; color: string }[] = [
-  { value: 'comptant', label: 'Comptant', color: colors.primary },
-  { value: 'credit', label: 'À crédit', color: colors.danger },
-];
-
 function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   const [form, setForm] = useState(initial);
   // What the form started from, or was reset to by "ajouter une autre".
@@ -86,8 +80,9 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   const allowLeave = useConfirmLeave(hasUnsavedChanges(baseline, form));
   const [errors, setErrors] = useState<VenteFormErrors>({});
   const [saveError, setSaveError] = useState<string>();
-  const [savedMessage, setSavedMessage] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const scroll = useRef<ScrollView>(null);
+  const montantCredit = useRef<TextInput>(null);
   // Set synchronously on the first tap: React Query reports "pending" a tick
   // later, and a quick double tap must not save the sale twice.
   const submitting = useRef(false);
@@ -96,16 +91,6 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
   const clients = useClients();
   const readVente = useReadVente();
   const busy = save.isPending || remove.isPending;
-  // Edge to edge: the last button must scroll clear of the system navigation bar.
-  const bottomInset = useSafeAreaInsets().bottom;
-
-  useEffect(() => {
-    if (!savedMessage) {
-      return;
-    }
-    const timer = setTimeout(() => setSavedMessage(false), 2500);
-    return () => clearTimeout(timer);
-  }, [savedMessage]);
 
   const update = (changes: Partial<VenteFormState>) => setForm((current) => ({ ...current, ...changes }));
 
@@ -126,9 +111,13 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
       await save.mutateAsync({ siteId, id: original?.id, input: result.input });
       if (another) {
         const next = nextVenteAfterSave(form);
+        const credit = result.input.montantCreditMillimes ?? 0;
         setForm(next);
         setBaseline(next);
-        setSavedMessage(true);
+        setMessage(
+          `Vente de ${formatDinars(result.input.montantMillimes)} enregistrée` +
+            (credit > 0 ? ` — ${result.input.clientNom} doit ${formatDinars(credit)}.` : '. Saisissez la suivante.'),
+        );
         scroll.current?.scrollTo({ y: 0, animated: true });
       } else {
         allowLeave();
@@ -171,18 +160,8 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
 
   return (
     <KeyboardAwareScreen>
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {savedMessage ? (
-          <Text style={styles.saved} accessibilityLiveRegion="polite">
-            Vente enregistrée. Vous pouvez saisir la suivante.
-          </Text>
-        ) : null}
-
-        <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
+      <FormScroll ref={scroll}>
+        <Enregistre message={message} />
 
         <TextField
           label="Montant de la vente"
@@ -195,38 +174,36 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
           autoFocus={!original}
         />
 
-        <SegmentedSwitch options={MODES} value={form.mode} onChange={(mode) => update({ mode })} />
+        <Choix options={MODES} valeur={form.mode} onChoix={(mode) => update({ mode })} />
 
         {credit ? (
           <>
+            <AutoCompleteField
+              label="Client"
+              value={form.clientNom}
+              onChangeText={(clientNom) => update({ clientNom })}
+              options={clients.data ?? []}
+              creatable
+              placeholder="Qui achète à crédit"
+              autoCapitalize="words"
+              error={errors.clientNom}
+              onNext={() => montantCredit.current?.focus()}
+            />
+
             <View style={styles.group}>
               <TextField
+                ref={montantCredit}
                 label="Montant à crédit"
                 value={form.montantCredit}
-                onChangeText={(montantCredit) => update({ montantCredit })}
+                onChangeText={(valeur) => update({ montantCredit: valeur })}
                 keyboardType="decimal-pad"
                 suffix="DT"
+                amount={false}
                 placeholder="Ce qui reste à payer"
                 error={errors.montantCredit}
               />
               <View style={styles.chips}>
                 <Chip icon="equal" label="Tout à crédit" onPress={() => update({ montantCredit: form.montant })} />
-              </View>
-            </View>
-
-            <View style={styles.group}>
-              <TextField
-                label="Client"
-                value={form.clientNom}
-                onChangeText={(clientNom) => update({ clientNom })}
-                placeholder="Qui achète à crédit"
-                autoCapitalize="words"
-                error={errors.clientNom}
-              />
-              <View style={styles.chips}>
-                {suggestions(clients.data ?? [], form.clientNom).map((nom) => (
-                  <Chip key={nom} label={nom} icon="account-outline" onPress={() => update({ clientNom: nom })} />
-                ))}
               </View>
             </View>
 
@@ -238,6 +215,8 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
           </>
         ) : null}
 
+        <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
+
         <TextField label="Note (facultatif)" value={form.note} onChangeText={(note) => update({ note })} multiline />
 
         {/* What is owed on the saved sale; hidden once switched to Comptant, which would contradict it. */}
@@ -245,21 +224,17 @@ function VenteForm({ siteId, original, initial, navigation }: FormProps) {
           <CreditState vente={original} onOpen={(creditId) => navigation.navigate('CreditDetail', { creditId })} />
         ) : null}
 
-        {saveError ? <ErrorText message={saveError} /> : null}
-
-        <BigButton icon="content-save-outline" label="Enregistrer" onPress={() => onSave(false)} disabled={busy} />
         {original ? (
-          <BigButton icon="delete-outline" variant="danger" label="Supprimer la vente" onPress={onDelete} disabled={busy} />
-        ) : (
-          <BigButton
-            icon="content-save-move-outline"
-            variant="secondary"
-            label="Enregistrer et ajouter une autre"
-            onPress={() => onSave(true)}
-            disabled={busy}
-          />
-        )}
-      </ScrollView>
+          <BigButton compact icon="delete-outline" variant="danger" label="Supprimer la vente" onPress={onDelete} disabled={busy} />
+        ) : null}
+      </FormScroll>
+
+      <PiedFormulaire
+        onEnregistrer={() => onSave(false)}
+        onAutre={original ? undefined : () => onSave(true)}
+        occupe={busy}
+        erreur={saveError}
+      />
     </KeyboardAwareScreen>
   );
 }
@@ -275,31 +250,22 @@ function CreditState({ vente, onOpen }: { vente: Vente; onOpen: (creditId: numbe
         {paye > 0 ? ` · déjà remboursé : ${formatDinars(paye)}` : ''}
       </Text>
       {creditId !== null ? (
-        <BigButton variant="secondary" icon="handshake-outline" label="Voir le crédit" onPress={() => onOpen(creditId)} />
+        <BigButton compact variant="secondary" icon="handshake-outline" label="Voir le crédit" onPress={() => onOpen(creditId)} />
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.lg },
-  group: { gap: spacing.sm },
+  group: { gap: spacing.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  saved: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.success,
-    backgroundColor: colors.selected,
-    borderRadius: radius,
-    padding: spacing.md,
-  },
   creditState: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.surface,
-    padding: spacing.md,
-    gap: spacing.md,
+    padding: spacing.md - 4,
+    gap: spacing.sm,
   },
-  creditStateText: { fontSize: fontSize.body, fontWeight: '600', color: colors.danger },
+  creditStateText: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.danger },
 });

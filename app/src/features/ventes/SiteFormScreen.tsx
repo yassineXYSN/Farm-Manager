@@ -1,10 +1,10 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
 import { confirmDestructive } from '../../components/confirm';
-import { ErrorText } from '../../components/ErrorText';
+import { FormScroll } from '../../components/FormScroll';
+import { PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
 import { RecordUnavailable } from '../../components/RecordUnavailable';
@@ -12,7 +12,6 @@ import { TextField } from '../../components/TextField';
 import type { SiteInfo } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
 import { useConfirmLeave } from '../../navigation/useConfirmLeave';
-import { spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
 import { messageSupprimerSite } from './messages';
@@ -94,18 +93,13 @@ function SiteForm({ site, navigation }: { site: SiteInfo | null; navigation: Pro
 
   return (
     <KeyboardAwareScreen>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TextField label="Nom du site" value={nom} onChangeText={setNom} placeholder="Ex. : Mehrine" autoFocus={!site} />
-        {error ? <ErrorText message={error} /> : null}
-        <BigButton icon="content-save-outline" label="Enregistrer" onPress={onSave} disabled={busy} />
+      <FormScroll>
+        <TextField label="Nom du site" value={nom} onChangeText={setNom} placeholder="Ex. : Marché de gros" autoFocus={!site} />
         {site ? (
-          <BigButton icon="delete-outline" variant="danger" label="Supprimer le site" onPress={onDelete} disabled={busy} />
+          <BigButton compact icon="delete-outline" variant="danger" label="Supprimer le site" onPress={onDelete} disabled={busy} />
         ) : null}
-      </ScrollView>
+      </FormScroll>
+      <PiedFormulaire onEnregistrer={onSave} occupe={busy} erreur={error} />
     </KeyboardAwareScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.lg },
-});
