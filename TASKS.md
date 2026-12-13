@@ -530,5 +530,5 @@ Asked by the son, away from the phone: tested on BlueStacks instead.
 - [x] 12.11 Repository organized: LF line endings, build output ignored (APKs are
       GitHub Release assets, never committed), `main` / `dev` / `feature/*`
       branches, tags `v1.1.0` and `v1.5.0`, the rules in `docs/WORKFLOW.md`.
-      The 1.5.0 APK built before 12.10 does not contain its fixes: rebuild
-      (and raise `versionCode`) before the next install.
+      The 1.5.0 APK built before 12.10 does not contain its fixes: release 1.5.1 /
+      `versionCode` 10 is the build that does (same signing key, installs over 1.5.0).
