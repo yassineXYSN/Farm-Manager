@@ -2,8 +2,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { surfaces, Tag } from '../../components/ui';
 import type { Credit } from '../../db/credits';
-import { colors, fontSize, spacing } from '../../theme';
+import { colors, fonts, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { sideLabel } from './creditForm';
 import { echeanceLabel } from './echeance';
@@ -16,20 +17,27 @@ interface Props {
   onPress: (id: number) => void;
 }
 
-/** One credit: who, what is still owed, which way, what for, and when it is due — overdue in red. */
+/** One credit: who, what is still owed, which way, what for, and when it is due — overdue flagged in red. */
 export const CreditRow = memo(function CreditRow({ item, today, onPress }: Props) {
   const paye = item.statut === 'solde';
   const echeance = !paye && item.dateEcheance ? echeanceLabel(item.dateEcheance, today) : null;
   const retard = echeance?.retard ?? false;
   const origine = origineCredit(item);
-  const sideColor = item.type === 'client' ? colors.success : colors.danger;
+  const client = item.type === 'client';
+  const sideColor = client ? colors.success : colors.danger;
   return (
     <Pressable
       onPress={() => onPress(item.id)}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [surfaces.row, styles.row, pressed && surfaces.rowPressed]}
     >
-      {retard ? <View style={styles.flag} /> : null}
+      <View style={[styles.avatar, { backgroundColor: paye ? colors.sunken : sideColor }]}>
+        <MaterialCommunityIcons
+          name={paye ? 'check' : client ? 'arrow-bottom-left' : 'arrow-top-right'}
+          size={20}
+          color={paye ? colors.textMuted : colors.onPrimary}
+        />
+      </View>
       <View style={[styles.content, paye && styles.paye]}>
         <View style={styles.line}>
           <Text style={styles.nom} numberOfLines={1}>
@@ -39,24 +47,23 @@ export const CreditRow = memo(function CreditRow({ item, today, onPress }: Props
             {formatDinars(paye ? item.montantTotalMillimes : item.resteMillimes)}
           </Text>
         </View>
-        <Text style={styles.muted} numberOfLines={1}>
+        <Text style={type.muted} numberOfLines={1}>
           <Text style={[styles.side, { color: sideColor }]}>{sideLabel(item.type)}</Text>
           {origine ? ` · ${origine}` : ''}
         </Text>
         {item.statut === 'partiel' ? (
-          <Text style={styles.muted}>
+          <Text style={type.muted}>
             Déjà payé {formatDinars(item.montantPayeMillimes)} sur {formatDinars(item.montantTotalMillimes)}
           </Text>
         ) : null}
-        {paye ? <Text style={styles.muted}>Payé</Text> : null}
+        {paye ? <Text style={type.muted}>Payé</Text> : null}
         {echeance ? (
           <View style={styles.echeance}>
-            <MaterialCommunityIcons
-              name={retard ? 'alert-circle' : 'calendar-clock'}
-              size={20}
-              color={retard ? colors.danger : colors.textMuted}
+            <Tag
+              tone={retard ? 'danger' : 'neutral'}
+              icon={retard ? 'alert-circle' : 'calendar-clock'}
+              label={echeance.text}
             />
-            <Text style={[styles.echeanceText, retard && styles.retard]}>{echeance.text}</Text>
           </View>
         ) : null}
       </View>
@@ -65,18 +72,14 @@ export const CreditRow = memo(function CreditRow({ item, today, onPress }: Props
 });
 
 const styles = StyleSheet.create({
-  row: { backgroundColor: colors.surface, flexDirection: 'row' },
-  pressed: { backgroundColor: colors.surfacePressed },
-  flag: { width: 6, backgroundColor: colors.danger },
-  content: { flex: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: 2 },
-  paye: { opacity: 0.6 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md - 4 },
+  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  content: { flex: 1, gap: 2 },
+  paye: { opacity: 0.65 },
   line: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  nom: { flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  reste: { fontSize: fontSize.body, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  nom: { ...type.bodyStrong, fontFamily: fonts.bold, flex: 1 },
+  reste: { ...type.amount, fontSize: 22, lineHeight: 26 },
   danger: { color: colors.danger },
-  side: { fontWeight: '600' },
-  muted: { fontSize: fontSize.label, color: colors.textMuted },
-  echeance: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: 2 },
-  echeanceText: { fontSize: fontSize.label, color: colors.textMuted },
-  retard: { color: colors.danger, fontWeight: '700' },
+  side: { fontFamily: fonts.semibold },
+  echeance: { marginTop: 4 },
 });
