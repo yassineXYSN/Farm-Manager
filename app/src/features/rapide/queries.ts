@@ -23,12 +23,13 @@ export function useSetDerniersChoix() {
   });
 }
 
-/** No caisse chosen = no query. */
+/** What he typed before in this caisse, for the désignation's suggestions. No caisse chosen = no query. */
 export function useSuggestionsCaisse(caisseId: number | null, sens: 'entree' | 'depense') {
   const db = useDb();
   return useQuery({
     queryKey: rapideKeys.suggestions(caisseId, sens),
-    queryFn: () => getSuggestionsCaisse(db, caisseId as number, sens),
+    // Enough to search by what he types, not just the few most typed.
+    queryFn: () => getSuggestionsCaisse(db, caisseId as number, sens, 80),
     enabled: caisseId !== null,
   });
 }

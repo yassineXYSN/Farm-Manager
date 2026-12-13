@@ -62,24 +62,24 @@ afterEach(() => {
   mockDb.close();
 });
 
-it('lists the newest purchase first on its own side and refreshes the totals, with the supplier credit opened', async () => {
+it('lists the newest purchase first on its own side and refreshes the totals, each owed to its supplier', async () => {
   await createApprovisionnement(mockDb, mazout);
   const { result } = await renderSideHooks();
   await waitFor(() => expect(result.current.externe.data).toHaveLength(1));
 
   await act(() =>
     result.current.save.mutateAsync({
-      input: { ...mazout, date: '2026-09-12', produit: 'Engrais', valeurMillimes: 3_000_000, montantCreditMillimes: 2_000_000 },
+      input: { ...mazout, date: '2026-09-12', produit: 'Engrais', valeurMillimes: 3_000_000 },
       previousPhotoUri: null,
     }),
   );
 
   await waitFor(() => expect(result.current.externe.data?.map((a) => a.produit)).toEqual(['Engrais', 'Mazout']));
   expect(result.current.interne.data).toEqual([]);
-  expect(result.current.totals.data).toEqual({ totalMillimes: 4_200_000, resteACreditMillimes: 2_000_000, nbAchats: 2 });
-  expect(await listCredits(mockDb)).toEqual([
-    expect.objectContaining({ type: 'fournisseur', sourceType: 'approvisionnement', contrepartieNom: 'Station Agil' }),
-  ]);
+  expect(result.current.totals.data).toEqual({ totalMillimes: 4_200_000, resteACreditMillimes: 4_200_000, nbAchats: 2 });
+  // An achat is always entirely à crédit (R27).
+  const fournisseur = expect.objectContaining({ type: 'fournisseur', sourceType: 'approvisionnement', contrepartieNom: 'Station Agil' });
+  expect(await listCredits(mockDb)).toEqual([fournisseur, fournisseur]);
 });
 
 it('copies the photo of the bon on save, and deletes it with the purchase', async () => {
@@ -149,7 +149,7 @@ it('moves a purchase to the other side when its side is changed', async () => {
 });
 
 it('reads a purchase afresh when asked, so a delete confirmation counts the latest repayments', async () => {
-  const id = await createApprovisionnement(mockDb, { ...mazout, montantCreditMillimes: 1_200_000 });
+  const id = await createApprovisionnement(mockDb, mazout);
   const { result } = await renderHook(
     () => ({ opened: useApprovisionnement(id), read: useReadApprovisionnement() }),
     { wrapper },

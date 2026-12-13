@@ -164,7 +164,6 @@ it('refreshes the purchase statistics, the payables and Dettes after a purchase 
         date: '2026-09-26',
         produit: 'Mazout',
         valeurMillimes: 400 * DT,
-        montantCreditMillimes: 400 * DT,
         fournisseurNom: 'Station Agil',
       },
       previousPhotoUri: null,

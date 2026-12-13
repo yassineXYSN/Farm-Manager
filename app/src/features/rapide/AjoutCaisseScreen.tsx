@@ -1,24 +1,22 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, type TextInput } from 'react-native';
+import type { TextInput } from 'react-native';
 
 import { EmptyState } from '../../components/EmptyState';
+import { FormScroll } from '../../components/FormScroll';
+import { Choix, Enregistre, PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
-import { SelectModal } from '../../components/SelectModal';
 import type { CaisseResume } from '../../db/caisses';
-import { trouverRubrique } from '../../db/rubriques';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
+import { ChampsOperation, entreesPermises } from '../caisses/ChampsOperation';
 import { useCaisses, useLastEntryKind, useRubriques, useSaveTransaction } from '../caisses/queries';
-import { rubriquesPour } from '../caisses/transactionForm';
-import { ChampRapide, DateRapide, Enregistre, GrosChoix, MontantGeant, PiedRapide, Section, Suggestions } from './composants';
-import { useDerniersChoix, useSetDerniersChoix, useSuggestionsCaisse } from './queries';
-import { toOperationRapide, type OperationRapide } from './rapideForm';
+import { emptyTransactionForm, toTransactionInput, type TransactionFormState } from '../caisses/transactionForm';
+import { useDerniersChoix, useSetDerniersChoix } from './queries';
 import { useFermeture } from './useFermeture';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AjoutCaisse'>;
@@ -38,91 +36,71 @@ export function AjoutCaisseScreen({ navigation, route }: Props) {
       <EmptyState
         icon="cash-register"
         title="Aucune caisse"
-        message="Créez d'abord une caisse, par exemple Céréales ou Vignes."
+        message="Créez d'abord une caisse, par exemple Céréales ou Élevage."
         action={{ label: 'Créer une caisse', onPress: () => navigation.replace('CaisseForm', {}) }}
       />
     );
   }
   const derniere = liste.find((caisse) => caisse.id === derniers.data?.caisseId);
-  return <FormulaireCaisse caisses={liste} caisseInitiale={(derniere ?? liste[0]).id} depuisWidget={depuisWidget} />;
+  return <FormulaireCaisse caisses={liste} caisseInitiale={(derniere ?? liste[0]).id} depuisWidget={depuisWidget} navigation={navigation} />;
 }
-
-const TYPES = [
-  { cle: 'depense' as const, libelle: 'Dépense', couleur: colors.danger, icone: 'arrow-up-bold' as const },
-  { cle: 'entree' as const, libelle: 'Entrée', couleur: colors.success, icone: 'arrow-down-bold' as const },
-];
-
-const AUTRE = -1;
 
 function FormulaireCaisse({
   caisses,
   caisseInitiale,
   depuisWidget,
+  navigation,
 }: {
   caisses: CaisseResume[];
   caisseInitiale: number;
   depuisWidget: boolean;
+  navigation: Props['navigation'];
 }) {
-  const vide = (type: OperationRapide['type'], date = todayIso()): OperationRapide => ({
-    type,
-    montant: '',
-    designation: '',
-    rubriqueId: null,
-    date,
-  });
   const [caisseId, setCaisseId] = useState(caisseInitiale);
-  const [form, setForm] = useState(vide('depense'));
+  const [form, setForm] = useState(emptyTransactionForm('depense', todayIso()));
   const [depart, setDepart] = useState(form);
-  // The rubrique follows the désignation until he picks one himself.
-  const [rubriqueChoisie, setRubriqueChoisie] = useState(false);
   const [typeChoisi, setTypeChoisi] = useState(false);
-  const [erreurs, setErreurs] = useState<{ montant?: string }>({});
+  const [erreurMontant, setErreurMontant] = useState<string>();
   const [erreur, setErreur] = useState<string>();
   const [message, setMessage] = useState<string | null>(null);
-  const [autreRubrique, setAutreRubrique] = useState(false);
   const montant = useRef<TextInput>(null);
   const envoi = useRef(false);
 
   const derniereSorte = useLastEntryKind(caisseId);
   const rubriques = useRubriques(caisseId);
-  const suggestions = useSuggestionsCaisse(caisseId, form.type);
   const enregistrer = useSaveTransaction();
   const retenir = useSetDerniersChoix();
   const fermer = useFermeture(depuisWidget, hasUnsavedChanges(depart, form));
+  const entrees = entreesPermises(caisseId, caisses);
 
-  // A caisse that only records dépenses (his project caisses) opens on Dépense, one of entrées on Entrée.
+  // Opens on the side he used last in this caisse; only the global caisse takes entrées (R28).
   useEffect(() => {
     if (!typeChoisi && derniereSorte.data) {
-      setForm((actuel) => ({ ...actuel, type: derniereSorte.data ?? 'depense' }));
-      setDepart((actuel) => ({ ...actuel, type: derniereSorte.data ?? 'depense' }));
+      const type = entrees ? derniereSorte.data : 'depense';
+      setForm((actuel) => ({ ...actuel, type }));
+      setDepart((actuel) => ({ ...actuel, type }));
     }
-  }, [derniereSorte.data, typeChoisi]);
+  }, [derniereSorte.data, typeChoisi, entrees]);
 
-  const duCote = rubriquesPour(rubriques.data ?? [], form.type);
-  const changer = (changes: Partial<OperationRapide>) => setForm((actuel) => ({ ...actuel, ...changes }));
-
-  const changerDesignation = (designation: string) => {
-    const devinee = rubriqueChoisie ? undefined : trouverRubrique(duCote, designation, { motEntier: true });
-    changer(rubriqueChoisie ? { designation } : { designation, rubriqueId: devinee?.id ?? null });
+  const changer = (changes: Partial<TransactionFormState>) => {
+    if (changes.type) {
+      setTypeChoisi(true);
+    }
+    setForm((actuel) => ({ ...actuel, ...changes }));
   };
-
-  const optionsRubriques = [
-    ...(suggestions.data?.rubriques ?? []).slice(0, 6),
-    ...duCote.filter((r) => r.id === form.rubriqueId && !(suggestions.data?.rubriques ?? []).slice(0, 6).some((s) => s.id === r.id)),
-  ].map((r) => ({ cle: r.id, libelle: r.nom }));
 
   const valider = async (uneAutre: boolean) => {
     if (envoi.current) {
       return;
     }
-    const resultat = toOperationRapide(caisseId, form);
+    const resultat = toTransactionInput(form);
     if (!resultat.ok) {
-      setErreurs(resultat.errors);
+      setErreurMontant(resultat.errors.montant);
       montant.current?.focus();
       return;
     }
     envoi.current = true;
-    setErreurs({});
+    setErreurMontant(undefined);
     setErreur(undefined);
     try {
       await enregistrer.mutateAsync({ caisseId, input: resultat.input, previousPhotoUri: null });
@@ -131,10 +109,9 @@ function FormulaireCaisse({
       const somme = formatDinars(resultat.input.entreeMillimes || resultat.input.depenseMillimes || 0);
       const texte = `${form.type === 'entree' ? 'Entrée' : 'Dépense'} de ${somme} enregistrée dans « ${caisse} ».`;
       if (uneAutre) {
-        const suivant = vide(form.type, form.date);
+        const suivant = emptyTransactionForm(form.type, form.date);
         setForm(suivant);
         setDepart(suivant);
-        setRubriqueChoisie(false);
         setMessage(texte);
         montant.current?.focus();
       } else {
@@ -149,74 +126,31 @@ function FormulaireCaisse({
 
   return (
     <KeyboardAwareScreen>
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <FormScroll>
         <Enregistre message={message} />
-        <Section titre="Caisse">
-          <GrosChoix
-            options={caisses.map((caisse) => ({ cle: caisse.id, libelle: caisse.nom, icone: 'cash-register' as const }))}
-            valeur={caisseId}
-            onChoix={(id) => {
-              setCaisseId(id);
-              setTypeChoisi(false);
-              changer({ rubriqueId: null });
-              setRubriqueChoisie(false);
-            }}
-          />
-        </Section>
-        <GrosChoix
-          options={TYPES}
-          valeur={form.type}
-          onChoix={(type) => {
-            setTypeChoisi(true);
-            const garde = form.rubriqueId === null || rubriquesPour(rubriques.data ?? [], type).some((r) => r.id === form.rubriqueId);
-            changer({ type, rubriqueId: garde ? form.rubriqueId : null });
+        <Choix
+          label="Caisse"
+          options={caisses.map((caisse) => ({ cle: caisse.id, libelle: caisse.nom, icone: 'cash-register' as const }))}
+          valeur={caisseId}
+          onChoix={(id) => {
+            setCaisseId(id);
+            setTypeChoisi(false);
+            setForm((actuel) => ({ ...actuel, rubriqueId: null, type: entreesPermises(id, caisses) ? actuel.type : 'depense' }));
           }}
         />
-        <MontantGeant ref={montant} libelle="Montant" valeur={form.montant} onChange={(m) => changer({ montant: m })} erreur={erreurs.montant} autoFocus />
-        <Section titre="Désignation">
-          <ChampRapide libelle="Désignation" valeur={form.designation} onChange={changerDesignation} placeholder="Ex. : mazout, ouvriers…" />
-          <Suggestions
-            items={(suggestions.data?.designations ?? []).map((d) => d.designation).filter((d) => d !== form.designation)}
-            onChoix={(designation) => {
-              const trouvee = suggestions.data?.designations.find((d) => d.designation === designation);
-              changer({ designation, rubriqueId: trouvee?.rubriqueId ?? form.rubriqueId });
-              setRubriqueChoisie(false);
-            }}
-          />
-        </Section>
-        <Section titre="Rubrique">
-          <GrosChoix
-            options={[...optionsRubriques, { cle: AUTRE, libelle: optionsRubriques.length > 0 ? 'Autre…' : 'Choisir…', icone: 'dots-horizontal' as const }]}
-            valeur={form.rubriqueId}
-            onChoix={(id) => {
-              if (id === AUTRE) {
-                setAutreRubrique(true);
-                return;
-              }
-              setRubriqueChoisie(true);
-              changer({ rubriqueId: form.rubriqueId === id ? null : id });
-            }}
-          />
-          <SelectModal
-            visible={autreRubrique}
-            title="Rubrique"
-            options={[{ key: 'aucune', label: 'Aucune rubrique' }, ...duCote.map((r) => ({ key: String(r.id), label: r.nom }))]}
-            selectedKey={form.rubriqueId === null ? 'aucune' : String(form.rubriqueId)}
-            onSelect={(cle) => {
-              setRubriqueChoisie(true);
-              changer({ rubriqueId: cle === 'aucune' ? null : Number(cle) });
-              setAutreRubrique(false);
-            }}
-            onClose={() => setAutreRubrique(false)}
-          />
-        </Section>
-        <DateRapide valeur={form.date} onChange={(date) => changer({ date })} />
-      </ScrollView>
-      <PiedRapide onEnregistrer={() => valider(false)} onAutre={() => valider(true)} occupe={enregistrer.isPending} erreur={erreur} />
+        <ChampsOperation
+          caisseId={caisseId}
+          caisses={caisses}
+          valeurs={form}
+          onChange={changer}
+          rubriques={rubriques.data ?? []}
+          erreurMontant={erreurMontant}
+          montantRef={montant}
+          autoFocus
+          onGererRubriques={() => navigation.navigate('Rubriques')}
+        />
+      </FormScroll>
+      <PiedFormulaire onEnregistrer={() => valider(false)} onAutre={() => valider(true)} occupe={enregistrer.isPending} erreur={erreur} />
     </KeyboardAwareScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  contenu: { padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl },
-});
