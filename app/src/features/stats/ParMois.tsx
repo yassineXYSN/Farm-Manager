@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, spacing } from '../../theme';
+import { colors, fonts, fontSize, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { formatMois } from '../../utils/dates';
 import { ChartBoundary } from './ChartBoundary';
@@ -57,7 +57,7 @@ export function ParMois({ mois, series, vide }: Props) {
 
 const styles = StyleSheet.create({
   bloc: { gap: spacing.md },
-  vide: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24 },
+  vide: { fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24 },
   ligne: {
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  unite: { fontSize: 13, color: colors.textMuted, paddingBottom: spacing.xs },
+  unite: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, paddingBottom: spacing.xs },
   entete: { paddingTop: 0 },
-  titre: { fontWeight: '700', color: colors.textMuted },
+  titre: { fontFamily: fonts.bold, color: colors.textMuted },
   // Wider than an amount: "Septembre 2026" stays on one line.
-  mois: { flex: 1.4, fontSize: fontSize.label, color: colors.text },
-  valeur: { flex: 1, fontSize: fontSize.label, color: colors.text, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  mois: { fontFamily: fonts.regular, flex: 1.4, fontSize: fontSize.label, color: colors.text },
+  valeur: { fontFamily: fonts.regular, flex: 1, fontSize: fontSize.label, color: colors.text, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
-import { colors, fontSize, minTouchSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, minTouchSize, radii, spacing } from '../../theme';
 
 /**
  * "Texte lu sur la facture", folded: everything the phone read, to copy a
@@ -46,13 +46,13 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
     gap: spacing.md,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouchSize },
-  title: { flex: 1, fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  title: { fontFamily: fonts.semibold, flex: 1, fontSize: fontSize.body, color: colors.text },
   texte: { fontSize: fontSize.label, color: colors.text, fontFamily: 'monospace', lineHeight: 21 },
 });

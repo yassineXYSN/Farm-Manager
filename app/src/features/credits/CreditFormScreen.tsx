@@ -1,28 +1,26 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View, type ScrollView, type TextInput } from 'react-native';
 
+import { AutoCompleteField } from '../../components/AutoCompleteField';
 import { BigButton } from '../../components/BigButton';
-import { Chip } from '../../components/Chip';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
-import { ErrorText } from '../../components/ErrorText';
+import { FormScroll } from '../../components/FormScroll';
+import { Choix, PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
 import { OptionalDateField } from '../../components/OptionalDateField';
 import { RecordUnavailable } from '../../components/RecordUnavailable';
-import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import { TextField } from '../../components/TextField';
 import type { Credit, CreditType } from '../../db/credits';
 import type { RootStackParamList } from '../../navigation/types';
 import { useConfirmLeave } from '../../navigation/useConfirmLeave';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, radii, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
-import { suggestions } from '../../utils/suggestions';
 import {
   emptyCreditForm,
   fromCredit,
@@ -91,9 +89,9 @@ interface FormProps {
   navigation: Props['navigation'];
 }
 
-const SIDES: { value: CreditType; label: string; color: string }[] = [
-  { value: 'client', label: sideLabel('client'), color: colors.success },
-  { value: 'fournisseur', label: sideLabel('fournisseur'), color: colors.danger },
+const SIDES: { cle: CreditType; libelle: string; couleur: string }[] = [
+  { cle: 'client', libelle: sideLabel('client'), couleur: colors.success },
+  { cle: 'fournisseur', libelle: sideLabel('fournisseur'), couleur: colors.danger },
 ];
 
 function CreditForm({ original, initial, navigation }: FormProps) {
@@ -102,6 +100,8 @@ function CreditForm({ original, initial, navigation }: FormProps) {
   const [errors, setErrors] = useState<CreditFormErrors>({});
   const [saveError, setSaveError] = useState<string>();
   const scroll = useRef<ScrollView>(null);
+  const montant = useRef<TextInput>(null);
+  const motif = useRef<TextInput>(null);
   // Set synchronously on the first tap: a quick double tap must not save the credit twice.
   const submitting = useRef(false);
   const save = useSaveStandaloneCredit();
@@ -109,7 +109,6 @@ function CreditForm({ original, initial, navigation }: FormProps) {
   const readCredit = useReadCredit();
   const noms = useClientsEtFournisseurs();
   const busy = save.isPending || remove.isPending;
-  const bottomInset = useSafeAreaInsets().bottom;
 
   const update = (changes: Partial<CreditFormState>) => setForm((current) => ({ ...current, ...changes }));
   const dejaSuggeres = form.type === 'client' ? noms.data?.clients : noms.data?.fournisseurs;
@@ -170,45 +169,41 @@ function CreditForm({ original, initial, navigation }: FormProps) {
 
   return (
     <KeyboardAwareScreen>
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <SegmentedSwitch options={SIDES} value={form.type} onChange={(type) => update({ type })} />
+      <FormScroll ref={scroll}>
+        <Choix options={SIDES} valeur={form.type} onChoix={(type) => update({ type })} />
 
-        <View style={styles.group}>
-          <TextField
-            label={nomLabel(form.type)}
-            value={form.nom}
-            onChangeText={(nom) => update({ nom })}
-            placeholder={form.type === 'client' ? 'Qui nous doit' : 'À qui nous devons'}
-            autoCapitalize="words"
-            error={errors.nom}
-            autoFocus={!original}
-          />
-          <View style={styles.chips}>
-            {suggestions(dejaSuggeres ?? [], form.nom).map((nom) => (
-              <Chip key={nom} label={nom} icon="account-outline" onPress={() => update({ nom })} />
-            ))}
-          </View>
-        </View>
+        <AutoCompleteField
+          label={nomLabel(form.type)}
+          value={form.nom}
+          onChangeText={(nom) => update({ nom })}
+          options={dejaSuggeres ?? []}
+          creatable
+          placeholder={form.type === 'client' ? 'Qui nous doit' : 'À qui nous devons'}
+          autoCapitalize="words"
+          error={errors.nom}
+          autoFocus={!original}
+          onNext={() => montant.current?.focus()}
+        />
 
         <TextField
+          ref={montant}
           label="Montant"
           value={form.montant}
-          onChangeText={(montant) => update({ montant })}
+          onChangeText={(valeur) => update({ montant: valeur })}
           keyboardType="decimal-pad"
           suffix="DT"
           placeholder="Ex. : 1700 ou 1700,500"
           error={errors.montant}
+          returnKeyType="next"
+          onSubmitEditing={() => motif.current?.focus()}
         />
 
         <TextField
+          ref={motif}
           label="Motif"
           value={form.motif}
-          onChangeText={(motif) => update({ motif })}
-          placeholder="Ex. : avance, raisin, location du tracteur"
+          onChangeText={(valeur) => update({ motif: valeur })}
+          placeholder="Ex. : avance, récolte, location du tracteur"
           error={errors.motif}
         />
 
@@ -226,27 +221,22 @@ function CreditForm({ original, initial, navigation }: FormProps) {
           </View>
         ) : null}
 
-        {saveError ? <ErrorText message={saveError} /> : null}
-
-        <BigButton icon="content-save-outline" label="Enregistrer" onPress={onSave} disabled={busy} />
         {original ? (
-          <BigButton icon="delete-outline" variant="danger" label="Supprimer le crédit" onPress={onDelete} disabled={busy} />
+          <BigButton compact icon="delete-outline" variant="danger" label="Supprimer le crédit" onPress={onDelete} disabled={busy} />
         ) : null}
-      </ScrollView>
+      </FormScroll>
+      <PiedFormulaire onEnregistrer={onSave} occupe={busy} erreur={saveError} />
     </KeyboardAwareScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.lg },
-  group: { gap: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   paye: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.surface,
-    padding: spacing.md,
+    padding: spacing.md - 4,
   },
-  payeText: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  payeText: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.text },
 });

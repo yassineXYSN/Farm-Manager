@@ -1,13 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
 import { confirmDestructive } from '../../components/confirm';
 import { DateField } from '../../components/DateField';
-import { ErrorText } from '../../components/ErrorText';
+import { FormScroll } from '../../components/FormScroll';
+import { PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
 import { RecordUnavailable } from '../../components/RecordUnavailable';
@@ -15,7 +15,7 @@ import { TextField } from '../../components/TextField';
 import type { Credit, Paiement } from '../../db/credits';
 import type { RootStackParamList } from '../../navigation/types';
 import { useConfirmLeave } from '../../navigation/useConfirmLeave';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, radii, spacing } from '../../theme';
 import { formatDinars, millimesToInput } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
@@ -76,7 +76,6 @@ function PaiementForm({ credit, paiement, navigation }: FormProps) {
   const save = useSavePaiement();
   const remove = useDeletePaiement();
   const busy = save.isPending || remove.isPending;
-  const bottomInset = useSafeAreaInsets().bottom;
   // The most this payment can be: what is still owed, plus itself when corrected.
   const maxMillimes = credit.resteMillimes + (paiement?.montantMillimes ?? 0);
 
@@ -131,21 +130,14 @@ function PaiementForm({ credit, paiement, navigation }: FormProps) {
 
   return (
     <KeyboardAwareScreen>
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: spacing.xl + bottomInset }]}
-        keyboardShouldPersistTaps="handled"
-      >
+      <FormScroll>
         <View style={styles.summary}>
           <Text style={styles.who}>
             {credit.contrepartieNom} · {sideLabel(credit.type)}
           </Text>
           <Text style={styles.reste}>Reste à payer : {formatDinars(credit.resteMillimes)}</Text>
-          {paiement ? (
-            <Text style={styles.muted}>Ce paiement : {formatDinars(paiement.montantMillimes)}</Text>
-          ) : null}
+          {paiement ? <Text style={styles.muted}>Ce paiement : {formatDinars(paiement.montantMillimes)}</Text> : null}
         </View>
-
-        <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
 
         <View style={styles.group}>
           <TextField
@@ -163,6 +155,8 @@ function PaiementForm({ credit, paiement, navigation }: FormProps) {
           </View>
         </View>
 
+        <DateField label="Date" value={form.date} onChange={(date) => update({ date })} />
+
         <TextField
           label="Note (facultatif)"
           value={form.note}
@@ -171,30 +165,28 @@ function PaiementForm({ credit, paiement, navigation }: FormProps) {
           multiline
         />
 
-        {saveError ? <ErrorText message={saveError} /> : null}
-
-        <BigButton icon="content-save-outline" label="Enregistrer" onPress={onSave} disabled={busy} />
         {paiement ? (
-          <BigButton icon="delete-outline" variant="danger" label="Supprimer ce paiement" onPress={onDelete} disabled={busy} />
+          <BigButton compact icon="delete-outline" variant="danger" label="Supprimer ce paiement" onPress={onDelete} disabled={busy} />
         ) : null}
-      </ScrollView>
+      </FormScroll>
+      <PiedFormulaire onEnregistrer={onSave} occupe={busy} erreur={saveError} />
     </KeyboardAwareScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.lg },
-  group: { gap: spacing.sm },
+  group: { gap: spacing.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   summary: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.surface,
-    padding: spacing.md,
-    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md - 4,
+    gap: 2,
   },
-  who: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  reste: { fontSize: fontSize.body, fontWeight: '600', color: colors.danger },
-  muted: { fontSize: fontSize.label, color: colors.textMuted },
+  who: { fontFamily: fonts.bold, fontSize: fontSize.label, color: colors.text },
+  reste: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.danger },
+  muted: { fontFamily: fonts.regular, fontSize: fontSize.caption, color: colors.textMuted },
 });

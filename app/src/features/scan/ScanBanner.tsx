@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, radii, spacing } from '../../theme';
 
 interface Props {
   /** The fields the scan could not read ("la date", "le fournisseur"…). */
@@ -28,9 +28,9 @@ export function ScanBanner({ nonLus, probleme }: Props) {
 }
 
 const styles = StyleSheet.create({
-  banner: { backgroundColor: colors.selected, borderRadius: radius, padding: spacing.md, gap: spacing.sm },
+  banner: { backgroundColor: colors.selected, borderRadius: radii.md, padding: spacing.md, gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  text: { flex: 1, fontSize: fontSize.body, color: colors.text, lineHeight: 23 },
-  probleme: { fontSize: fontSize.body, color: colors.danger, lineHeight: 23 },
-  muted: { fontSize: fontSize.label, color: colors.textMuted },
+  text: { fontFamily: fonts.regular, flex: 1, fontSize: fontSize.body, color: colors.text, lineHeight: 23 },
+  probleme: { fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.danger, lineHeight: 23 },
+  muted: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.textMuted },
 });

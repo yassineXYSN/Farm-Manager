@@ -9,9 +9,10 @@ import { ErrorText } from '../../components/ErrorText';
 import { HeaderIconButton } from '../../components/HeaderIconButton';
 import { Loading } from '../../components/Loading';
 import { ScreenFooter } from '../../components/ScreenFooter';
+import { ListSeparator, StatLine, surfaces } from '../../components/ui';
 import type { SiteTotals } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { bandFor, colors, radii, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { errorMessage } from '../../utils/errors';
 import { useSite, useSiteTotals, useVentes } from './queries';
@@ -30,7 +31,7 @@ export function SiteDetailScreen({ navigation, route }: Props) {
     navigation.setOptions({
       title: site.data?.nom ?? 'Site',
       headerRight: () => (
-        <View style={styles.headerButtons}>
+        <View style={surfaces.headerButtons}>
           <HeaderIconButton
             icon="chart-bar"
             label="Statistiques du site"
@@ -65,22 +66,22 @@ export function SiteDetailScreen({ navigation, route }: Props) {
   const error = site.error ?? totals.error ?? rows.error;
 
   return (
-    <View style={styles.screen}>
+    <View style={surfaces.screen}>
       <FlatList
         data={rows.data ?? []}
         keyExtractor={(row) => String(row.id)}
         renderItem={({ item }) => <VenteRow item={item} onPress={openVente} />}
-        ItemSeparatorComponent={Separator}
+        ItemSeparatorComponent={ListSeparator}
         ListHeaderComponent={
-          <View style={styles.header}>
-            {totals.data ? <TotalsCard totals={totals.data} /> : null}
+          <View style={surfaces.listHeader}>
+            {totals.data ? <TotalsCard siteId={siteId} totals={totals.data} /> : null}
             {error ? <ErrorText message={errorMessage(error)} /> : null}
           </View>
         }
         ListEmptyComponent={
-          <EmptyState icon="fruit-grapes-outline" title="Aucune vente" message="Ajoutez la première avec « Nouvelle vente »." />
+          <EmptyState icon="basket-outline" title="Aucune vente" message="Ajoutez la première avec « Nouvelle vente »." />
         }
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={surfaces.listContent}
         refreshControl={
           <RefreshControl
             refreshing={rows.isRefetching || totals.isRefetching}
@@ -88,7 +89,8 @@ export function SiteDetailScreen({ navigation, route }: Props) {
               void totals.refetch();
               void rows.refetch();
             }}
-            colors={[colors.primary]}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.accent}
           />
         }
       />
@@ -100,46 +102,39 @@ export function SiteDetailScreen({ navigation, route }: Props) {
 }
 
 /** Total ventes first, then Total encaissé, then what is still owed (Phase 1 decision). */
-function TotalsCard({ totals }: { totals: SiteTotals }) {
+function TotalsCard({ siteId, totals }: { siteId: number; totals: SiteTotals }) {
   const reste = totals.resteACreditMillimes;
+  const band = bandFor(siteId);
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>Total ventes</Text>
-      <Text style={styles.totalVentes}>{formatDinars(totals.totalVentesMillimes)}</Text>
-      <View style={styles.cardLine}>
-        <Text style={styles.lineLabel}>Total encaissé</Text>
-        <Text style={styles.lineValue}>{formatDinars(totals.totalEncaisseMillimes)}</Text>
+      <View style={[styles.band, { backgroundColor: band.fill }]}>
+        <Text style={[type.section, { color: band.on }]}>Total ventes</Text>
       </View>
-      <View style={styles.cardLine}>
-        <Text style={styles.lineLabel}>Reste à crédit</Text>
-        <Text style={[styles.lineValue, reste > 0 && styles.reste]}>{formatDinars(reste)}</Text>
+      <View style={styles.body}>
+        <Text style={styles.totalVentes}>{formatDinars(totals.totalVentesMillimes)}</Text>
+        <View style={styles.lines}>
+          <StatLine label="Total encaissé" value={formatDinars(totals.totalEncaisseMillimes)} />
+          <StatLine
+            label="Reste à crédit"
+            value={formatDinars(reste)}
+            valueStyle={reste > 0 ? { color: colors.warning } : undefined}
+          />
+        </View>
       </View>
     </View>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  listContent: { paddingBottom: spacing.md, flexGrow: 1 },
-  header: { padding: spacing.md, gap: spacing.md },
-  headerButtons: { flexDirection: 'row' },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius,
-    padding: spacing.md,
-    gap: spacing.xs,
+    borderRadius: radii.lg,
+    overflow: 'hidden',
   },
-  label: { fontSize: fontSize.label, color: colors.textMuted },
-  totalVentes: { fontSize: fontSize.heading, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  cardLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  lineLabel: { fontSize: fontSize.body, color: colors.textMuted },
-  lineValue: { fontSize: fontSize.body, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
-  reste: { color: colors.danger },
-  separator: { height: 1, backgroundColor: colors.border },
+  band: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2 },
+  body: { padding: spacing.md, paddingTop: spacing.sm + 4, gap: spacing.md },
+  totalVentes: { ...type.display, color: colors.success, fontVariant: ['tabular-nums'] },
+  lines: { gap: spacing.xs, paddingTop: spacing.sm + 2, borderTopWidth: 1, borderTopColor: colors.border },
 });

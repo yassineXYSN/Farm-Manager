@@ -8,7 +8,7 @@ import { Loading } from '../../components/Loading';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
 import type { SourceAppro, SourceTotals } from '../../db/approvisionnement';
 import { plural } from '../../db/validate';
-import { chartColors, colors, fontSize, radius, spacing } from '../../theme';
+import { chartColors, colors, fonts, fontSize, radii, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { errorMessage } from '../../utils/errors';
 import { SOURCES } from '../approvisionnement/approForm';
@@ -151,20 +151,20 @@ function Tuile({ titre, totaux }: { titre: string; totaux: SourceTotals }) {
 }
 
 const styles = StyleSheet.create({
-  gras: { fontWeight: '700', color: colors.text },
+  gras: { fontFamily: fonts.bold, color: colors.text },
   tuiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tuile: {
     flexGrow: 1,
     flexBasis: 140,
     gap: 2,
     padding: spacing.sm,
-    borderRadius: radius,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  tuileTitre: { fontSize: fontSize.label, fontWeight: '700', color: colors.text },
-  tuileTotal: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  resteTexte: { color: colors.danger, fontWeight: '600' },
+  tuileTitre: { fontFamily: fonts.bold, fontSize: fontSize.label, color: colors.text },
+  tuileTotal: { fontFamily: fonts.condensedBold, fontSize: fontSize.title, color: colors.text },
+  resteTexte: { fontFamily: fonts.semibold, color: colors.danger },
   detail: { gap: spacing.md },
   // A switch of side keeps the previous figures, dimmed, until the new ones are read.
   enCours: { opacity: 0.5 },

@@ -10,7 +10,7 @@ import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
 import type { SiteStats, VentesStats as VentesStatsData } from '../../db/stats';
 import { plural } from '../../db/validate';
-import { chartColors, colors, fontSize, spacing } from '../../theme';
+import { chartColors, colors, fonts, fontSize, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { errorMessage } from '../../utils/errors';
 import { Carte } from './Carte';
@@ -81,7 +81,7 @@ export function VentesStats({ siteIdInitial }: { siteIdInitial?: number }) {
         </>
       ) : error ? null : (
         <EmptyState
-          icon="fruit-grapes-outline"
+          icon="basket-outline"
           title="Aucun site de vente"
           message="Créez un site pour voir ses ventes."
           action={{ label: 'Créer un site', onPress: () => navigation.navigate('SiteForm', {}) }}
@@ -189,15 +189,15 @@ function SiteLigne({ site, onPress }: { site: SiteStats; onPress: () => void }) 
 }
 
 const styles = StyleSheet.create({
-  gras: { fontWeight: '700', color: colors.text },
+  gras: { fontFamily: fonts.bold, color: colors.text },
   legende: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   cle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   pastille: { width: 14, height: 14, borderRadius: 3 },
-  cleTexte: { fontSize: fontSize.label, color: colors.text },
+  cleTexte: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.text },
   site: { gap: spacing.xs, paddingVertical: spacing.sm, minHeight: 52, borderTopWidth: 1, borderTopColor: colors.border },
   pressed: { backgroundColor: colors.surfacePressed },
   siteHaut: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  siteNom: { flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  petitMontant: { fontSize: fontSize.label, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
+  siteNom: { fontFamily: fonts.bold, flex: 1, fontSize: fontSize.body, color: colors.text },
+  petitMontant: { fontFamily: fonts.condensedBold, fontSize: fontSize.label, color: colors.text, fontVariant: ['tabular-nums'] },
   resteTexte: { color: colors.danger },
 });
