@@ -1,0 +1,12 @@
+# Store text with LF everywhere (Windows checkouts get CRLF only if they ask for it).
+* text=auto eol=lf
+
+# Never touched by line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.xlsx binary
+*.apk binary
+*.ttf binary
+*.otf binary
+*.keystore binary

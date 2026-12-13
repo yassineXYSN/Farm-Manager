@@ -17,3 +17,19 @@ __pycache__/
 
 # graphify knowledge-graph output (generated, re-buildable with /graphify)
 graphify-out/
+
+# Build output and release binaries: never committed (an APK is 50-140 MB, past
+# GitHub's 100 MB limit). Publish them as GitHub Release assets instead.
+*.apk
+*.aab
+/dist/
+build-apk.log
+*.stackdump
+
+# Loose screenshots and scratch captures at the repo root
+/[a-z][0-9].png
+
+# Agent tooling caches (regenerable)
+.impeccable/
+.deck/
+.deck.sqlite*
