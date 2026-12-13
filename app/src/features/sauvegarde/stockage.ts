@@ -135,9 +135,28 @@ export async function choisirFichier(): Promise<{ uri: string; nom: string } | n
   return { uri: asset.uri, nom: asset.name };
 }
 
-/** An Excel export, written in the cache for the share sheet. Returns its URI. */
-export function ecrireExcel(nom: string, octets: Uint8Array): string {
+/** An export (PDF or Excel), written in the cache for the share sheet. Returns its URI. */
+export function ecrireExport(nom: string, octets: Uint8Array): string {
   const file = new File(dossier(new Directory(Paths.cache, 'exports')), nom);
   file.write(octets);
   return file.uri;
+}
+
+/**
+ * Lets him pick a folder (Téléchargements, Documents, a memory card…) and
+ * writes a copy of the file there, so it stays on the phone without any app
+ * to send it to. Returns the folder's name, or null when he cancels.
+ */
+export async function enregistrerCopie(uri: string, nom: string, mimeType: string): Promise<string | null> {
+  let choisi: Directory;
+  try {
+    choisi = await Directory.pickDirectoryAsync();
+  } catch (e) {
+    if (/cancel/i.test(String(e instanceof Error ? e.message : e))) {
+      return null;
+    }
+    throw e;
+  }
+  choisi.createFile(nom, mimeType).write(await new File(uri).bytes());
+  return choisi.name;
 }

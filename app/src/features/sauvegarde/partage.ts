@@ -35,3 +35,8 @@ export const PARTAGE_EXCEL = {
   titre: 'Envoyer le fichier Excel',
   uti: 'org.openxmlformats.spreadsheetml.sheet',
 };
+export const PARTAGE_PDF = { mimeType: 'application/pdf', titre: 'Envoyer le PDF', uti: 'com.adobe.pdf' };
+
+/** The two formats an export can take: a PDF opens on any phone, a workbook needs a spreadsheet app (and can be imported back). */
+export type FormatExport = 'pdf' | 'xlsx';
+export const PARTAGE_FORMAT: Record<FormatExport, Partage> = { pdf: PARTAGE_PDF, xlsx: PARTAGE_EXCEL };

@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 
-import { choisirFichier, ecrireExcel, ecrireSauvegarde, lireFichier, listerSauvegardes, supprimerAnciennes } from '../stockage';
+import { choisirFichier, ecrireExport, ecrireSauvegarde, lireFichier, listerSauvegardes, supprimerAnciennes } from '../stockage';
 
 // expo-file-system is native: an in-memory stand-in with the same File /
 // Directory / Paths surface. URIs of directories end with "/".
@@ -158,8 +158,8 @@ describe('lireFichier / choisirFichier', () => {
   });
 });
 
-it('writes an Excel file in the cache', () => {
-  const uri = ecrireExcel('caisses-2026-09-28.xlsx', new Uint8Array([80, 75]));
+it('writes an export file in the cache', () => {
+  const uri = ecrireExport('caisses-2026-09-28.xlsx', new Uint8Array([80, 75]));
   expect(uri).toBe('file:///cache/exports/caisses-2026-09-28.xlsx');
   expect(mockFiles.get(uri)).toEqual(new Uint8Array([80, 75]));
 });

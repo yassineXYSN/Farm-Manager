@@ -5,7 +5,7 @@ import {
   nomCopieAvantImport,
   nomCopieAvantMiseAJour,
   nomCopieAvantRestauration,
-  nomExcel,
+  nomExport,
   nomSauvegarde,
 } from '../fichiers';
 
@@ -43,11 +43,12 @@ describe('file names', () => {
     expect(fichiersASupprimer(noms)).toEqual([noms[0]]);
   });
 
-  it('names an Excel export after what it holds', () => {
-    expect(nomExcel(null, '2026-09-28')).toBe('caisses-2026-09-28.xlsx');
-    expect(nomExcel('Vigne', '2026-09-28')).toBe('caisse-Vigne-2026-09-28.xlsx');
-    expect(nomExcel('Projet 2025/2026 : céréales', '2026-09-28')).toBe('caisse-Projet-2025-2026-céréales-2026-09-28.xlsx');
-    expect(nomExcel('???', '2026-09-28')).toBe('caisse-2026-09-28.xlsx');
+  it('names an export after what it holds and its format', () => {
+    expect(nomExport(null, '2026-09-28', 'xlsx')).toBe('caisses-2026-09-28.xlsx');
+    expect(nomExport(null, '2026-09-28', 'pdf')).toBe('caisses-2026-09-28.pdf');
+    expect(nomExport('Vigne', '2026-09-28', 'pdf')).toBe('caisse-Vigne-2026-09-28.pdf');
+    expect(nomExport('Projet 2025/2026 : céréales', '2026-09-28', 'xlsx')).toBe('caisse-Projet-2025-2026-céréales-2026-09-28.xlsx');
+    expect(nomExport('???', '2026-09-28', 'pdf')).toBe('caisse-2026-09-28.pdf');
   });
 });
 

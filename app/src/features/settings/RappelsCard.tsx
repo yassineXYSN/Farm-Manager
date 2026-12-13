@@ -5,7 +5,7 @@ import { BigButton } from '../../components/BigButton';
 import { ErrorText } from '../../components/ErrorText';
 import { TimeField } from '../../components/TimeField';
 import { MAX_JOURS_AVANT, type RappelSettings } from '../../db/parametres';
-import { colors, fontSize, minTouchSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, minTouchSize, radii, spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 import { useRappelSettings, useSaveRappelSettings } from '../credits/queries';
 import { joursAvantLabel } from '../credits/rappels';
@@ -128,14 +128,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius,
+    borderRadius: radii.md,
     padding: spacing.md,
     gap: spacing.md,
   },
-  cardTitle: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21 },
+  cardTitle: { fontFamily: fonts.condensedBold, fontSize: fontSize.title, color: colors.text },
+  muted: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21 },
   field: { gap: spacing.xs },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
+  label: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.text },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   step: {
     width: minTouchSize,
@@ -144,13 +144,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.primary,
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.surface,
   },
   pressed: { backgroundColor: colors.surfacePressed },
   disabled: { opacity: 0.4 },
-  stepValue: { flex: 1, textAlign: 'center', fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+  stepValue: { fontFamily: fonts.bold, flex: 1, textAlign: 'center', fontSize: fontSize.body, color: colors.text },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  ok: { flex: 1, fontSize: fontSize.body, color: colors.success, fontWeight: '600' },
-  blocked: { flex: 1, fontSize: fontSize.body, color: colors.danger },
+  ok: { fontFamily: fonts.semibold, flex: 1, fontSize: fontSize.body, color: colors.success },
+  blocked: { fontFamily: fonts.regular, flex: 1, fontSize: fontSize.body, color: colors.danger },
 });
