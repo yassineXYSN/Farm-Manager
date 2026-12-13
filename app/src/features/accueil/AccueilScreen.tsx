@@ -1,65 +1,244 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Amount } from '../../components/Amount';
 import { BigButton } from '../../components/BigButton';
-import { ErrorText } from '../../components/ErrorText';
-import { Loading } from '../../components/Loading';
 import { SelectModal } from '../../components/SelectModal';
-import type { TotauxCredits } from '../../db/stats';
+import { getAccueilData, type AccueilData, type Activite } from '../../db/accueil';
+import { useDb } from '../../db/useDb';
 import { plural } from '../../db/validate';
-import { colors, fontSize, minTouchSize, radius, spacing } from '../../theme';
+import { colors, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
+import { daysBetween, todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
-import { sideLabel } from '../credits/creditForm';
-import { Carte } from '../stats/Carte';
-import { useAchatsParSource, useResumeCaisses, useTotauxCredits, useVentesStats } from '../stats/queries';
-import { choixRapide, type Choix } from './choixRapide';
+import { useSauvegardesLocales } from '../sauvegarde/queries';
+import {
+  Actions,
+  Activites,
+  AFaire,
+  Bandes,
+  BlocErreur,
+  chiffreStyle,
+  EnTete,
+  parle,
+  PremiersPas,
+  Registre,
+  Squelette,
+  Tresor,
+  type CleAction,
+  type Rangee,
+} from './blocs';
+import { echeance, taches, type Tache } from './taches';
 
-// The numbers he looks at every day, each from the same function as its
-// module's own screen, and a button for each thing he records. No chart here:
-// the Accueil must open even on a dev client without the chart modules.
+// The Accueil answers, top to bottom, what he opens the app for: how much is
+// left in the caisses and what went out this month; what is late or due
+// (only when something is); the daily entries, one tap each; where the money
+// went, caisse by caisse; one figure per module; the last entries. A new
+// install shows the first steps instead. Each block is read on its own: one
+// that fails says so in its place and the others still show.
 
-type Demande = { titre: string; options: Choix[]; ouvrir: (id: number) => void };
+const accueilKey = (today: string) => ['accueil', today] as const;
+
+/** Nothing recorded at all: a new install (or a phone waiting for its backup). */
+function estVide(data: AccueilData): boolean {
+  const { caisses, credits, ventes, stock, employes, activite } = data;
+  return (
+    caisses.ok &&
+    caisses.data.caisses.length === 0 &&
+    credits.ok &&
+    credits.data.ouverts.length === 0 &&
+    ventes.ok &&
+    ventes.data.nbSites === 0 &&
+    stock.ok &&
+    stock.data.nbProduits === 0 &&
+    employes.ok &&
+    employes.data.nbEmployes === 0 &&
+    activite.ok &&
+    activite.data.length === 0
+  );
+}
+
+const lesDeux = (parts: { nom: string; totalMillimes: number }[]) =>
+  parts.length === 0 ? 'Aucun crédit en cours' : parts.map((p) => `${p.nom} ${formatDinars(p.totalMillimes)}`).join(' · ');
 
 export function AccueilScreen() {
   const navigation = useNavigation();
-  const caisses = useResumeCaisses();
-  const credits = useTotauxCredits();
-  const ventes = useVentesStats();
-  const achats = useAchatsParSource();
-  const [demande, setDemande] = useState<Demande | null>(null);
-  const requetes = [caisses, credits, ventes, achats];
+  const db = useDb();
+  const today = todayIso();
+  const accueil = useQuery({ queryKey: accueilKey(today), queryFn: () => getAccueilData(db, today) });
+  const sauvegardes = useSauvegardesLocales();
+  const [choixPaiement, setChoixPaiement] = useState(false);
 
-  if (requetes.some((requete) => requete.isPending)) {
-    return <Loading />;
-  }
-  const error = requetes.find((requete) => requete.error)?.error;
+  // Its figures come from every module, and a change in one does not always
+  // invalidate the others (a salary paid from a caisse): read them again
+  // each time he comes back here.
+  const { refetch } = accueil;
+  const relireSauvegardes = sauvegardes.refetch;
+  useEffect(
+    () =>
+      navigation.addListener('focus', () => {
+        void refetch();
+        void relireSauvegardes();
+      }),
+    [navigation, refetch, relireSauvegardes],
+  );
+  const relire = () => {
+    void refetch();
+    void relireSauvegardes();
+  };
 
-  const nouvelleOperation = () => {
-    const choix = choixRapide((caisses.data?.caisses ?? []).map(({ id, nom }) => ({ id, nom })));
-    const ouvrir = (caisseId: number) => navigation.navigate('TransactionForm', { caisseId });
-    if (choix.type === 'creer') {
-      navigation.navigate('CaisseForm', {});
-    } else if (choix.type === 'direct') {
-      ouvrir(choix.id);
-    } else {
-      setDemande({ titre: 'Dans quelle caisse ?', options: choix.options, ouvrir });
+  const data = accueil.data;
+  const vide = data ? estVide(data) : false;
+  const derniere = sauvegardes.data?.find((fichier) => fichier.type === 'sauvegarde');
+  const liste = data
+    ? taches({
+        today,
+        credits: data.credits.ok ? data.credits.data.ouverts : null,
+        negatifs: data.stock.ok ? data.stock.data.negatifs : null,
+        // Nothing to back up on a new install; unknown until the folder is read.
+        sauvegarde: vide || !sauvegardes.isSuccess ? undefined : derniere ? derniere.tri.slice(0, 10) : null,
+      })
+    : [];
+  const ouverts = data?.credits.ok ? data.credits.data.ouverts : [];
+
+  const ouvrirTache = ({ ouvrir }: Tache) => {
+    if (ouvrir.ecran === 'CreditDetail') navigation.navigate('CreditDetail', { creditId: ouvrir.creditId });
+    else if (ouvrir.ecran === 'ProduitDetail') navigation.navigate('ProduitDetail', { produitId: ouvrir.produitId });
+    else navigation.navigate('Parametres');
+  };
+
+  const agir = (cle: CleAction) => {
+    switch (cle) {
+      case 'caisse':
+        return navigation.navigate('AjoutCaisse');
+      case 'vente':
+        return navigation.navigate('AjoutVente');
+      case 'achat':
+        return navigation.navigate('AjoutAchat');
+      case 'stock':
+        return navigation.navigate('AjoutStock');
+      case 'pointage':
+        return navigation.navigate('Pointage');
+      case 'credit':
+        return navigation.navigate('CreditForm', {});
+      case 'paiement':
+        // Without the list of credits, the Crédits tab still has them.
+        return data?.credits.ok ? setChoixPaiement(true) : navigation.navigate('Onglets', { screen: 'Credits' });
     }
   };
 
-  const nouvelleVente = () => {
-    const choix = choixRapide((ventes.data?.sites ?? []).map(({ id, nom }) => ({ id, nom })));
-    const ouvrir = (siteId: number) => navigation.navigate('VenteForm', { siteId });
-    if (choix.type === 'creer') {
-      navigation.navigate('SiteForm', {});
-    } else if (choix.type === 'direct') {
-      ouvrir(choix.id);
-    } else {
-      setDemande({ titre: 'Pour quel site ?', options: choix.options, ouvrir });
+  const ouvrirActivite = (a: Activite) => {
+    switch (a.sorte) {
+      case 'operation':
+        return navigation.navigate('CaisseDetail', { caisseId: a.caisseId });
+      case 'vente':
+        return navigation.navigate('SiteDetail', { siteId: a.siteId });
+      case 'achat':
+        return navigation.navigate('ApproForm', { source: a.source, approId: a.id });
+      case 'paiement':
+        return navigation.navigate('CreditDetail', { creditId: a.creditId });
     }
+  };
+
+  const enErreur = (cle: string, titre: string, erreur: unknown): Rangee => ({
+    cle,
+    titre,
+    chiffre: null,
+    chiffreParle: '',
+    detail: `${errorMessage(erreur)} Touchez pour réessayer.`,
+    etiquette: { label: 'Lecture impossible', ton: 'danger' },
+    a11y: 'Relit les chiffres',
+    onPress: relire,
+  });
+
+  /** One row per module, each from its own block: a block that failed is a row saying so. */
+  const rangees = (d: AccueilData): Rangee[] => {
+    const lignes: Rangee[] = [];
+    const versCredits = () => navigation.navigate('Onglets', { screen: 'Credits' });
+
+    if (!d.ventes.ok) {
+      lignes.push(enErreur('ventes', 'Ventes', d.ventes.erreur));
+    } else {
+      const v = d.ventes.data;
+      lignes.push({
+        cle: 'ventes',
+        titre: 'Ventes',
+        chiffre: v.nbSites > 0 ? <Amount millimes={v.totalVentesMillimes} kind="vente" style={chiffreStyle.chiffre} /> : null,
+        chiffreParle: v.nbSites > 0 ? parle(v.totalVentesMillimes) : '',
+        detail: v.nbSites > 0 ? `Encaissé ${formatDinars(v.totalEncaisseMillimes)} · ${plural(v.nbSites, 'site')}` : "Aucun site de vente pour l'instant",
+        a11y: 'Ouvre les ventes',
+        onPress: () => navigation.navigate('Onglets', { screen: 'Ventes' }),
+      });
+    }
+
+    if (!d.credits.ok) {
+      lignes.push(enErreur('credits', 'Crédits', d.credits.erreur));
+    } else {
+      const { totaux, debiteurs, crediteurs } = d.credits.data;
+      const retard = (n: number) => (n > 0 ? { label: `${n} en retard`, ton: 'danger' as const } : undefined);
+      lignes.push(
+        {
+          cle: 'creances',
+          titre: 'On nous doit',
+          chiffre: <Text style={[chiffreStyle.chiffre, { color: colors.success }]}>{formatDinars(totaux.creancesMillimes)}</Text>,
+          chiffreParle: parle(totaux.creancesMillimes),
+          detail: lesDeux(debiteurs),
+          etiquette: retard(totaux.nbCreancesEnRetard),
+          a11y: 'Ouvre les crédits',
+          onPress: versCredits,
+        },
+        {
+          cle: 'dettes',
+          titre: 'Nous devons',
+          chiffre: <Text style={[chiffreStyle.chiffre, { color: colors.danger }]}>{formatDinars(totaux.dettesMillimes)}</Text>,
+          chiffreParle: parle(totaux.dettesMillimes),
+          detail: lesDeux(crediteurs),
+          etiquette: retard(totaux.nbDettesEnRetard),
+          a11y: 'Ouvre les crédits',
+          onPress: versCredits,
+        },
+      );
+    }
+
+    if (!d.stock.ok) {
+      lignes.push(enErreur('stock', 'Stock', d.stock.erreur));
+    } else {
+      const { nbProduits, negatifs } = d.stock.data;
+      lignes.push({
+        cle: 'stock',
+        titre: 'Stock',
+        chiffre: nbProduits > 0 ? <Text style={chiffreStyle.chiffre}>{plural(nbProduits, 'produit')}</Text> : null,
+        chiffreParle: nbProduits > 0 ? plural(nbProduits, 'produit') : '',
+        detail:
+          nbProduits === 0
+            ? "Aucun produit pour l'instant"
+            : negatifs.length > 0
+              ? `${plural(negatifs.length, 'produit')} en stock négatif`
+              : 'Aucun stock négatif',
+        a11y: 'Ouvre le stock',
+        onPress: () => navigation.navigate('Stock'),
+      });
+    }
+
+    if (!d.employes.ok) {
+      lignes.push(enErreur('employes', 'Employés', d.employes.erreur));
+    } else {
+      const e = d.employes.data;
+      const pointage = e.nbActifs === 0 ? null : e.pointesAujourdhui > 0 ? 'pointage du jour fait' : 'pointage du jour à faire';
+      const paye = e.nbAPayer > 0 ? `À payer à ${plural(e.nbAPayer, 'employé')}` : 'Tout le monde est payé';
+      lignes.push({
+        cle: 'employes',
+        titre: 'Employés',
+        chiffre: e.nbEmployes > 0 ? <Text style={chiffreStyle.chiffre}>{formatDinars(e.aPayerMillimes)}</Text> : null,
+        chiffreParle: e.nbEmployes > 0 ? `à payer ${parle(e.aPayerMillimes)}` : '',
+        detail: e.nbEmployes === 0 ? "Aucun employé pour l'instant" : [paye, pointage].filter(Boolean).join(' · '),
+        a11y: 'Ouvre les employés',
+        onPress: () => navigation.navigate('Employes'),
+      });
+    }
+    return lignes;
   };
 
   return (
@@ -68,200 +247,96 @@ export function AccueilScreen() {
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
-            refreshing={requetes.some((requete) => requete.isRefetching)}
-            onRefresh={() => requetes.forEach((requete) => void requete.refetch())}
-            colors={[colors.primary]}
+            refreshing={accueil.isRefetching && !accueil.isPending}
+            onRefresh={relire}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.accent}
           />
         }
       >
-        {error ? <ErrorText message={errorMessage(error)} /> : null}
-
-        {caisses.data ? (
-          <Carte titre="Caisses" onPress={() => navigation.navigate('Onglets', { screen: 'Caisses' })} actionLabel="Ouvrir les caisses">
-            {caisses.data.caisses.length === 0 ? (
-              <>
-                <Text style={styles.muted}>Aucune caisse.</Text>
-                <BigButton variant="secondary" icon="plus" label="Créer une caisse" onPress={() => navigation.navigate('CaisseForm', {})} />
-              </>
-            ) : (
-              <>
-                {caisses.data.caisses.map((caisse) => (
-                  <Pressable
-                    key={caisse.id}
-                    onPress={() => navigation.navigate('CaisseDetail', { caisseId: caisse.id })}
-                    accessibilityRole="button"
-                    style={({ pressed }) => [styles.ligne, styles.caisse, pressed && styles.pressed]}
-                  >
-                    <Text style={styles.nom} numberOfLines={2}>
-                      {caisse.nom}
-                    </Text>
-                    <Amount millimes={caisse.soldeMillimes} kind="solde" style={styles.montant} />
-                  </Pressable>
-                ))}
-                <View style={styles.total}>
-                  <View style={styles.ligne}>
-                    <Text style={styles.totalLabel}>Total caisses</Text>
-                    <Amount millimes={caisses.data.totalSoldeMillimes} kind="solde" style={styles.totalMontant} />
-                  </View>
-                  <Text style={styles.muted}>Somme des soldes de toutes les caisses</Text>
-                </View>
-              </>
-            )}
-          </Carte>
-        ) : null}
-
-        {credits.data ? (
-          <Carte titre="Crédits" onPress={() => navigation.navigate('Onglets', { screen: 'Credits' })} actionLabel="Ouvrir les crédits">
-            <LigneCredit titre="Créances" cote={sideLabel('client')} couleur={colors.success} {...creances(credits.data)} />
-            <LigneCredit titre="Dettes" cote={sideLabel('fournisseur')} couleur={colors.danger} {...dettes(credits.data)} />
-          </Carte>
-        ) : null}
-
-        {ventes.data ? (
-          <Carte titre="Ventes" onPress={() => navigation.navigate('Onglets', { screen: 'Ventes' })} actionLabel="Ouvrir les ventes">
-            <View style={styles.ligne}>
-              <Text style={styles.label}>Total ventes</Text>
-              <Text style={styles.valeur}>{formatDinars(ventes.data.total.totalVentesMillimes)}</Text>
-            </View>
-            <View style={styles.ligne}>
-              <Text style={styles.label}>Total encaissé</Text>
-              <Text style={styles.valeur}>{formatDinars(ventes.data.total.totalEncaisseMillimes)}</Text>
-            </View>
-          </Carte>
-        ) : null}
-
-        {achats.data ? (
-          <Carte
-            titre="Approvisionnement"
-            onPress={() => navigation.navigate('Onglets', { screen: 'Approvisionnement' })}
-            actionLabel="Ouvrir l'approvisionnement"
-          >
-            <View style={styles.ligne}>
-              <Text style={styles.label}>Total achats</Text>
-              <Text style={styles.valeur}>{formatDinars(achats.data.total.totalMillimes)}</Text>
-            </View>
-          </Carte>
-        ) : null}
-
-        <View style={styles.rapides}>
-          <Rapide icon="cash-register" label="Nouvelle opération" onPress={nouvelleOperation} />
-          <Rapide icon="fruit-grapes-outline" label="Nouvelle vente" onPress={nouvelleVente} />
-          <Rapide
-            icon="truck-delivery-outline"
-            label="Nouvel approvisionnement"
-            onPress={() => navigation.navigate('ApproForm', { source: 'interne' })}
+        {accueil.isPending ? (
+          <>
+            <Squelette hauteur={176} />
+            <Squelette hauteur={240} />
+            <Squelette hauteur={200} />
+          </>
+        ) : !data ? (
+          <BlocErreur titre="Accueil" erreur={accueil.error} onRetry={relire} />
+        ) : vide ? (
+          <PremiersPas
+            onCreer={() => navigation.navigate('CaisseForm', {})}
+            onImporter={() => navigation.navigate('ImportExcel')}
+            onRestaurer={() => navigation.navigate('Restauration')}
           />
-          <Rapide icon="handshake-outline" label="Nouveau crédit" onPress={() => navigation.navigate('CreditForm', {})} />
-        </View>
-        <BigButton variant="secondary" icon="chart-bar" label="Statistiques" onPress={() => navigation.navigate('Statistiques')} />
+        ) : (
+          <>
+            {!data.caisses.ok ? (
+              <BlocErreur titre="Caisses" erreur={data.caisses.erreur} onRetry={relire} />
+            ) : data.caisses.data.caisses.length === 0 ? (
+              <View style={styles.aucune}>
+                <EnTete titre="Caisses" />
+                <Text style={type.body}>Aucune caisse : créez d'abord la caisse globale, là où l'argent entre.</Text>
+                <BigButton variant="secondary" icon="plus" label="Créer une caisse" onPress={() => navigation.navigate('CaisseForm', {})} />
+              </View>
+            ) : (
+              <Tresor data={data.caisses.data} onStats={() => navigation.navigate('Statistiques', { vue: 'caisses' })} />
+            )}
+
+            {liste.length > 0 ? <AFaire taches={liste} onOuvrir={ouvrirTache} /> : null}
+
+            <Actions onAction={agir} />
+
+            {data.caisses.ok && data.caisses.data.caisses.length > 0 ? (
+              <Bandes
+                data={data.caisses.data}
+                onCaisse={(caisseId) => navigation.navigate('CaisseDetail', { caisseId })}
+                onTout={() => navigation.navigate('Onglets', { screen: 'Caisses' })}
+                onBilan={(caisseId) => navigation.navigate('BilanGlobal', { caisseId })}
+              />
+            ) : null}
+
+            <Registre rangees={rangees(data)} />
+
+            {data.activite.ok ? (
+              <Activites lignes={data.activite.data} today={today} onOuvrir={ouvrirActivite} />
+            ) : (
+              <BlocErreur titre="Dernières opérations" erreur={data.activite.erreur} onRetry={relire} />
+            )}
+          </>
+        )}
       </ScrollView>
 
       <SelectModal
-        visible={demande !== null}
-        title={demande?.titre ?? ''}
-        options={(demande?.options ?? []).map((option) => ({ key: String(option.id), label: option.nom }))}
+        visible={choixPaiement}
+        title="Paiement de quel crédit ?"
+        emptyText="Aucun crédit en cours."
+        options={ouverts.map((credit) => ({
+          key: String(credit.id),
+          label: `${credit.contrepartieNom} — ${formatDinars(credit.resteMillimes)}`,
+          sublabel: [
+            credit.type === 'client' ? 'On nous doit' : 'Nous devons',
+            credit.dateEcheance ? echeance(daysBetween(today, credit.dateEcheance)) : 'sans échéance',
+          ].join(' · '),
+        }))}
         onSelect={(key) => {
-          demande?.ouvrir(Number(key));
-          setDemande(null);
+          setChoixPaiement(false);
+          navigation.navigate('PaiementForm', { creditId: Number(key) });
         }}
-        onClose={() => setDemande(null)}
+        onClose={() => setChoixPaiement(false)}
       />
     </View>
   );
 }
 
-const creances = (totaux: TotauxCredits) => ({
-  millimes: totaux.creancesMillimes,
-  nb: totaux.nbCreances,
-  nbEnRetard: totaux.nbCreancesEnRetard,
-});
-
-const dettes = (totaux: TotauxCredits) => ({
-  millimes: totaux.dettesMillimes,
-  nb: totaux.nbDettes,
-  nbEnRetard: totaux.nbDettesEnRetard,
-});
-
-interface LigneCreditProps {
-  titre: string;
-  /** "On nous doit" / "Nous devons", as on the Crédits screen (R9). */
-  cote: string;
-  couleur: string;
-  millimes: number;
-  nb: number;
-  nbEnRetard: number;
-}
-
-function LigneCredit({ titre, cote, couleur, millimes, nb, nbEnRetard }: LigneCreditProps) {
-  return (
-    <View style={styles.credit}>
-      <View style={styles.ligne}>
-        <Text style={styles.nom}>
-          {titre} <Text style={styles.cote}>· {cote.toLowerCase()}</Text>
-        </Text>
-        <Text style={[styles.montant, { color: couleur }]}>{formatDinars(millimes)}</Text>
-      </View>
-      <View style={styles.creditDetail}>
-        <Text style={styles.muted}>{nb === 0 ? 'Aucun crédit en cours' : plural(nb, 'crédit')}</Text>
-        {nbEnRetard > 0 ? (
-          <View style={styles.retard}>
-            <MaterialCommunityIcons name="alert-circle-outline" size={18} color={colors.danger} />
-            <Text style={styles.retardTexte}>{nbEnRetard} en retard</Text>
-          </View>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-function Rapide({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: keyof typeof MaterialCommunityIcons.glyphMap;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.rapide, pressed && styles.rapidePressed]}>
-      <MaterialCommunityIcons name={icon} size={28} color={colors.onPrimary} />
-      <Text style={styles.rapideLabel}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, gap: spacing.md },
-  ligne: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
-  caisse: { minHeight: 44, alignItems: 'center', borderRadius: radius },
-  pressed: { backgroundColor: colors.surfacePressed },
-  nom: { flex: 1, fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  montant: { fontSize: fontSize.body, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  total: { gap: 2, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  totalLabel: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  totalMontant: { fontSize: fontSize.title },
-  label: { fontSize: fontSize.body, color: colors.textMuted },
-  valeur: { fontSize: fontSize.body, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  muted: { fontSize: fontSize.label, color: colors.textMuted },
-  credit: { gap: 2 },
-  cote: { fontWeight: '400', color: colors.textMuted },
-  creditDetail: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-  retard: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  retardTexte: { fontSize: fontSize.label, fontWeight: '700', color: colors.danger },
-  rapides: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  rapide: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    minHeight: minTouchSize + spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    padding: spacing.sm,
-    borderRadius: radius,
-    backgroundColor: colors.primary,
+  content: { padding: spacing.md, paddingTop: spacing.sm, gap: spacing.lg - 4, paddingBottom: spacing.xl },
+  aucune: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.text,
+    padding: spacing.md,
+    gap: spacing.md,
   },
-  rapidePressed: { backgroundColor: colors.primaryPressed },
-  rapideLabel: { fontSize: fontSize.label, fontWeight: '700', color: colors.onPrimary, textAlign: 'center' },
 });
