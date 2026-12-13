@@ -2,10 +2,12 @@ import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '../../components/BigButton';
-import { colors, fontSize, radius, spacing } from '../../theme';
-import { ExcelCard } from '../sauvegarde/ExcelCard';
+import { colors, spacing, type } from '../../theme';
+import { carte } from '../sauvegarde/styles';
+import { ExportCard } from '../sauvegarde/ExportCard';
 import { SauvegardeCard } from '../sauvegarde/SauvegardeCard';
 import { WidgetsCard } from '../../widgets/WidgetsCard';
+import { BarreCard } from './BarreCard';
 import { RappelsCard } from './RappelsCard';
 import { useDatabaseCheck } from './useDatabaseCheck';
 
@@ -18,7 +20,7 @@ export function ParametresScreen() {
       {/* First: the only copy of his data is on this phone until he exports it. */}
       <SauvegardeCard />
       <WidgetsCard />
-      <ExcelCard />
+      <ExportCard />
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Importer depuis Excel</Text>
         <Text style={styles.muted}>
@@ -36,10 +38,12 @@ export function ParametresScreen() {
         <Text style={styles.muted}>Renommez, fusionnez ou supprimez les rubriques des caisses.</Text>
         <BigButton
           icon="tag-multiple-outline"
+          variant="secondary"
           label="Gérer les rubriques"
           onPress={() => navigation.navigate('Rubriques')}
         />
       </View>
+      <BarreCard />
       <RappelsCard />
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Base de données</Text>
@@ -48,6 +52,7 @@ export function ParametresScreen() {
         </Text>
         <BigButton
           icon="database-check-outline"
+          variant="secondary"
           label={check.isPending ? 'Vérification…' : 'Vérifier la base de données'}
           onPress={() => check.mutate()}
           disabled={check.isPending}
@@ -85,19 +90,12 @@ export function ParametresScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, gap: spacing.md },
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  cardTitle: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21 },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
+  card: carte.card,
+  cardTitle: carte.title,
+  muted: carte.muted,
   result: { gap: spacing.xs },
-  ok: { fontSize: fontSize.body, fontWeight: '700', color: colors.success },
-  line: { fontSize: fontSize.body, color: colors.text },
-  error: { fontSize: fontSize.body, color: colors.danger },
+  ok: carte.ok,
+  line: { ...type.body },
+  error: { ...type.body, color: colors.danger },
 });
