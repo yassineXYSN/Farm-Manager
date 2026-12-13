@@ -168,27 +168,23 @@ export function trouverRubrique<R extends { nom: string }>(
     .find(({ orthographe }) => mots.includes(` ${orthographe} `))?.rubrique;
 }
 
-/** Name of the rubrique a purchase's dépense gets when its product names none. */
+/** The rubrique old purchases' dépenses were filed under (R20); no longer used by the data layer (R27). */
 export const RUBRIQUE_APPROVISIONNEMENT = 'Approvisionnement';
 
-/**
- * The rubrique for a purchase's dépense in a caisse: the one its product
- * names (Mazout, Engrais…), else "Approvisionnement", created the first time.
- */
-export async function rubriquePourAchat(db: Db, caisseId: number, produit: string): Promise<number> {
-  const rubriques = await listRubriques(db, { caisseId, sens: 'depense' });
-  const trouvee = trouverRubrique(rubriques, produit, { motEntier: true });
+/** Name of the rubrique a payment to an employee gets in a caisse (his word for day labour). */
+export const RUBRIQUE_SALAIRES = 'Manœuvre';
+
+/** The rubrique for a payment to an employee: his Manœuvre (whatever its case or accents), created if he deleted it. */
+export async function rubriquePourSalaire(db: Db, caisseId: number): Promise<number> {
+  const trouvee = trouverRubrique(await listRubriques(db, { caisseId, sens: 'depense' }), RUBRIQUE_SALAIRES);
   if (trouvee) {
     return trouvee.id;
   }
   const existante = await db.getFirstAsync<{ id: number }>(
     'SELECT id FROM rubriques WHERE nom = ? COLLATE NOCASE AND caisse_id IS NULL',
-    [RUBRIQUE_APPROVISIONNEMENT],
+    [RUBRIQUE_SALAIRES],
   );
-  if (existante) {
-    return existante.id;
-  }
-  return createRubrique(db, { nom: RUBRIQUE_APPROVISIONNEMENT, sens: 'depense' });
+  return existante ? existante.id : createRubrique(db, { nom: RUBRIQUE_SALAIRES, sens: 'depense' });
 }
 
 /**

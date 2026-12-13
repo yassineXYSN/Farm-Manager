@@ -1,11 +1,12 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, minTouchSize, radius, spacing } from '../theme';
+import { colors, fonts, radii, type } from '../theme';
 
 interface Option<T extends string> {
   value: T;
   label: string;
-  /** Fill color when selected; the primary green by default. */
+  /** Fill color when selected; ink by default. */
   color?: string;
 }
 
@@ -15,10 +16,13 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** Two or three mutually exclusive choices side by side, e.g. Dépense / Entrée. */
+/**
+ * Two or three mutually exclusive choices side by side, e.g. Dépense / Entrée.
+ * The chosen one is filled and ticked, so it reads without the color.
+ */
 export function SegmentedSwitch<T extends string>({ options, value, onChange }: Props<T>) {
   return (
-    <View style={styles.row} accessibilityRole="radiogroup">
+    <View style={styles.track} accessibilityRole="radiogroup">
       {options.map((option) => {
         const selected = option.value === value;
         const color = option.color ?? colors.primary;
@@ -28,9 +32,17 @@ export function SegmentedSwitch<T extends string>({ options, value, onChange }: 
             onPress={() => onChange(option.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            style={[styles.segment, { borderColor: color }, selected && { backgroundColor: color }]}
+            // 40 + 2 × 4: 48 dp to touch.
+            hitSlop={{ top: 4, bottom: 4 }}
+            style={({ pressed }) => [
+              styles.segment,
+              selected ? { backgroundColor: color } : pressed && styles.pressed,
+            ]}
           >
-            <Text style={[styles.label, { color: selected ? colors.onPrimary : color }]}>{option.label}</Text>
+            {selected ? <MaterialCommunityIcons name="check" size={16} color={colors.onPrimary} /> : null}
+            <Text style={[styles.label, { color: selected ? colors.onPrimary : colors.text }]} numberOfLines={1}>
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -39,16 +51,25 @@ export function SegmentedSwitch<T extends string>({ options, value, onChange }: 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
+  track: {
+    flexDirection: 'row',
+    gap: 3,
+    padding: 2,
+    borderRadius: radii.md + 2,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.outline,
+  },
   segment: {
     flex: 1,
-    minHeight: minTouchSize,
+    minHeight: 40,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderRadius: radius,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.sm,
+    gap: 4,
+    borderRadius: radii.md - 2,
+    paddingHorizontal: 6,
   },
-  label: { fontSize: fontSize.body, fontWeight: '700', textAlign: 'center' },
+  pressed: { backgroundColor: colors.surfacePressed },
+  label: { ...type.button, fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
 });

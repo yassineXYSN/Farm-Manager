@@ -9,8 +9,9 @@ import { createCaisse } from '../../../db/caisses';
 import type { Db } from '../../../db/types';
 import { createMigratedTestDb, type TestDb } from '../../../test-utils/createMigratedTestDb';
 import { remplirFerme } from '../../../test-utils/fermeDeTest';
-import { ExcelCard } from '../ExcelCard';
+import { ExportCard } from '../ExportCard';
 import { partagerFichier } from '../partage';
+import { enregistrerCopie } from '../stockage';
 import { RestaurationScreen } from '../RestaurationScreen';
 import { SauvegardeCard } from '../SauvegardeCard';
 import { choisirFichier } from '../stockage';
@@ -58,12 +59,23 @@ jest.mock('../stockage', () => {
     }),
     lireFichier: jest.fn(async (uri: string) => String(mockFichiers.get(uri))),
     choisirFichier: jest.fn(),
-    ecrireExcel: jest.fn((nom: string, octets: Uint8Array) => {
+    enregistrerCopie: jest.fn(async () => 'Téléchargements'),
+    ecrireExport: jest.fn((nom: string, octets: Uint8Array) => {
       mockFichiers.set(`file:///cache/exports/${nom}`, octets);
       return `file:///cache/exports/${nom}`;
     }),
+    lireOctets: jest.fn(async (uri: string) => mockFichiers.get(uri)),
   };
 });
+// The system's printer: remembers the page it was given and leaves a four-byte "PDF" in the cache.
+const mockPages: string[] = [];
+jest.mock('../pdf', () => ({
+  htmlEnPdf: jest.fn(async (html: string) => {
+    mockPages.push(html);
+    mockFichiers.set('file:///cache/Print/imprime.pdf', new Uint8Array([37, 80, 68, 70]));
+    return 'file:///cache/Print/imprime.pdf';
+  }),
+}));
 jest.mock('../partage', () => ({ ...jest.requireActual('../partage'), partagerFichier: jest.fn(async () => undefined) }));
 
 const mockNavigation = { navigate: jest.fn(), reset: jest.fn() };
@@ -71,7 +83,7 @@ jest.mock('@react-navigation/native', () => ({ useNavigation: () => mockNavigati
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: Object.assign(() => null, { glyphMap: {} }) }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
-const TABLES = ['caisses', 'rubriques', 'transactions', 'sites_vente', 'clients', 'ventes', 'fournisseurs', 'approvisionnements', 'credits', 'paiements_credit', 'parametres'];
+const TABLES = ['caisses', 'rubriques', 'transactions', 'sites_vente', 'clients', 'ventes', 'fournisseurs', 'approvisionnements', 'credits', 'paiements_credit', 'parametres', 'produits', 'sites_stock', 'mouvements_stock', 'employes', 'pointages', 'versements_employe'];
 async function contenu(db: Db) {
   const tables: Record<string, unknown[]> = {};
   for (const table of TABLES) {
@@ -97,6 +109,7 @@ function repondre(bouton: string) {
 const bases: TestDb[] = [];
 beforeEach(async () => {
   mockFichiers.clear();
+  mockPages.length = 0;
   jest.clearAllMocks();
   mockDb = await createMigratedTestDb();
   bases.push(mockDb);
@@ -139,21 +152,68 @@ describe('Paramètres → Sauvegarde', () => {
   });
 });
 
-describe('Paramètres → Export Excel', () => {
+describe('Paramètres → Exporter et envoyer', () => {
   const feuilles = (nom: string) => {
     const parts = unzipSync(mockFichiers.get(`file:///cache/exports/${nom}`) as Uint8Array);
     return [...strFromU8(parts['xl/workbook.xml']).matchAll(/<sheet name="([^"]*)"/g)].map((m) => m[1]);
   };
+  /** The card opens on PDF; the Excel tests switch it. */
+  const enExcel = async () => fireEvent.press(await screen.findByText('Excel'));
+
+  it('exports a caisse as a PDF by default, and sends it as a PDF', async () => {
+    await remplirFerme(mockDb);
+    await afficher(<ExportCard />);
+    await fireEvent.press(await screen.findByText('Exporter en PDF'));
+    await fireEvent.press(screen.getByText('Vignes'));
+
+    expect(await screen.findByText('Fichier PDF créé : caisse-Vignes-2026-09-28.pdf.')).toBeTruthy();
+    expect(mockFichiers.get('file:///cache/exports/caisse-Vignes-2026-09-28.pdf')).toEqual(new Uint8Array([37, 80, 68, 70]));
+    expect(mockPages).toHaveLength(1);
+    expect(mockPages[0]).toContain('<h1>Vignes</h1>');
+    await fireEvent.press(screen.getByText("Envoyer à quelqu'un"));
+    expect(partagerFichier).toHaveBeenCalledWith(
+      'file:///cache/exports/caisse-Vignes-2026-09-28.pdf',
+      expect.objectContaining({ mimeType: 'application/pdf' }),
+      'caisse-Vignes-2026-09-28.pdf',
+    );
+  });
+
+  it('keeps the PDF on the phone with its own type', async () => {
+    await remplirFerme(mockDb);
+    await afficher(<ExportCard />);
+    await fireEvent.press(await screen.findByText('Exporter en PDF'));
+    await fireEvent.press(screen.getByText('Toutes les caisses'));
+    await fireEvent.press(await screen.findByText('Enregistrer sur le téléphone'));
+
+    expect(await screen.findByText('Enregistré dans « Téléchargements ».')).toBeTruthy();
+    expect(enregistrerCopie).toHaveBeenCalledWith('file:///cache/exports/caisses-2026-09-28.pdf', 'caisses-2026-09-28.pdf', 'application/pdf');
+  });
+
+  it('exports the stock and the achats as PDF too', async () => {
+    await remplirFerme(mockDb);
+    await afficher(<ExportCard />);
+    await fireEvent.press(await screen.findByText('Exporter le stock en PDF'));
+    expect(await screen.findByText('Fichier PDF créé : stock-2026-09-28.pdf.')).toBeTruthy();
+    expect(mockPages[0]).toContain('<h1>Stock</h1>');
+
+    await fireEvent.press(screen.getByText('Exporter les achats en PDF'));
+    expect(await screen.findByText('Fichier PDF créé : approvisionnements-2026-09-28.pdf.')).toBeTruthy();
+    expect(mockPages[1]).toContain('<h1>Achats</h1>');
+  });
 
   it('exports every caisse, one sheet each, and shares the workbook', async () => {
     await remplirFerme(mockDb);
-    await afficher(<ExcelCard />);
+    await afficher(<ExportCard />);
+    await enExcel();
     await fireEvent.press(await screen.findByText('Exporter en Excel'));
     expect(screen.getByText('Quelles caisses ?')).toBeTruthy();
     await fireEvent.press(screen.getByText('Toutes les caisses'));
 
     expect(await screen.findByText('Fichier Excel créé : caisses-2026-09-28.xlsx.')).toBeTruthy();
     expect(feuilles('caisses-2026-09-28.xlsx')).toEqual(['Céréales', 'Vignes', 'Vide']);
+    // Making the file does not open the share sheet by itself: he chooses to keep it or send it.
+    expect(partagerFichier).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText("Envoyer à quelqu'un"));
     expect(partagerFichier).toHaveBeenCalledWith(
       'file:///cache/exports/caisses-2026-09-28.xlsx',
       expect.objectContaining({ mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
@@ -161,9 +221,26 @@ describe('Paramètres → Export Excel', () => {
     );
   });
 
+  it('keeps a copy of the workbook on the phone, in the folder he picks', async () => {
+    await remplirFerme(mockDb);
+    await afficher(<ExportCard />);
+    await enExcel();
+    await fireEvent.press(await screen.findByText('Exporter en Excel'));
+    await fireEvent.press(screen.getByText('Toutes les caisses'));
+    await fireEvent.press(await screen.findByText('Enregistrer sur le téléphone'));
+
+    expect(await screen.findByText('Enregistré dans « Téléchargements ».')).toBeTruthy();
+    expect(enregistrerCopie).toHaveBeenCalledWith(
+      'file:///cache/exports/caisses-2026-09-28.xlsx',
+      'caisses-2026-09-28.xlsx',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+  });
+
   it('exports one caisse alone', async () => {
     await remplirFerme(mockDb);
-    await afficher(<ExcelCard />);
+    await afficher(<ExportCard />);
+    await enExcel();
     await fireEvent.press(await screen.findByText('Exporter en Excel'));
     expect(screen.getByText('7 opérations')).toBeTruthy();
     await fireEvent.press(screen.getByText('Vignes'));
@@ -172,7 +249,7 @@ describe('Paramètres → Export Excel', () => {
   });
 
   it('says there is nothing to export without a caisse', async () => {
-    await afficher(<ExcelCard />);
+    await afficher(<ExportCard />);
     expect(await screen.findByText('Aucune caisse à exporter')).toBeTruthy();
   });
 });

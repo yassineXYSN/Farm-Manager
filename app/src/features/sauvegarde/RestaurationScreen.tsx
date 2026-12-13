@@ -7,7 +7,7 @@ import { BigButton } from '../../components/BigButton';
 import { confirmDestructive } from '../../components/confirm';
 import { ErrorText } from '../../components/ErrorText';
 import type { SauvegardeVerifiee } from '../../db/backup';
-import { colors, fontSize, minTouchSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, minTouchSize, radii, spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 import { decrireFichier, formatTaille } from './fichiers';
 import { dateExport, LIBELLES_TABLES, resumeDonnees } from './libelles';
@@ -256,18 +256,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
-    borderRadius: radius,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.primary,
   },
   actionPressed: { backgroundColor: colors.surfacePressed },
   disabled: { opacity: 0.5 },
-  actionLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.primary },
+  actionLabel: { fontFamily: fonts.semibold, fontSize: fontSize.body, color: colors.primary },
   table: { borderTopWidth: 1, borderTopColor: colors.border },
   ligne: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: spacing.xs },
-  cellule: { fontSize: fontSize.label, color: colors.text },
+  cellule: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.text },
   // Fixed number columns: the label gets the rest, "Approvisionnements" included.
   libelle: { flex: 1, flexShrink: 1 },
-  entete: { width: NOMBRE, fontSize: 13, fontWeight: '700', textAlign: 'right' },
+  entete: { fontFamily: fonts.bold, width: NOMBRE, fontSize: 13, textAlign: 'right' },
   nombre: { width: NOMBRE, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

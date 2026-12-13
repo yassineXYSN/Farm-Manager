@@ -2,7 +2,7 @@ import { createCaisse } from './caisses';
 import { DomainError } from './errors';
 import { createRubrique, listRubriques, trouverRubrique, type Rubrique, type Sens } from './rubriques';
 import { findDefaultRubrique, normalizeLabel } from './seed/rubriques';
-import { createTransaction } from './transactions';
+import { insertTransaction } from './transactions';
 import type { Db } from './types';
 
 // Writing the operations of his old Excel caisses (features/import reads the
@@ -183,7 +183,8 @@ export async function importerCaisses(db: Db, feuilles: FeuilleAImporter[]): Pro
         const resolue = ligne.rubrique ? plan.resolutions[index].get(normalizeLabel(ligne.rubrique)) : undefined;
         const rubriqueId =
           resolue === undefined ? null : resolue.type === 'existante' ? resolue.rubrique.id : creees.get(normalizeLabel(resolue.nom))!;
-        await createTransaction(db, caisseId, {
+        // History: R28's rule (entrées only in the global caisse) does not apply to what he already wrote.
+        await insertTransaction(db, caisseId, {
           date: ligne.date,
           designation: ligne.designation,
           rubriqueId,

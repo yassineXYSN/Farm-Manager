@@ -83,14 +83,13 @@ it('a payment to a supplier refreshes what is still owed on that side', async ()
     date: '2026-09-10',
     produit: 'Mazout',
     valeurMillimes: 1_200_000,
-    montantCreditMillimes: 700_000,
     fournisseurNom: 'Station Agil',
   });
   const [{ id: creditId }] = await listCredits(mockDb);
   const { result } = await renderHook(() => ({ totals: useSourceTotals('externe'), pay: useSavePaiement() }), { wrapper });
-  await waitFor(() => expect(result.current.totals.data?.resteACreditMillimes).toBe(700_000));
+  await waitFor(() => expect(result.current.totals.data?.resteACreditMillimes).toBe(1_200_000));
 
-  await act(() => result.current.pay.mutateAsync({ creditId, input: { date: '2026-09-20', montantMillimes: 700_000 } }));
+  await act(() => result.current.pay.mutateAsync({ creditId, input: { date: '2026-09-20', montantMillimes: 1_200_000 } }));
 
   await waitFor(() => expect(result.current.totals.data?.resteACreditMillimes).toBe(0));
 });

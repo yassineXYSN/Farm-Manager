@@ -5,13 +5,17 @@ import { BackHandler, Platform, ToastAndroid } from 'react-native';
 
 import { listApprovisionnements } from '../../../db/approvisionnement';
 import { createCaisse } from '../../../db/caisses';
+import { createEmploye, listPointagesDuJour } from '../../../db/employes';
 import { getDerniersChoix, setDerniersChoix } from '../../../db/rapide';
 import { listRubriques } from '../../../db/rubriques';
+import { createMouvement, createProduit, getStockProduit, listSitesStock, trouverOuCreerSite } from '../../../db/stock';
 import { createTransaction, listTransactions } from '../../../db/transactions';
 import { createSite, listVentes } from '../../../db/ventes';
 import { createMigratedTestDb, type TestDb } from '../../../test-utils/createMigratedTestDb';
 import { AjoutAchatScreen } from '../AjoutAchatScreen';
+import { PointageScreen } from '../../employes/PointageScreen';
 import { AjoutCaisseScreen } from '../AjoutCaisseScreen';
+import { AjoutStockScreen } from '../AjoutStockScreen';
 import { AjoutVenteScreen } from '../AjoutVenteScreen';
 
 // The widgets' quick-add screens on real SQLite, opened as a widget opens
@@ -52,6 +56,8 @@ async function ouvrir(ecran: ReactElement) {
 }
 const ouvrirCaisse = () => ouvrir(<AjoutCaisseScreen {...depuisWidget<Parameters<typeof AjoutCaisseScreen>[0]>('AjoutCaisse')} />);
 const ouvrirVente = () => ouvrir(<AjoutVenteScreen {...depuisWidget<Parameters<typeof AjoutVenteScreen>[0]>('AjoutVente')} />);
+const ouvrirStock = () => ouvrir(<AjoutStockScreen {...depuisWidget<Parameters<typeof AjoutStockScreen>[0]>('AjoutStock')} />);
+const ouvrirPointage = () => ouvrir(<PointageScreen {...depuisWidget<Parameters<typeof PointageScreen>[0]>('Pointage')} />);
 const ouvrirAchat = () => ouvrir(<AjoutAchatScreen {...depuisWidget<Parameters<typeof AjoutAchatScreen>[0]>('AjoutAchat')} />);
 
 let sortie: jest.SpyInstance;
@@ -76,6 +82,8 @@ describe('+ Caisse', () => {
 
     await ouvrirCaisse();
     await fireEvent.changeText(await screen.findByLabelText('Montant'), '40');
+    // What he typed before in this caisse is offered as soon as he is on the désignation.
+    await fireEvent(screen.getByLabelText('Désignation'), 'focus');
     await fireEvent.press(await screen.findByText('mazout tracteur'));
     await fireEvent.press(screen.getByText('Enregistrer'));
 
@@ -105,6 +113,24 @@ describe('+ Caisse', () => {
     expect((await getDerniersChoix(mockDb)).caisseId).toBe(vignes);
   });
 
+  it('only lets the global caisse take an entrée (R28)', async () => {
+    const globale = await createCaisse(mockDb, { nom: 'Alimentation', globale: true });
+    const vignes = await createCaisse(mockDb, { nom: 'Vignes' });
+    await setDerniersChoix(mockDb, { caisseId: vignes });
+    await ouvrirCaisse();
+    expect(await screen.findByText("Dépense seulement : seule la caisse globale reçoit de l'argent.")).toBeTruthy();
+    expect(screen.queryByText('Entrée')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Alimentation'));
+    await fireEvent.press(await screen.findByText('Entrée'));
+    await fireEvent.changeText(screen.getByLabelText('Montant'), '500');
+    await fireEvent.press(screen.getByText('Enregistrer'));
+
+    await waitFor(() => expect(sortie).toHaveBeenCalled());
+    expect(await listTransactions(mockDb, globale)).toMatchObject([{ entreeMillimes: 500_000, depenseMillimes: 0 }]);
+    expect(await listTransactions(mockDb, vignes)).toEqual([]);
+  });
+
   it('says what is missing instead of saving', async () => {
     await createCaisse(mockDb, { nom: 'Vignes' });
     await ouvrirCaisse();
@@ -131,17 +157,150 @@ describe('+ Vente', () => {
 });
 
 describe('+ Achat', () => {
-  it('records a purchase de notre société with its dépense in the caisse of the last one', async () => {
+  it('records a purchase owed to its supplier, never in a caisse (R27)', async () => {
     const vignes = await createCaisse(mockDb, { nom: 'Vignes' });
-    await setDerniersChoix(mockDb, { sourceAchat: 'interne', caisseAchatId: vignes });
+    await setDerniersChoix(mockDb, { sourceAchat: 'interne' });
     await ouvrirAchat();
-    await fireEvent.changeText(await screen.findByLabelText('Valeur'), '900');
+    expect(await screen.findByText('Un achat est toujours à crédit : il apparaît dans Crédits, « Nous devons ».')).toBeTruthy();
+    expect(screen.queryByText(/caisse/i)).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Valeur'), '900');
     await fireEvent.changeText(screen.getByLabelText('Produit'), 'Engrais');
-    expect(await screen.findByText('Automatique : Engrais')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Enregistrer'));
+    expect(await screen.findByText('Indiquez le fournisseur : un achat est toujours à crédit.')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText('Fournisseur'), 'Coop');
     await fireEvent.press(screen.getByText('Enregistrer'));
 
     await waitFor(() => expect(sortie).toHaveBeenCalled());
-    expect(await listApprovisionnements(mockDb, 'interne')).toMatchObject([{ produit: 'Engrais', valeurMillimes: 900_000, caisseId: vignes }]);
-    expect(await listTransactions(mockDb, vignes)).toMatchObject([{ designation: 'Engrais', depenseMillimes: 900_000, rubriqueNom: 'Engrais' }]);
+    expect(await listApprovisionnements(mockDb, 'interne')).toMatchObject([
+      { produit: 'Engrais', valeurMillimes: 900_000, fournisseurNom: 'Coop', montantCreditMillimes: 900_000, creditResteMillimes: 900_000 },
+    ]);
+    expect(await listTransactions(mockDb, vignes)).toEqual([]);
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('vous le devez à Coop'), ToastAndroid.LONG);
+  });
+});
+
+describe('+ Stock', () => {
+  const produit = (nom: string, unite = 'kg') => createProduit(mockDb, { nom, unite });
+
+  it('finds the product by what is typed, remembers the site, saves and goes back home', async () => {
+    const soufre = await produit('soufre');
+    await produit('venol', 'l');
+    await trouverOuCreerSite(mockDb, 'Mehrine');
+    const borj = await trouverOuCreerSite(mockDb, 'Borj Touta');
+    await setDerniersChoix(mockDb, { siteStockId: borj });
+
+    await ouvrirStock();
+    await fireEvent.changeText(await screen.findByLabelText('Produit'), 'SOU');
+    expect(screen.queryByText('venol')).toBeNull();
+    await fireEvent.press(screen.getByText('soufre'));
+    await fireEvent.changeText(screen.getByLabelText('Quantité'), '25,5');
+    await fireEvent.press(screen.getByText('Enregistrer'));
+
+    await waitFor(() => expect(sortie).toHaveBeenCalled());
+    expect(await getStockProduit(mockDb, soufre)).toMatchObject({ totalMilli: 25_500, parSite: [{ siteNom: 'Borj Touta', milli: 25_500 }] });
+    expect(toast).toHaveBeenCalledWith(expect.stringMatching(/Entrée de 25,5.kg de « soufre » enregistrée à Borj Touta\./), ToastAndroid.LONG);
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+  });
+
+  it('offers the products he moved last, not the whole list, and records a sortie', async () => {
+    const [a, b] = [await produit('azote'), await produit('bore')];
+    for (const nom of ['cuivre', 'derris', 'engrais']) {
+      await produit(nom);
+    }
+    const site = await trouverOuCreerSite(mockDb, 'Mehrine');
+    await createMouvement(mockDb, { produitId: b, siteId: site, date: '2026-09-20', sens: 'entree', quantiteMilli: 10_000 });
+    await createMouvement(mockDb, { produitId: a, siteId: site, date: '2026-09-21', sens: 'entree', quantiteMilli: 10_000 });
+
+    await ouvrirStock();
+    await fireEvent(await screen.findByLabelText('Produit'), 'focus');
+    expect(await screen.findByText('azote')).toBeTruthy();
+    expect(screen.getByText('bore')).toBeTruthy();
+    expect(screen.queryByText('cuivre')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Sortie'));
+    await fireEvent.press(screen.getByText('bore'));
+    await fireEvent.changeText(screen.getByLabelText('Quantité'), '3');
+    await fireEvent.press(screen.getByText('Enregistrer'));
+
+    await waitFor(() => expect(sortie).toHaveBeenCalled());
+    expect((await getStockProduit(mockDb, b))?.totalMilli).toBe(7_000);
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Sortie de 3'), ToastAndroid.LONG);
+  });
+
+  it('asks for the product before anything else, and for a quantity', async () => {
+    await produit('soufre');
+    const site = await trouverOuCreerSite(mockDb, 'Mehrine');
+    await ouvrirStock();
+    await fireEvent.press(await screen.findByText('Enregistrer'));
+    expect(await screen.findByText('Choisissez le produit.')).toBeTruthy();
+
+    await fireEvent(screen.getByLabelText('Produit'), 'focus');
+    await fireEvent.press(screen.getByText('soufre'));
+    await fireEvent.press(screen.getByText('Enregistrer'));
+    expect(await screen.findByText(/Entrez une quantité supérieure à zéro/)).toBeTruthy();
+    expect(sortie).not.toHaveBeenCalled();
+    expect(site).toBeGreaterThan(0);
+  });
+
+  it('stays open after "en ajouter un autre", on the same site and side, for the next product', async () => {
+    const soufre = await produit('soufre');
+    const site = await trouverOuCreerSite(mockDb, 'Mehrine');
+    await ouvrirStock();
+    await fireEvent(await screen.findByLabelText('Produit'), 'focus');
+    await fireEvent.press(await screen.findByText('soufre'));
+    await fireEvent.changeText(screen.getByLabelText('Quantité'), '10');
+    await fireEvent.press(screen.getByText('Enregistrer et en ajouter un autre'));
+
+    expect(await screen.findByText(/Entrée de 10.kg de « soufre » enregistrée à Mehrine/)).toBeTruthy();
+    expect(sortie).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Produit').props.value).toBe('');
+    expect(screen.getByLabelText('Quantité').props.value).toBe('');
+    expect((await getStockProduit(mockDb, soufre))?.totalMilli).toBe(10_000);
+    expect((await getDerniersChoix(mockDb)).siteStockId).toBe(site);
+  });
+
+  it('creates the first site on the spot', async () => {
+    const soufre = await produit('soufre');
+    await ouvrirStock();
+    await fireEvent.changeText(await screen.findByLabelText('Produit'), 'Soufre');
+    await fireEvent.changeText(screen.getByLabelText('Quantité'), '4');
+    await fireEvent.press(screen.getByText('Nouveau site…'));
+    await fireEvent.changeText(await screen.findByLabelText('Nom du site'), 'Mellaha');
+    await fireEvent.press(screen.getByText('Ajouter'));
+    await waitFor(() => expect(screen.getByLabelText('Quantité')).toBeTruthy());
+    await fireEvent.press(await screen.findByText('Enregistrer'));
+
+    await waitFor(() => expect(sortie).toHaveBeenCalled());
+    expect((await listSitesStock(mockDb)).map((site) => site.nom)).toEqual(['Mellaha']);
+    expect((await getStockProduit(mockDb, soufre))?.parSite).toMatchObject([{ siteNom: 'Mellaha', milli: 4_000 }]);
+  });
+
+  it('sends him to create a product when there is none', async () => {
+    await ouvrirStock();
+    await fireEvent.press(await screen.findByText('Créer un produit'));
+    expect(mockNavigation.replace).toHaveBeenCalledWith('ProduitForm', {});
+  });
+});
+
+describe('+ Pointage', () => {
+  it('closes with "Terminé" once the day is recorded, and says how many came', async () => {
+    const ali = await createEmploye(mockDb, { nom: 'Ali', salaireJourMillimes: 35_000 });
+    await createEmploye(mockDb, { nom: 'Béchir', salaireJourMillimes: 40_000 });
+
+    await ouvrirPointage();
+    await fireEvent.press((await screen.findAllByText('Journée'))[0]);
+    await waitFor(async () => expect((await listPointagesDuJour(mockDb, '2026-09-29')).find((p) => p.employeId === ali)?.demi).toBe(2));
+    await fireEvent.press(screen.getByText('Terminé'));
+
+    await waitFor(() => expect(sortie).toHaveBeenCalled());
+    expect(toast).toHaveBeenCalledWith('Pointage du 29/09/2026 : 1 présent sur 2.', ToastAndroid.LONG);
+    expect(mockNavigation.goBack).toHaveBeenCalled();
+  });
+
+  it('offers to add the first employee when there is none', async () => {
+    await ouvrirPointage();
+    await fireEvent.press(await screen.findByText('Ajouter un employé'));
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('EmployeForm', {});
   });
 });

@@ -98,7 +98,6 @@ describe('credits', () => {
       date: '2026-09-01',
       produit: 'Ammonitrate',
       valeurMillimes: 900 * DT,
-      montantCreditMillimes: 900 * DT,
       fournisseurNom: 'Coopérative',
       dateEcheance: '2026-09-30',
     });
@@ -296,7 +295,6 @@ describe('standalone credits (decision R2)', () => {
         date: '2026-09-10',
         produit: 'Mazout',
         valeurMillimes: 700 * DT,
-        montantCreditMillimes: 700 * DT,
         fournisseurNom: 'Agil',
       });
       const [vente, achat] = (await listCredits(db)).sort((a, b) => a.id - b.id);
@@ -446,7 +444,6 @@ describe('reading credits', () => {
       date: '2026-09-10',
       produit: 'Mazout',
       valeurMillimes: 700 * DT,
-      montantCreditMillimes: 700 * DT,
       fournisseurNom: 'Agil',
       dateEcheance: '2026-09-15',
     });

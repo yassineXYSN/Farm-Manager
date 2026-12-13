@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Platform } from 'react-native';
 
 import appConfig from '../../../app.json';
+import { listApprovisionnements } from '../../db/approvisionnement';
 import {
   compterDonnees,
   creerSauvegarde,
@@ -15,10 +16,21 @@ import { ouvrirBaseVide } from '../../db/baseVide';
 import type { Db } from '../../db/types';
 import { useDb } from '../../db/useDb';
 import { todayIso } from '../../utils/dates';
-import { classeurCaisses } from './excelCaisses';
-import { nomCopieAvantRestauration, nomExcel, nomSauvegarde } from './fichiers';
-import { PARTAGE_EXCEL, PARTAGE_SAUVEGARDE, partagerFichier } from './partage';
-import { ecrireExcel, ecrireSauvegarde, lireFichier, listerSauvegardes, supprimerAnciennes } from './stockage';
+import { classeurCaisses, donneesCaisses } from './excelCaisses';
+import { classeurAppro, classeurStock, donneesStock } from './excelListes';
+import { htmlAppro, htmlCaisses, htmlStock } from './exportPdf';
+import { nomCopieAvantRestauration, nomExport, nomSauvegarde } from './fichiers';
+import { htmlEnPdf } from './pdf';
+import { PARTAGE_FORMAT, PARTAGE_SAUVEGARDE, partagerFichier, type FormatExport } from './partage';
+import {
+  ecrireExport,
+  ecrireSauvegarde,
+  enregistrerCopie,
+  lireFichier,
+  lireOctets,
+  listerSauvegardes,
+  supprimerAnciennes,
+} from './stockage';
 
 export const sauvegardeKeys = {
   all: ['sauvegardes'] as const,
@@ -70,18 +82,72 @@ export function useEnvoyerSauvegarde() {
   });
 }
 
-/** The Excel workbook of some caisses (null = all), opened in the share sheet. */
-export function useExporterExcel() {
+/** A PDF or a workbook made and waiting in the app's cache. */
+export interface FichierExport {
+  nom: string;
+  uri: string;
+  format: FormatExport;
+}
+
+/**
+ * Writes the export in the cache: the page printed to a PDF, or the workbook.
+ * Both are built on demand — the other one is never made.
+ * shortcut: the PDF printed by the system stays in the OS cache too, until Android clears it.
+ */
+async function fichierExport(
+  format: FormatExport,
+  nom: string,
+  html: () => Promise<string>,
+  classeur: () => Promise<Uint8Array>,
+): Promise<FichierExport> {
+  const octets = format === 'pdf' ? await lireOctets(await htmlEnPdf(await html())) : await classeur();
+  return { nom, uri: ecrireExport(nom, octets), format };
+}
+
+/** Some caisses (null = all) as a PDF or an Excel workbook, waiting to be kept or sent. */
+export function useExporterCaisses() {
   const db = useDb();
   return useMutation({
-    mutationFn: async ({ caisseIds, nomCaisse }: { caisseIds: number[]; nomCaisse: string | null }) => {
+    mutationFn: async ({ caisseIds, nomCaisse, format }: { caisseIds: number[]; nomCaisse: string | null; format: FormatExport }) => {
       const aujourdhui = todayIso();
-      const octets = await classeurCaisses(db, caisseIds, { aujourdhui, cree: new Date() });
-      const nom = nomExcel(nomCaisse, aujourdhui);
-      await partagerFichier(ecrireExcel(nom, octets), PARTAGE_EXCEL, nom);
-      return { nom };
+      return fichierExport(
+        format,
+        nomExport(nomCaisse, aujourdhui, format),
+        async () => htmlCaisses(await donneesCaisses(db, caisseIds, aujourdhui)),
+        () => classeurCaisses(db, caisseIds, { aujourdhui, cree: new Date() }),
+      );
     },
   });
+}
+
+/** The stock or the approvisionnements as a PDF or an Excel workbook, waiting to be kept or sent. */
+export function useExporterListe() {
+  const db = useDb();
+  return useMutation({
+    mutationFn: async ({ quoi, format }: { quoi: 'stock' | 'appro'; format: FormatExport }) => {
+      const aujourdhui = todayIso();
+      const cree = new Date();
+      return fichierExport(
+        format,
+        `${quoi === 'stock' ? 'stock' : 'approvisionnements'}-${aujourdhui}.${format}`,
+        async () =>
+          quoi === 'stock'
+            ? htmlStock(await donneesStock(db), aujourdhui)
+            : htmlAppro(await listApprovisionnements(db, 'interne'), await listApprovisionnements(db, 'externe'), aujourdhui),
+        () => (quoi === 'stock' ? classeurStock(db, { cree }) : classeurAppro(db, { cree })),
+      );
+    },
+  });
+}
+
+/** Keeps a copy of the file in a folder he picks (null = he cancelled): it stays on the phone. */
+export function useEnregistrerExport() {
+  return useMutation({ mutationFn: ({ nom, uri, format }: FichierExport) => enregistrerCopie(uri, nom, PARTAGE_FORMAT[format].mimeType) });
+}
+
+/** Opens the share sheet on the file. */
+export function useEnvoyerExport() {
+  return useMutation({ mutationFn: ({ nom, uri, format }: FichierExport) => partagerFichier(uri, PARTAGE_FORMAT[format], nom) });
 }
 
 /** Reads a file and checks it through a scratch database; the phone's data is not touched. */

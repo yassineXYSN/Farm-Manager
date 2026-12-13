@@ -1,20 +1,23 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, type TextInput } from 'react-native';
+import type { TextInput } from 'react-native';
 
+import { AutoCompleteField } from '../../components/AutoCompleteField';
+import { DateField } from '../../components/DateField';
 import { EmptyState } from '../../components/EmptyState';
+import { FormScroll } from '../../components/FormScroll';
+import { Choix, Enregistre, PiedFormulaire } from '../../components/formulaire';
 import { KeyboardAwareScreen } from '../../components/KeyboardAwareScreen';
 import { Loading } from '../../components/Loading';
+import { TextField } from '../../components/TextField';
 import type { SiteResume } from '../../db/ventes';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, spacing } from '../../theme';
+import { colors } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
 import { hasUnsavedChanges } from '../../utils/forms';
-import { suggestions } from '../../utils/suggestions';
 import { useClients, useSaveVente, useSites } from '../ventes/queries';
-import { ChampRapide, DateRapide, Enregistre, GrosChoix, MontantGeant, PiedRapide, Section, Suggestions } from './composants';
 import { useDerniersChoix, useSetDerniersChoix } from './queries';
 import { toVenteRapide, type ModeRapide, type VenteRapide, type VenteRapideErrors } from './rapideForm';
 import { useFermeture } from './useFermeture';
@@ -34,9 +37,9 @@ export function AjoutVenteScreen({ navigation, route }: Props) {
   if (liste.length === 0) {
     return (
       <EmptyState
-        icon="fruit-grapes-outline"
+        icon="basket-outline"
         title="Aucun site de vente"
-        message="Créez d'abord un site, par exemple Mehrine ou Borj Touta."
+        message="Créez d'abord un site de vente, par exemple un marché ou une parcelle."
         action={{ label: 'Créer un site', onPress: () => navigation.replace('SiteForm', {}) }}
       />
     );
@@ -45,6 +48,7 @@ export function AjoutVenteScreen({ navigation, route }: Props) {
   return <FormulaireVente sites={liste} siteInitial={(dernier ?? liste[0]).id} depuisWidget={depuisWidget} />;
 }
 
+/** Comptant / À crédit, shared with the sale form. */
 export const MODES: { cle: ModeRapide; libelle: string; couleur: string }[] = [
   { cle: 'comptant', libelle: 'Comptant', couleur: colors.primary },
   { cle: 'credit', libelle: 'À crédit', couleur: colors.danger },
@@ -59,6 +63,7 @@ function FormulaireVente({ sites, siteInitial, depuisWidget }: { sites: SiteResu
   const [erreur, setErreur] = useState<string>();
   const [message, setMessage] = useState<string | null>(null);
   const montant = useRef<TextInput>(null);
+  const paye = useRef<TextInput>(null);
   const envoi = useRef(false);
   const clients = useClients();
   const enregistrer = useSaveVente();
@@ -105,56 +110,56 @@ function FormulaireVente({ sites, siteInitial, depuisWidget }: { sites: SiteResu
   const credit = form.mode === 'credit';
   return (
     <KeyboardAwareScreen>
-      <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
+      <FormScroll>
         <Enregistre message={message} />
-        <Section titre="Site">
-          <GrosChoix
-            options={sites.map((site) => ({ cle: site.id, libelle: site.nom, icone: 'fruit-grapes-outline' as const }))}
-            valeur={siteId}
-            onChoix={setSiteId}
-          />
-        </Section>
-        <MontantGeant
-          ref={montant}
-          libelle="Montant de la vente"
-          valeur={form.montant}
-          onChange={(m) => changer({ montant: m })}
-          erreur={erreurs.montant}
-          autoFocus
+        <Choix
+          label="Site"
+          options={sites.map((site) => ({ cle: site.id, libelle: site.nom, icone: 'basket-outline' as const }))}
+          valeur={siteId}
+          onChoix={setSiteId}
         />
-        <GrosChoix options={MODES} valeur={form.mode} onChoix={(mode) => changer({ mode })} />
+        <TextField
+          ref={montant}
+          label="Montant de la vente"
+          value={form.montant}
+          onChangeText={(m) => changer({ montant: m })}
+          keyboardType="decimal-pad"
+          suffix="DT"
+          placeholder="0"
+          error={erreurs.montant}
+          autoFocus
+          selectTextOnFocus
+        />
+        <Choix options={MODES} valeur={form.mode} onChoix={(mode) => changer({ mode })} />
         {credit ? (
           <>
-            <Section titre="Client">
-              <ChampRapide
-                libelle="Client"
-                valeur={form.clientNom}
-                onChange={(clientNom) => changer({ clientNom })}
-                erreur={erreurs.clientNom}
-                placeholder="Qui doit le reste"
-                majuscules="words"
-              />
-              <Suggestions items={suggestions(clients.data ?? [], form.clientNom, 6)} onChoix={(clientNom) => changer({ clientNom })} />
-            </Section>
-            <Section titre="Payé aujourd'hui (facultatif)">
-              <ChampRapide
-                libelle="Payé aujourd'hui"
-                valeur={form.paye}
-                onChange={(paye) => changer({ paye })}
-                erreur={erreurs.paye}
-                placeholder="Vide = rien payé, tout à crédit"
-                clavier="decimal-pad"
-              />
-            </Section>
+            <AutoCompleteField
+              label="Client"
+              value={form.clientNom}
+              onChangeText={(clientNom) => changer({ clientNom })}
+              options={clients.data ?? []}
+              creatable
+              error={erreurs.clientNom}
+              placeholder="Qui doit le reste"
+              autoCapitalize="words"
+              onNext={() => paye.current?.focus()}
+            />
+            <TextField
+              ref={paye}
+              label="Payé aujourd'hui"
+              value={form.paye}
+              onChangeText={(p) => changer({ paye: p })}
+              error={erreurs.paye}
+              placeholder="Vide = rien payé, tout à crédit"
+              keyboardType="decimal-pad"
+              suffix="DT"
+              amount={false}
+            />
           </>
         ) : null}
-        <DateRapide valeur={form.date} onChange={(date) => changer({ date })} />
-      </ScrollView>
-      <PiedRapide onEnregistrer={() => valider(false)} onAutre={() => valider(true)} occupe={enregistrer.isPending} erreur={erreur} />
+        <DateField label="Date" value={form.date} onChange={(date) => changer({ date })} maximumDate={todayIso()} />
+      </FormScroll>
+      <PiedFormulaire onEnregistrer={() => valider(false)} onAutre={() => valider(true)} occupe={enregistrer.isPending} erreur={erreur} />
     </KeyboardAwareScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  contenu: { padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl },
-});

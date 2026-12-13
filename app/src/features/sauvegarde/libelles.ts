@@ -15,6 +15,11 @@ export const LIBELLES_TABLES: [string, string][] = [
   ['fournisseurs', 'Fournisseurs'],
   ['credits', 'Crédits'],
   ['paiements_credit', 'Paiements'],
+  ['produits', 'Produits en stock'],
+  ['mouvements_stock', 'Mouvements de stock'],
+  ['employes', 'Employés'],
+  ['pointages', 'Jours pointés'],
+  ['versements_employe', 'Paiements aux employés'],
 ];
 
 const ESSENTIEL: [string, string][] = [
@@ -23,6 +28,8 @@ const ESSENTIEL: [string, string][] = [
   ['ventes', 'vente'],
   ['approvisionnements', 'approvisionnement'],
   ['credits', 'crédit'],
+  ['produits', 'produit'],
+  ['employes', 'employé'],
 ];
 
 /** "3 caisses, 412 opérations, 18 ventes…": what he typed, without the lookup tables; null when nothing. */

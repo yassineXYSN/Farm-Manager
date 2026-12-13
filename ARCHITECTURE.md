@@ -184,8 +184,12 @@ approvisionnements
   -- montant_credit > 0 requires a fournisseur and spins up a linked row in
   -- `credits` (type='fournisseur'). Replaces the earlier binary
   -- mode_paiement column: CLAUDE.md requires that "any sale or procurement
-  -- entry can be partially or fully à crédit". The form can still offer a
-  -- comptant / crédit switch; "comptant" just means credit = 0.
+  -- entry can be partially or fully à crédit". "Comptant" just means
+  -- credit = 0.
+  -- Since R27 a NEW achat is always entirely à crédit (credit = valeur, a
+  -- fournisseur required): paying cash is a dépense in a caisse instead. The
+  -- rows written before keep their own comptant / partial status.
+  caisse_id FK nullable                  -- migration 6; emptied by migration 10 (R27); since R31 an optional label, no money moves
 
 credits
   id, type ['client' | 'fournisseur'],   -- UI: "On nous doit" / "Nous devons" (R9)
@@ -213,6 +217,48 @@ parametres
   cle TEXT PRIMARY KEY, valeur TEXT      -- the farmer's settings, carried by a backup;
                                          -- no row = default. Phase 5: rappel_jours_avant
                                          -- ('3'), rappel_heure ('08:00') — see R8
+
+-- Migration 7 (R23, R24): stock and personnel. Only new tables.
+produits
+  id, nom (unique, case-insensitive; matched without accents in code), unite ('kg', 'l'… or ''), created_at
+
+sites_stock
+  id, nom (unique), created_at          -- Mehrine, Borj Touta… created by name
+
+mouvements_stock
+  id, produit_id FK, site_id FK, date, sens ['entree' | 'sortie'],
+  quantite_milli INTEGER > 0,           -- whole thousandths: 5,2 l = 5200
+  note nullable, created_at
+  -- the stock of a product at a site is Σ entrées − Σ sorties, never stored;
+  -- it may be negative (a sortie recorded before its entrée), shown as such
+
+employes
+  id, nom (unique), telephone nullable, poste nullable,
+  salaire_jour_millimes INTEGER, actif 0|1, note nullable, created_at
+
+pointages
+  id, employe_id FK, date, demi_journees [1 | 2], taux_millimes INTEGER,
+  UNIQUE (employe_id, date)             -- absent = no row; taux = the day rate
+                                        -- when recorded, so a raise never rewrites the past
+
+versements_employe
+  id, employe_id FK, date, type ['salaire' | 'avance'], montant_millimes > 0,
+  note nullable, created_at, caisse_id FK nullable   -- caisse_id: migration 8
+  -- reste à payer = Σ pointages (taux × demi_journees / 2, rounded once) − Σ versements;
+  -- negative = paid ahead
+
+-- Migration 8 (R25): transactions.versement_id FK nullable (unique) — the dépense a
+-- payment writes in its caisse; both new columns only ADDed.
+
+-- Migration 6 (R20) had added approvisionnements.caisse_id and transactions.approvisionnement_id
+-- (unique): the purchase and its dépense. Migration 9 (R29): caisses.globale / a_part (0|1),
+-- at most one globale (unique partial index).
+
+-- Migration 10 (R27): DATA ONLY, no schema change. Sets both migration-6 columns to NULL
+-- (UPDATE transactions SET approvisionnement_id = NULL …; UPDATE approvisionnements SET
+-- caisse_id = NULL …). The columns stay (a column is never dropped) and are never written again.
+-- A caisse keeps its dépenses and its solde as they were (they become ordinary, editable
+-- dépenses); an old achat keeps its credit / comptant status, no debt is invented.
 ```
 
 Notes:
@@ -399,6 +445,13 @@ All three actions are in Paramètres, whose first card is the backup.
   Total ventes / encaissé / reste, ventes by month, "Qui nous doit le plus"),
   **Appro.** (both sides, "À qui nous devons", by fournisseur, produit and
   month, filtered by side). Design: `docs/superpowers/specs/2026-09-28-phase7-statistiques-design.md`.
+- **Stock (R23):** a screen above the tabs, opened from the Accueil: products
+  with their quantity per site (searchable) → a product (stock, its movements,
+  "Entrée" / "Sortie") → movement form; "Importer depuis Excel" in the header.
+- **Employés (R24):** a screen above the tabs, opened from the Accueil:
+  employees with what each is owed → an employee (reste à payer, a month of
+  attendance, payments, "Payer le salaire" / "Donner une avance");
+  "Pointage du jour" = one row per employee with Absent / Demi / Journée.
 - **Paramètres:** Sauvegarde (Exporter une sauvegarde, Restaurer une
   sauvegarde → its own screen), Export Excel, rubriques, credit reminders,
   "Vérifier la base de données".
@@ -638,7 +691,8 @@ with the son like the rest of the Phase 8 design:
   −336 184,500, −103 752 and 602 842 DT, as Excel shows. The ventes workbook
   is not imported.
 - **R20. A purchase de notre société can be paid from a caisse** (2026-09-29,
-  the son). `approvisionnements.caisse_id` (migration 6) and
+  the son; *withdrawn by R27*, 2026-10-30: achats no longer touch a caisse).
+  `approvisionnements.caisse_id` (migration 6) and
   `transactions.approvisionnement_id` link the purchase and its dépense.
   The dépense is the **full value**, credit included (the son's choice over
   "cash paid, then each repayment"): the caisse records what was bought,
@@ -672,6 +726,205 @@ with the son like the rest of the Phase 8 design:
   finds his database in an older layout, it first writes a full backup in
   that layout (`ferme-avant-mise-a-jour-v5-….json`, 3 kept, listed in
   "Restaurer une sauvegarde"), then migrates. Migrations only add.
+- **R23. Stock, imported from his movements sheet** (2026-10-16, the son).
+  His `stock_organise.xlsx` has a "Mouvements" sheet (Date, Site, Produit,
+  Mouvement Entree/Sortie, Quantité, and a "Note" column that holds the
+  unit) and a "Stock actuel" sheet of SUMIFS over it. The son said the second
+  is wrong, and it is: its Mellaha column subtracts the *Borj Touta* sorties.
+  The app therefore never reads "Stock actuel" and computes the stock from
+  the movements. `features/stock/lectureStock.ts` reads the sheet,
+  `db/importStock.ts` writes it in one transaction after a copy of his data,
+  a movement already on the phone (same day, site, product, sens, quantity)
+  is not written twice so the updated workbook can be imported again. The
+  reading is checked against a separate computation of his 97 products
+  (`stockAttendu.json`, from openpyxl). Quantities are whole thousandths
+  (his data has 5,2, 13,75, 0,6), so a sum is exact. Rows the app will not
+  guess are listed, not dropped silently: a row without a date, an unknown
+  Mouvement, a bad quantity. Two things the file shows that he should look
+  at: *mastor* is counted in both l and kg, and *tripsol* leaves Borj Touta
+  1,5 l below zero (two identical sorties of 3 l on 2026-10-05 against 4,5 l
+  in).
+- **R24. Employés and salaries** (2026-10-16, the son: "the same thing as the
+  attendance-manager app"). That APK (`com.ye7iatech.attendance_app`,
+  Arabic name "مدير الحضور") was read with REA: it is a Flutter app with
+  Firebase sign-in and messaging, ads, photo picking, PDF printing and
+  tel/SMS links, but it is a split APK without its `lib/` folder, so its
+  Dart code, screens and fields are not in the file. What is built is
+  therefore designed from the son's one-line description and the farm's
+  vocabulary, not copied from that app: a day rate per employee, a daily
+  pointage in half-days, salary payments and avances, and what is owed. No
+  account, no cloud, no ads: it stays inside the locked decisions.
+- **R25. A payment to an employee can be paid from a caisse** (2026-10-16, the
+  son: "also write it as a dépense in a caisse I choose, rubrique Manœuvre,
+  kept in step like purchases are"). `versements_employe.caisse_id` and
+  `transactions.versement_id` (migration 8, only ADD COLUMN) link the payment
+  and its dépense, built like R20: the dépense is the payment's full amount
+  and date, its désignation reads "Salaire — Ali" / "Avance — Ali" (renamed
+  with the employee), its rubrique is his Manœuvre (created if he deleted
+  it) and its note the payment's note. It follows the payment (edited, moved
+  to another caisse, removed when the payment is set to no caisse or
+  deleted, removed with the employee) and cannot be edited or deleted from
+  the caisse: a tap on it there opens the payment. Deleting the caisse keeps
+  the payment, without a caisse. The payment form offers the caisse paid from
+  last time; both salaires and avances can be paid from a caisse.
+- **R26. Two more home-screen widgets: "+ Stock" and "+ Pointage"**
+  (2026-10-16, the son), built like R21's (same deep links
+  `gestionferme://ajout/…?depuis=widget`, same closing: the screen leaves the
+  stack, a toast says what was saved, the app goes behind the home screen).
+  "+ Stock" opens `AjoutStockScreen`: Entrée / Sortie, the product (the 8
+  moved last, or the ones matching what he types — a hundred products do not
+  fit a list), the quantity in the product's unit, the site last used
+  (`parametres`, `rapide_site_stock`; "Nouveau site…" creates one), the date.
+  "+ Pointage" opens the existing day's attendance (`Pointage`, today), where
+  each tap is saved at once and "Terminé" closes it with how many came. Green
+  and orange faces (two of the app's bands); the previews are drawn by
+  `scripts/widgets/make_previews.py`. A new widget needs the app rebuilt
+  (`npm run prebuild -- --clean`): Android learns of it from the manifest.
+
+- **R27. Achats are detached from the caisses and always à crédit**
+  (2026-10-30, the son: "remove the link between achats and caisses and make
+  the achats automatically credits: if I buy something directly I add it as a
+  dépense in the caisse; if I don't pay with money it is an achat in the
+  approvisionnement table that is automatically a credit"). Withdraws R20.
+  *New achats* (de notre société or hors société alike): no caisse, no
+  rubrique, no dépense written anywhere; the credit is always the full
+  `valeur`, so a fournisseur is required ("Indiquez le fournisseur qui fait
+  crédit."); the due date stays optional. `ApprovisionnementInput` lost
+  `caisseId`, `rubriqueId` and `montantCreditMillimes`; `ApprovisionnementLigne`
+  lost `caisseId`, `caisseNom`, `depenseId` and `depenseRubriqueId`;
+  `rubriquePourAchat` and the "last caisse of an achat" quick-add choice are
+  gone. *Migration 10* (`010_achats_detaches`, data only, no schema change):
+  `UPDATE transactions SET approvisionnement_id = NULL …` and
+  `UPDATE approvisionnements SET caisse_id = NULL …`. Every caisse keeps its
+  dépenses and its solde exactly (the former purchase dépenses are now
+  ordinary dépenses, editable and deletable like any other); the old achats
+  keep their credit / comptant status untouched, so a purchase he paid cash
+  from a caisse stays comptant and no debt he does not owe is invented. The
+  two columns stay in the schema, always NULL (a column is never dropped). A
+  full backup is written before the migration runs (R22), and a backup made at
+  version 9 still restores: the same migration upgrades it on the way in.
+  *Edge cases:* editing an achat written before R27 keeps its status (comptant
+  stays comptant and needs no fournisseur; a part-paid one keeps the part it
+  owed, never more than before); an achat's repayments and credit work as
+  before. The approvisionnement Excel import keeps writing history as paid
+  (comptant, fournisseur optional) and ignores a "Caisse" column (no dépense is
+  written); the approvisionnement Excel export lost its "Caisse" column.
+  Deleting a caisse no longer touches achats. The "Approvisionnement" rubrique
+  stays an ordinary rubrique.
+- **R28. Only the global caisse takes entrées** (2026-10-30, the son: "the
+  non-global caisse tables I can only add sorties to; the only one I can add
+  money to is the global one"). `accepteEntrees(caisse, caisses)`
+  (`db/caisses.ts`) is true for the global caisse, and for every caisse while
+  no caisse is global (otherwise no entrée could ever be recorded; the screens
+  hint to designate one). The data layer enforces it: `assertEntreeAutorisee`
+  throws a DomainError ("Seule la caisse globale reçoit de l'argent : notez
+  ici une dépense, ou ajoutez l'entrée dans « <la globale> ».") from
+  `createTransaction` when the entrée is above zero, and from
+  `updateTransaction` only when the row is not already an entrée: a dépense or
+  a memo line cannot become an entrée on a project caisse, but an entrée
+  already there (history, the Excel import) stays editable and can be turned
+  into a dépense (not back). Dépenses are always allowed. Deliberately *not*
+  guarded, because they write history: `insertTransaction` (used by
+  `importerCaisses` and the self-test), the backup restore (raw inserts, never
+  through the repository) and migrations. Nothing else creates entrées: the
+  payments to employees (R25) write dépenses only and there is no
+  caisse-to-caisse transfer. Designating or un-designating the global caisse
+  changes the rule at once; no data is moved. No migration.
+- **R29. The global caisse and its analysis** (2026-10-29, the son: "add a
+  caisse like the one in this excel … its like the global caisse, make it have
+  the same analysis and appear the same when exporting"). Answers open
+  question 2 below. (First written up here as "R27", before that number was
+  given to the decision of 2026-10-30 above.) His `Caisse` sheet ("Alimentation
+  caisse") becomes a caisse flagged **globale** (migration 9, `caisses.globale`, at most one, unique
+  index) — where the money put in is noted, with its apporteur. A second flag,
+  **à part** (`caisses.a_part`), marks a caisse paid from the same cash but
+  outside the project profit (his SGR and SICEB: they are subtracted after the
+  reste). Both are switches on the caisse form; the global caisse's header has
+  a "Bilan" button (`BilanGlobal`). The bilan (`db/bilanGlobal.ts`, computed,
+  never stored) follows the foot of his sheet in his order and words:
+  Alimentation Caisse by apporteur → DEPENSES of each project caisse → TOTAL →
+  reste → CAISSE (à part) → TOTAL CAISSES → "Part de …" per partner
+  (Dépenses = what he put in, Bénéfice = bénéfices ÷ number of partners, Total)
+  → Solde recette après remboursement → Dépenses → Bénéfices. Checked against
+  his figures: 137 950 − 64 644 = reste 73 306; − SGR 7 204 = 66 102; each
+  partner 36 653. The Excel export of the global caisse writes the same blocks
+  under its table (sums and differences as formulas, caisse totals as numbers
+  because his went to other sheets). *Assumptions to confirm:* the partners
+  are named once in the Bilan screen (`parametres.associes`) and an apporteur
+  is matched to one by first name ("amine" = "Amine Chtourou"); the split is
+  equal; his "Avances" column is written but empty (not yet an input); his
+  Abouda line, which Excel computes as dépenses − Amine − association rather
+  than reading it, is read from the entrées like the others.
+- **R30. Exports are PDF by default, Excel on request** (2026-11-02, the son:
+  files sent from a caisse export "a lot of people can't open"). An .xlsx
+  needs a spreadsheet app, which many recipients' phones lack; a PDF opens on
+  every phone and previews in WhatsApp. Paramètres → "Exporter et envoyer"
+  has a PDF / Excel switch (PDF first) over the same three exports: the
+  caisses (one page per caisse, the global caisse's bilan under its table),
+  the stock and the achats. Both formats read the same data
+  (`donneesCaisses`, `donneesStock`); the PDF is an HTML page
+  (`features/sauvegarde/exportPdf.ts`, pure) printed to an A4 file by
+  `expo-print` (`pdf.ts`, native: one dev-client rebuild, and required only
+  when a PDF is made, so an older build loses the PDF and keeps Excel). Excel
+  stays because the stock and achats workbooks are what the importers read
+  back (R23) and the accountant may want a spreadsheet; the JSON backup is
+  unchanged, it is for restoring, not for sending. A PDF cannot be imported.
+  *Assumptions:* A4 portrait, one table per page-width (long désignations
+  wrap); the PDF drops the Apporteur and Note columns into the Désignation
+  cell.
+- **R31. An achat can be linked to a caisse, without any money moving**
+  (2026-11-13, the son: "link an approvisionnement to a caisse but of course
+  don't take money from that caisse since it is a credit"). Refines R27, which
+  stays true: an achat is still entirely à crédit, writes no dépense and never
+  changes a caisse's solde. The link is a label. It reuses the
+  `approvisionnements.caisse_id` column that R27 left always NULL, so there is
+  **no migration**: a database at any older version reaches the same schema as
+  before (migrations 1–10, unchanged), and a backup of any version restores as
+  before (migration 10 still empties the old R20 links when it runs). The form
+  has an optional "Caisse (facultatif)" choice (one button per caisse, "Aucune"),
+  the list row shows "Caisse <nom>", `ApprovisionnementInput.caisseId` /
+  `ApprovisionnementLigne.caisseId`+`caisseNom` carry it. An unknown caisse is
+  refused (DomainError); deleting a caisse unlinks its achats (they and their
+  credits stay). Not done: no per-caisse view of its linked achats, the Excel
+  export/import still ignore the link. Version 1.4.0, `versionCode` 8, same
+  signing key as every earlier APK (R22).
+
+- **R32. Several global caisses, each with the caisses chosen for it**
+  (2026-12-11, the son: "create more than one general caisse and choose what
+  caisses come under it", old installs keeping their history). Refines R28 and
+  the global caisse: `caisses.globale` is no longer unique (migration 11 drops
+  the unique index) and a new `caisses.groupe_id` says which global caisse a
+  caisse falls under (NULL = none; a global caisse is never under another).
+  Migration 11 only drops that index, adds the column and attaches every
+  existing non-global caisse to the install's global caisse, so an old install
+  reads exactly as before: same bilan, same dépenses, no operation touched.
+  Entrées (R28): a caisse takes them if it is global or under none; a caisse
+  under a global caisse takes dépenses only. The bilan of a global caisse counts
+  only the caisses under it (`getBilanGlobal(db, globaleId)`); the Accueil and
+  the caisse screen open the right one, one "Bilan : <nom>" row per global
+  caisse. The caisse form has a "Rattachée à la caisse globale" choice (a new
+  caisse starts under the global caisse when there is only one, else none) and,
+  on a global caisse, a "Caisses rattachées" list. Un-globalising or deleting a
+  global caisse frees its caisses; a caisse created with no choice (the Excel
+  import) goes under the only global caisse, as before. Moving a caisse from one
+  global caisse to another moves its whole history between their bilans (the
+  link is on the caisse, not per operation); partners (`getAssocies`) stay one
+  list for every bilan. Version 1.5.0, `versionCode` 9, same signing key (R22).
+
+- **R33. A total for each global caisse, and the review of R32** (2026-12-13,
+  the son: "a total for each general caisse, not only the one Total caisses").
+  Each global caisse shows its own total: its solde plus the soldes of the
+  caisses under it (`totauxParGlobale`, never stored). It sits on the caisse's
+  card in the Caisses tab and as a row under the big "Total caisses" figure on
+  Accueil. The overall Total caisses is unchanged (every caisse, the ones under
+  no global caisse included). It is not the bilan's "reste": the bilan only
+  subtracts the attached caisses' dépenses, so a dépense written in the global
+  caisse itself is in the total and not in the reste. Review fixes: unticking
+  every attached caisse freed none (an empty list built `NOT IN (NULL)`),
+  `updateCaisse` without `groupeId` detached the caisse, creating a global caisse
+  with its members was not atomic. Known and left as is: with two or more global
+  caisses a caisse created with no choice (the Excel import) falls under none,
+  and the partners list is one list for every bilan.
 
 ## Open questions / assumptions to confirm with the user later
 
@@ -702,8 +955,8 @@ with the farmer and update this list.
    `Caisse` sheet records who put the money in (association / Amine /
    Abouda) in an unlabeled column, and the footer totals it per person.
    *Built as:* an optional free-text `apporteur` column on `transactions`
-   (Phase 1). The partner profit split ("Part de chacun", "Bénéfice" ÷ 2,
-   "Avances") is **not built** — no screen until he confirms he wants it.
+   (Phase 1). The partner profit split ("Part de chacun", "Bénéfice" ÷ 2)
+   is built since 2026-10-29 (R29); "Avances" is not an input yet.
    *Ask:* does he want the split in the app, and is free text right for the
    apporteur or should it be a fixed list of partners?
 3. ⏳ **Rubrique names.** There are two lists: what he actually types (with
@@ -833,3 +1086,22 @@ cloud, without the phone):
     stop matching even on the same phone. *Before the iOS build:* store the
     photo's name relative to the photos folder (a migration), which would
     also let a future photo archive restore them.
+
+Raised by Phase 11 (stock, employés), 2026-10-16 — built and tested on real
+SQLite and his real workbook, not yet walked through on the A34:
+
+21. ✅ **A payment to an employee is a dépense in a caisse when he picks one**
+    (R25, the son's answer). *Ask the farmer:* is "Manœuvre" the rubrique he
+    would put wages under, and does he want an avance counted there too (it
+    is, today)?
+22. ⏳ **Pay is a day rate, in half-days.** No monthly salary, no overtime, no
+    bonus or deduction other than avances. *Ask:* does anyone on the farm
+    have a fixed monthly salary?
+23. ⏳ **Stock has no minimum level and does not read the purchases.** A
+    supply bought in Approvisionnement does not become an entrée by itself.
+    *Ask:* does he want an alert under a minimum, or purchases to feed the
+    stock?
+24. ⏳ **Sites of the stock are their own list** (Mehrine, Borj Touta), not
+    the sales sites, though they have the same names. His Stock actuel sheet
+    also lists a third site, Mellaha, that no movement uses: it is created
+    only when a movement names it.

@@ -11,7 +11,7 @@ import {
   type NativeTouchEvent,
 } from 'react-native';
 
-import { colors, fontSize, spacing } from '../theme';
+import { colors, spacing, type } from '../theme';
 import { clampTranslation, fitSize, zoomAround, type Point, type Size } from './zoom';
 
 const MAX_SCALE = 5;
@@ -192,5 +192,5 @@ export function ZoomableImage({ uri }: { uri: string }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  message: { color: colors.onPrimary, fontSize: fontSize.body, padding: spacing.lg, textAlign: 'center' },
+  message: { ...type.body, color: colors.onPrimary, padding: spacing.lg, textAlign: 'center' },
 });

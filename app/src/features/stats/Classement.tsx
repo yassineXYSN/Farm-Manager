@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Classement as ClassementData, Part } from '../../db/stats';
-import { colors, fontSize, spacing } from '../../theme';
+import { colors, fonts, fontSize, spacing } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { formatPart } from './format';
 
@@ -100,18 +100,18 @@ function Ligne({ nom, sansNom, totalMillimes, part, echelle, detail, retard, cou
 
 const styles = StyleSheet.create({
   liste: { gap: spacing.md },
-  vide: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24 },
+  vide: { fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24 },
   ligne: { gap: spacing.xs },
   haut: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  nom: { flex: 1, fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  sansNom: { fontStyle: 'italic', fontWeight: '400' },
-  montant: { fontSize: fontSize.body, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  nom: { fontFamily: fonts.semibold, flex: 1, fontSize: fontSize.body, color: colors.text },
+  sansNom: { fontFamily: fonts.regular, fontStyle: 'italic' },
+  montant: { fontFamily: fonts.condensedBold, fontSize: 19, color: colors.text, fontVariant: ['tabular-nums'] },
   barreLigne: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   piste: { flex: 1, height: 10 },
   barre: { height: 10, borderRadius: 4 },
-  part: { width: 52, textAlign: 'right', fontSize: fontSize.label, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  part: { fontFamily: fonts.regular, width: 52, textAlign: 'right', fontSize: fontSize.label, color: colors.textMuted, fontVariant: ['tabular-nums'] },
   bas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  detail: { fontSize: fontSize.label, color: colors.textMuted },
+  detail: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.textMuted },
   retard: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  retardTexte: { fontSize: fontSize.label, fontWeight: '700', color: colors.danger },
+  retardTexte: { fontFamily: fonts.bold, fontSize: fontSize.label, color: colors.danger },
 });

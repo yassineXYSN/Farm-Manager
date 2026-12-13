@@ -1,12 +1,14 @@
 import { createMigratedTestDb, type TestDb } from '../../test-utils/createMigratedTestDb';
-import { createCaisse } from '../caisses';
+import { createCaisse, updateCaisse } from '../caisses';
 import { DomainError } from '../errors';
+import { importerCaisses } from '../importCaisses';
 import { listRubriques, renameRubrique } from '../rubriques';
 import {
   createTransaction,
   deleteTransaction,
   getLastEntryKind,
   getTransaction,
+  insertTransaction,
   listApporteurs,
   listTransactions,
   updateTransaction,
@@ -211,6 +213,8 @@ describe('transactions and the running solde', () => {
       note: 'bidon',
       photoUri: 'file:///docs/photos/p.jpg',
       approvisionnementId: null,
+      versementId: null,
+      versementEmployeId: null,
     });
     expect(await getTransaction(db, 999)).toBeNull();
   });
@@ -240,5 +244,78 @@ describe('transactions and the running solde', () => {
     await expect(updateTransaction(db, id, { date: '2026-01-01', designation: 'y', depenseMillimes: 2 })).rejects.toThrow(
       DomainError,
     );
+  });
+});
+
+describe('only the global caisse takes entrées (R28)', () => {
+  let db: TestDb;
+  let globale: number;
+  let vigne: number;
+
+  beforeEach(async () => {
+    db = await createMigratedTestDb();
+    globale = await createCaisse(db, { nom: 'Alimentation caisse', globale: true });
+    vigne = await createCaisse(db, { nom: 'Vigne' });
+  });
+  afterEach(() => db.close());
+
+  const entree = { date: '2026-10-01', designation: 'alimentation', entreeMillimes: 5 * DT };
+  const refus = "Seule la caisse globale reçoit de l'argent : notez ici une dépense, ou ajoutez l'entrée dans « Alimentation caisse ».";
+
+  it('refuses a new entrée on a project caisse, and says where it goes', async () => {
+    await expect(createTransaction(db, vigne, entree)).rejects.toThrow(refus);
+    await expect(createTransaction(db, vigne, entree)).rejects.toBeInstanceOf(DomainError);
+    expect(await listTransactions(db, vigne)).toEqual([]);
+  });
+
+  it('takes it on the global caisse, and any dépense anywhere', async () => {
+    await createTransaction(db, globale, entree);
+    await createTransaction(db, vigne, { date: '2026-10-02', designation: 'mazout', depenseMillimes: 2 * DT });
+    await createTransaction(db, globale, { date: '2026-10-02', designation: 'frais', depenseMillimes: 1 * DT });
+    await createTransaction(db, vigne, { date: '2026-10-03', designation: 'mémo' });
+
+    expect((await listTransactions(db, globale)).map((t) => t.soldeMillimes)).toEqual([5 * DT, 4 * DT]);
+    expect(await listTransactions(db, vigne)).toHaveLength(2);
+  });
+
+  it('takes entrées everywhere while no caisse is global, and again refuses once one is designated and the caisse attached', async () => {
+    await updateCaisse(db, globale, { nom: 'Alimentation caisse', globale: false });
+    await createTransaction(db, vigne, entree);
+    await updateCaisse(db, globale, { nom: 'Alimentation caisse', globale: true, membres: [vigne] });
+    await expect(createTransaction(db, vigne, entree)).rejects.toThrow(DomainError);
+    // The one already there is history: it stays.
+    expect(await listTransactions(db, vigne)).toHaveLength(1);
+  });
+
+  it('refuses to turn a dépense or a memo line into an entrée on a project caisse', async () => {
+    const depense = await createTransaction(db, vigne, { date: '2026-10-02', designation: 'mazout', depenseMillimes: 2 * DT });
+    const memo = await createTransaction(db, vigne, { date: '2026-10-02', designation: 'mémo' });
+
+    await expect(updateTransaction(db, depense, entree)).rejects.toThrow(refus);
+    await expect(updateTransaction(db, memo, entree)).rejects.toThrow(refus);
+    expect(await getTransaction(db, depense)).toMatchObject({ depenseMillimes: 2 * DT, entreeMillimes: 0 });
+    // On the global caisse the same change is fine.
+    const sur = await createTransaction(db, globale, { date: '2026-10-02', designation: 'frais', depenseMillimes: 1 * DT });
+    await updateTransaction(db, sur, entree);
+    expect(await getTransaction(db, sur)).toMatchObject({ entreeMillimes: 5 * DT, depenseMillimes: 0 });
+  });
+
+  it('keeps an entrée already on a project caisse editable (history, Excel import), and lets it become a dépense', async () => {
+    const ancienne = await insertTransaction(db, vigne, { ...entree, apporteur: 'Amine' });
+
+    await updateTransaction(db, ancienne, { ...entree, entreeMillimes: 7 * DT, note: 'corrigé' });
+    expect(await getTransaction(db, ancienne)).toMatchObject({ entreeMillimes: 7 * DT, note: 'corrigé' });
+    await updateTransaction(db, ancienne, { date: '2026-10-01', designation: 'mazout', depenseMillimes: 3 * DT });
+    expect(await getTransaction(db, ancienne)).toMatchObject({ entreeMillimes: 0, depenseMillimes: 3 * DT });
+    // Once it is a dépense it is no longer history: it cannot go back to an entrée.
+    await expect(updateTransaction(db, ancienne, entree)).rejects.toThrow(DomainError);
+  });
+
+  it('does not block history: the Excel import writes entrées in any caisse', async () => {
+    const ligne = { ligneExcel: 8, ...entree, rubrique: null, depenseMillimes: 0, apporteur: 'Amine', note: null };
+
+    await importerCaisses(db, [{ cible: { type: 'existante', caisseId: vigne }, lignes: [ligne] }]);
+
+    expect(await listTransactions(db, vigne)).toMatchObject([{ designation: 'alimentation', entreeMillimes: 5 * DT }]);
   });
 });

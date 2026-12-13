@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fontSize, minTouchSize, radius, spacing } from '../theme';
+import { colors, fonts, minTouchSize, radii, spacing, type } from '../theme';
 
 export interface SelectOption {
   key: string;
@@ -44,7 +44,8 @@ export function SelectModal({ visible, title, options, selectedKey, onSelect, on
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable style={styles.dismissArea} onPress={onClose} accessibilityLabel="Fermer" />
-        <View style={[styles.sheet, { maxHeight: height * 0.8, paddingBottom: insets.bottom + spacing.md }]}>
+        <View style={[styles.sheet, { maxHeight: height * 0.82, paddingBottom: insets.bottom + spacing.md }]}>
+          <View style={styles.handle} />
           <Text style={styles.title} accessibilityRole="header">
             {title}
           </Text>
@@ -52,8 +53,8 @@ export function SelectModal({ visible, title, options, selectedKey, onSelect, on
             data={options}
             keyExtractor={(option) => option.key}
             keyboardShouldPersistTaps="handled"
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
             ListEmptyComponent={emptyText ? <Text style={styles.empty}>{emptyText}</Text> : null}
+            contentContainerStyle={styles.list}
             renderItem={({ item }) => {
               const selected = item.key === selectedKey;
               return (
@@ -69,7 +70,11 @@ export function SelectModal({ visible, title, options, selectedKey, onSelect, on
                     </Text>
                     {item.sublabel ? <Text style={styles.sublabel}>{item.sublabel}</Text> : null}
                   </View>
-                  {selected && <MaterialCommunityIcons name="check" size={24} color={colors.primary} />}
+                  {selected ? (
+                    <View style={styles.check}>
+                      <MaterialCommunityIcons name="check" size={18} color={colors.onPrimary} />
+                    </View>
+                  ) : null}
                 </Pressable>
               );
             }}
@@ -93,37 +98,48 @@ const styles = StyleSheet.create({
   dismissArea: { flex: 1 },
   sheet: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius * 2,
-    borderTopRightRadius: radius * 2,
-    paddingTop: spacing.md,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    paddingTop: spacing.sm,
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
   },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text, paddingBottom: spacing.xs },
-  separator: { height: 1, backgroundColor: colors.border },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginBottom: spacing.xs },
+  title: { ...type.title, paddingBottom: spacing.xs },
+  list: { gap: 2 },
   option: {
     minHeight: minTouchSize,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.sm,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md - 4,
     paddingVertical: spacing.sm,
-    borderRadius: radius,
+    borderRadius: radii.md,
   },
   optionText: { flex: 1, gap: 2 },
   selected: { backgroundColor: colors.selected },
   pressed: { backgroundColor: colors.surfacePressed },
-  label: { fontSize: fontSize.body, color: colors.text },
-  selectedLabel: { fontWeight: '700', color: colors.primary },
-  sublabel: { fontSize: fontSize.label, color: colors.textMuted },
-  empty: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 24, paddingVertical: spacing.sm },
-  danger: { color: colors.danger, fontWeight: '600' },
+  label: { ...type.body },
+  selectedLabel: { fontFamily: fonts.bold },
+  sublabel: { ...type.muted },
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  empty: { ...type.body, color: colors.textMuted, paddingVertical: spacing.sm },
+  danger: { color: colors.danger, fontFamily: fonts.semibold },
   cancel: {
     minHeight: minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radii.md,
+    borderWidth: 2,
+    borderColor: colors.text,
+    marginTop: spacing.xs,
   },
-  cancelLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  cancelLabel: { ...type.button, color: colors.text },
 });

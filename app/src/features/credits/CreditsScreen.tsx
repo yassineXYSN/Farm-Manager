@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -9,8 +10,9 @@ import { ErrorText } from '../../components/ErrorText';
 import { Loading } from '../../components/Loading';
 import { ScreenFooter } from '../../components/ScreenFooter';
 import { SegmentedSwitch } from '../../components/SegmentedSwitch';
+import { ListSeparator, surfaces } from '../../components/ui';
 import type { CreditType } from '../../db/credits';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, radii, spacing, type } from '../../theme';
 import { formatDinars } from '../../utils/currency';
 import { todayIso } from '../../utils/dates';
 import { errorMessage } from '../../utils/errors';
@@ -46,14 +48,14 @@ export function CreditsScreen() {
   const error = credits.error ?? ouverts.error;
 
   return (
-    <View style={styles.screen}>
+    <View style={surfaces.screen}>
       <FlatList
         data={credits.data ?? []}
         keyExtractor={(credit) => String(credit.id)}
         renderItem={({ item }) => <CreditRow item={item} today={today} onPress={openCredit} />}
-        ItemSeparatorComponent={Separator}
+        ItemSeparatorComponent={ListSeparator}
         ListHeaderComponent={
-          <View style={styles.header}>
+          <View style={surfaces.listHeader}>
             {ouverts.data ? <TotalsCard {...totauxCredits(ouverts.data)} /> : null}
             <SegmentedSwitch options={COTES} value={cote} onChange={setCote} />
             <View style={styles.chips}>
@@ -87,7 +89,7 @@ export function CreditsScreen() {
             />
           )
         }
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={surfaces.listContent}
         refreshControl={
           <RefreshControl
             refreshing={credits.isRefetching || ouverts.isRefetching}
@@ -95,7 +97,8 @@ export function CreditsScreen() {
               void credits.refetch();
               void ouverts.refetch();
             }}
-            colors={[colors.primary]}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.accent}
           />
         }
       />
@@ -109,37 +112,54 @@ export function CreditsScreen() {
 function TotalsCard({ onNousDoitMillimes, nousDevonsMillimes }: { onNousDoitMillimes: number; nousDevonsMillimes: number }) {
   return (
     <View style={styles.card}>
-      <View style={styles.cardLine}>
-        <Text style={styles.lineLabel}>{sideLabel('client')}</Text>
-        <Text style={[styles.total, { color: colors.success }]}>{formatDinars(onNousDoitMillimes)}</Text>
-      </View>
-      <View style={styles.cardLine}>
-        <Text style={styles.lineLabel}>{sideLabel('fournisseur')}</Text>
-        <Text style={[styles.total, { color: colors.danger }]}>{formatDinars(nousDevonsMillimes)}</Text>
-      </View>
+      <Cote label={sideLabel('client')} icon="arrow-bottom-left" color={colors.success} millimes={onNousDoitMillimes} />
+      <View style={styles.divider} />
+      <Cote label={sideLabel('fournisseur')} icon="arrow-top-right" color={colors.danger} millimes={nousDevonsMillimes} />
     </View>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
+function Cote({
+  label,
+  icon,
+  color,
+  millimes,
+}: {
+  label: string;
+  icon: 'arrow-bottom-left' | 'arrow-top-right';
+  color: string;
+  millimes: number;
+}) {
+  return (
+    <View style={styles.col}>
+      <View style={styles.colHead}>
+        <View style={[styles.dot, { backgroundColor: color }]}>
+          <MaterialCommunityIcons name={icon} size={15} color={colors.onPrimary} />
+        </View>
+        <Text style={styles.colLabel}>{label}</Text>
+      </View>
+      <Text style={[styles.total, { color }]} adjustsFontSizeToFit numberOfLines={1}>
+        {formatDinars(millimes)}
+      </Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  listContent: { paddingBottom: spacing.md, flexGrow: 1 },
-  header: { padding: spacing.md, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   card: {
+    flexDirection: 'row',
+    gap: spacing.md,
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius,
+    borderRadius: radii.lg,
     padding: spacing.md,
-    gap: spacing.sm,
   },
-  cardLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
-  lineLabel: { fontSize: fontSize.body, color: colors.textMuted },
-  total: { fontSize: fontSize.title, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  separator: { height: 1, backgroundColor: colors.border },
+  divider: { width: 1, backgroundColor: colors.border },
+  col: { flex: 1, gap: 6 },
+  colHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  colLabel: { ...type.label, fontFamily: fonts.semibold, flexShrink: 1 },
+  total: { fontFamily: fonts.condensedHeavy, fontSize: 30, lineHeight: 34, fontVariant: ['tabular-nums'] },
 });
