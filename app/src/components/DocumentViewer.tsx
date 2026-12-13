@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fontSize, spacing } from '../theme';
+import { colors, spacing, type } from '../theme';
 import { BigButton } from './BigButton';
 import { Chip } from './Chip';
 import { ZoomableImage } from './ZoomableImage';
@@ -57,7 +57,7 @@ export function DocumentViewer({ visible, pages, onClose, loading, error, initia
           {uri && !loading ? (
             <Text style={styles.hint}>Écartez deux doigts pour agrandir, touchez deux fois pour zoomer.</Text>
           ) : null}
-          <BigButton label="Fermer" variant="secondary" onPress={onClose} />
+          <BigButton label="Fermer" onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -65,11 +65,11 @@ export function DocumentViewer({ visible, pages, onClose, loading, error, initia
 }
 
 const styles = StyleSheet.create({
-  viewer: { flex: 1, backgroundColor: '#000000' },
+  viewer: { flex: 1, backgroundColor: '#0B0B09' },
   pages: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, padding: spacing.md },
   image: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  message: { color: colors.onPrimary, fontSize: fontSize.body, padding: spacing.lg, textAlign: 'center' },
+  message: { ...type.body, color: colors.onPrimary, padding: spacing.lg, textAlign: 'center' },
   footer: { padding: spacing.md, gap: spacing.sm },
-  hint: { color: '#CCCCCC', fontSize: fontSize.label, textAlign: 'center' },
+  hint: { ...type.label, color: '#D6D3CA', textAlign: 'center' },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, type } from '../theme';
 import { formatDinars } from '../utils/currency';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   style?: StyleProp<TextStyle>;
 }
 
+/** Money in heavy condensed figures; the sign is always written, never left to color. */
 export function Amount({ millimes, kind, style }: Props) {
   const text =
     kind === 'entree' ? `+${formatDinars(millimes)}` : kind === 'depense' ? `−${formatDinars(millimes)}` : formatDinars(millimes);
@@ -27,5 +28,5 @@ export function Amount({ millimes, kind, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  amount: { fontWeight: '700', fontVariant: ['tabular-nums'] },
+  amount: { ...type.amount },
 });

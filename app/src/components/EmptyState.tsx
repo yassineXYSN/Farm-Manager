@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, spacing } from '../theme';
+import { colors, radii, spacing, type } from '../theme';
 import { BigButton } from './BigButton';
 
 interface Props {
@@ -16,7 +16,9 @@ interface Props {
 export function EmptyState({ icon, title, message, action }: Props) {
   return (
     <View style={styles.container}>
-      <MaterialCommunityIcons name={icon} size={56} color={colors.textMuted} />
+      <View style={styles.tag}>
+        <MaterialCommunityIcons name={icon} size={36} color={colors.text} />
+      </View>
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {action ? (
@@ -30,7 +32,17 @@ export function EmptyState({ icon, title, message, action }: Props) {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', paddingVertical: spacing.xl, paddingHorizontal: spacing.lg, gap: spacing.sm },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  message: { fontSize: fontSize.body, color: colors.textMuted, textAlign: 'center', lineHeight: 24 },
-  action: { alignSelf: 'stretch', marginTop: spacing.sm },
+  tag: {
+    width: 72,
+    height: 72,
+    borderRadius: radii.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+    marginBottom: spacing.sm,
+    transform: [{ rotate: '-4deg' }],
+  },
+  title: { ...type.title, textAlign: 'center' },
+  message: { ...type.body, color: colors.textMuted, textAlign: 'center', maxWidth: 340 },
+  action: { alignSelf: 'stretch', marginTop: spacing.md },
 });
