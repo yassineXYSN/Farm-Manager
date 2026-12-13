@@ -13,7 +13,7 @@ import { SelectModal } from '../../components/SelectModal';
 import { TextPromptModal } from '../../components/TextPromptModal';
 import type { RubriqueAvecUsage, Sens } from '../../db/rubriques';
 import { plural } from '../../db/validate';
-import { colors, fontSize, spacing } from '../../theme';
+import { colors, fonts, fontSize, spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 import { messageFusionnerRubrique, messageSupprimerRubrique } from '../caisses/messages';
 import {
@@ -233,7 +233,7 @@ export function RubriquesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  intro: { fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21, padding: spacing.md },
+  intro: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21, padding: spacing.md },
   error: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   row: {
     flexDirection: 'row',
@@ -245,8 +245,8 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.surfacePressed },
   rowText: { flex: 1, gap: 2 },
-  nom: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  detail: { fontSize: fontSize.label, color: colors.textMuted },
+  nom: { fontFamily: fonts.semibold, fontSize: fontSize.body, color: colors.text },
+  detail: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.textMuted },
   separator: { height: 1, backgroundColor: colors.border },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
+  label: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.text },
 });

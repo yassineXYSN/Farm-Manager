@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { BigButton } from '../../components/BigButton';
 import { Chip } from '../../components/Chip';
 import { ErrorText } from '../../components/ErrorText';
-import { colors, fontSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, radii, spacing } from '../../theme';
 import type { SourceScan } from './lecture';
 
 interface Props {
@@ -30,7 +30,7 @@ export function ScanCard({ onScan, enCours, erreur, compact }: Props) {
       )}
       {reading ? (
         <View style={styles.reading} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.text} />
           <Text style={styles.readingText}>Lecture de la facture…</Text>
         </View>
       ) : compact ? (
@@ -41,7 +41,8 @@ export function ScanCard({ onScan, enCours, erreur, compact }: Props) {
         </View>
       ) : (
         <>
-          <BigButton icon="line-scan" label="Scanner la facture" onPress={() => onScan('scanner')} />
+          {/* Ink, not yellow: the yellow is the form's Enregistrer. */}
+          <BigButton compact variant="ink" icon="line-scan" label="Scanner la facture" onPress={() => onScan('scanner')} />
           <View style={styles.chips}>
             <Chip icon="image-outline" label="Depuis la galerie" onPress={() => onScan('galerie')} />
             <Chip icon="file-pdf-box" label="Fichier PDF" onPress={() => onScan('pdf')} />
@@ -56,16 +57,16 @@ export function ScanCard({ onScan, enCours, erreur, compact }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.primary,
-    borderWidth: 1,
-    borderRadius: radius,
-    padding: spacing.md,
-    gap: spacing.md,
+    borderColor: colors.text,
+    borderWidth: 2,
+    borderRadius: radii.lg,
+    padding: spacing.md - 4,
+    gap: spacing.sm,
   },
   compact: { borderColor: colors.border },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.label, color: colors.textMuted, lineHeight: 21 },
+  title: { fontFamily: fonts.condensedBold, fontSize: 19, lineHeight: 22, color: colors.text },
+  muted: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, lineHeight: 19 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   reading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
-  readingText: { fontSize: fontSize.body, color: colors.text },
+  readingText: { fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.text },
 });
