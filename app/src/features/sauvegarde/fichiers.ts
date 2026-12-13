@@ -31,10 +31,10 @@ export const nomCopieAvantImport = (maintenant: Date) =>
 export const nomCopieAvantMiseAJour = (versionSchema: number, maintenant: Date) =>
   `ferme-avant-mise-a-jour-v${versionSchema}-${todayIso(maintenant)}-${pad(maintenant.getHours())}h${pad(maintenant.getMinutes())}.json`;
 
-/** "caisses-2026-09-28.xlsx" for every caisse, "caisse-Vigne-2026-09-28.xlsx" for one. */
-export function nomExcel(caisse: string | null, aujourdhui: string): string {
+/** "caisses-2026-09-28.pdf" for every caisse, "caisse-Vigne-2026-09-28.pdf" for one (or .xlsx). */
+export function nomExport(caisse: string | null, aujourdhui: string, format: 'pdf' | 'xlsx'): string {
   if (caisse === null) {
-    return `caisses-${aujourdhui}.xlsx`;
+    return `caisses-${aujourdhui}.${format}`;
   }
   const propre = caisse
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
@@ -43,7 +43,7 @@ export function nomExcel(caisse: string | null, aujourdhui: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 40);
-  return propre ? `caisse-${propre}-${aujourdhui}.xlsx` : `caisse-${aujourdhui}.xlsx`;
+  return propre ? `caisse-${propre}-${aujourdhui}.${format}` : `caisse-${aujourdhui}.${format}`;
 }
 
 export interface DescriptionFichier {

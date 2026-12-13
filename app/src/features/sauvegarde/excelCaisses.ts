@@ -1,3 +1,4 @@
+import { getBilanGlobal, type BilanGlobal } from '../../db/bilanGlobal';
 import { listCaisses, type CaisseResume } from '../../db/caisses';
 import { DomainError } from '../../db/errors';
 import { getDepensesParRubrique, type DepensesRubrique } from '../../db/stats';
@@ -68,10 +69,84 @@ export interface DonneesCaisse {
   operations: TransactionAvecSolde[];
   repartition: DepensesRubrique[];
   aujourdhui: string;
+  /** The global caisse's analysis, laid out under its table as on his `Caisse` sheet. */
+  bilan?: BilanGlobal | null;
+}
+
+const nb = (millimes: number) => ({ nombre: millimesEnDecimal(millimes) });
+const calcul = (formule: string, millimes: number) => ({ formule, resultat: millimesEnDecimal(millimes) });
+
+/**
+ * The analysis of the global caisse, from row `depart` in his order and his
+ * words (C = label, D = amount; the partners' table spreads over D–H):
+ * Alimentation Caisse → DEPENSES … → TOTAL → reste → CAISSE … → TOTAL CAISSES
+ * → Part de … → Solde recette apres remboursement → Dépenses → Bénéfices.
+ * Sums and differences are formulas over this sheet; each caisse's total and
+ * each apporteur's amount are written as numbers (his went to other sheets).
+ */
+function ajouterBilan(poser: (ligne: number, cellules: [number, Cellule][], hauteur?: number) => void, depart: number, bilan: BilanGlobal) {
+  const souligne: Style = { gras: true, bordures: { bas: 'double' } };
+  const montants: Style = { format: 'dinars' };
+  const total: Style = { gras: true, format: 'dinars', bordures: { haut: 'thin', bas: 'double' } };
+  let r = depart;
+  const ligne = (libelle: string, valeur: Cellule['valeur'], style: Style = montants) => {
+    poser(r, [[C, cellule(texte(libelle), style === montants ? {} : { gras: true })], [D, cellule(valeur, style)]]);
+    return r++;
+  };
+
+  poser(r++, [[C, cellule(texte('Alimentation Caisse'), souligne)], [D, cellule(texte('Montant'), souligne)]]);
+  const premiereAlim = r;
+  for (const a of bilan.alimentation) {
+    ligne(a.nom, nb(a.millimes));
+  }
+  const totalAlim = ligne('Total', calcul(`SUM(D${premiereAlim}:D${Math.max(r - 1, premiereAlim)})`, bilan.totalAlimentationMillimes), total);
+  r += 2;
+
+  const premiereDep = r;
+  for (const d of bilan.depenses) {
+    ligne(`DEPENSES ${d.nom.toUpperCase()}`, nb(d.millimes));
+  }
+  const totalDep = ligne('TOTAL', calcul(`SUM(D${premiereDep}:D${Math.max(r - 1, premiereDep)})`, bilan.totalDepensesMillimes), total);
+  r += 1;
+
+  const reste = ligne('reste', calcul(`D${totalAlim}-D${totalDep}`, bilan.resteMillimes), total);
+  if (bilan.caissesAPart.length > 0) {
+    const premiere = r;
+    for (const p of bilan.caissesAPart) {
+      ligne(`CAISSE  ${p.nom.toUpperCase()}`, nb(p.millimes));
+    }
+    ligne('TOTAL CAISSES', calcul(`D${reste}-SUM(D${premiere}:D${r - 1})`, bilan.totalCaissesMillimes), total);
+  }
+
+  if (bilan.associes.length > 0) {
+    r += 1;
+    const entetes: [number, string][] = [[D, 'Dépenses'], [E, 'Bénéfice'], [F, 'Total'], [G, 'Avances'], [H, 'Part de chacun']];
+    poser(r++, entetes.map(([col, libelle]) => [col, cellule(texte(libelle), { gras: true, alignement: 'centre' })]));
+    const recette = r + bilan.associes.length + 1;
+    const benefices = recette + 4;
+    for (const a of bilan.associes) {
+      poser(r, [
+        [C, cellule(texte(`Part de ${a.nom}`), {})],
+        [D, cellule(nb(a.apportMillimes), montants)],
+        [E, cellule(calcul(`D${benefices}/${bilan.associes.length}`, a.beneficeMillimes), montants)],
+        [F, cellule(calcul(`SUM(D${r}:E${r})`, a.totalMillimes), montants)],
+        [G, cellule(undefined, montants)],
+        [H, cellule(calcul(`F${r}-G${r}`, a.totalMillimes), montants)],
+      ]);
+      r += 1;
+    }
+    r += 1;
+    const apports = bilan.associes.map((_, i) => `D${r - 1 - bilan.associes.length + i}`).join('-');
+    ligne('Solde recette apres remboursement', calcul(`D${totalAlim}-${apports}`, bilan.recetteApresRemboursementMillimes));
+    r += 1;
+    const dep = ligne('Dépenses', calcul(`D${totalDep}`, bilan.totalDepensesMillimes));
+    r += 1;
+    ligne('Bénéfices', calcul(`D${recette}-D${dep}`, bilan.beneficesMillimes), total);
+  }
 }
 
 /** One caisse's sheet, pure: the layout of his workbook filled with the app's numbers. */
-export function feuilleCaisse(nom: string, { caisse, operations, repartition, aujourdhui }: DonneesCaisse): Feuille {
+export function feuilleCaisse(nom: string, { caisse, operations, repartition, aujourdhui, bilan }: DonneesCaisse): Feuille {
   const lignes: Feuille['lignes'] = [];
   const poser = (ligne: number, cellules: [number, Cellule][], hauteur?: number) => {
     const rangee: (Cellule | undefined)[] = [];
@@ -176,7 +251,30 @@ export function feuilleCaisse(nom: string, { caisse, operations, repartition, au
     ]);
   }
 
+  if (bilan) {
+    ajouterBilan(poser, lignes.length + ECART_REPARTITION + 1, bilan);
+  }
+
   return { nom, largeurs: LARGEURS, lignes, impression: { lignesTitres: [LIGNE_ENTETE, LIGNE_ENTETE] } };
+}
+
+/** What the given caisses hold (in the Caisses tab's order), for the Excel workbook and the PDF alike. */
+export async function donneesCaisses(db: Db, caisseIds: number[], aujourdhui: string): Promise<DonneesCaisse[]> {
+  const caisses = (await listCaisses(db)).filter((caisse) => caisseIds.includes(caisse.id));
+  if (caisses.length === 0) {
+    throw new DomainError("Aucune caisse à exporter : elle a peut-être été supprimée entre-temps.");
+  }
+  const donnees: DonneesCaisse[] = [];
+  for (const caisse of caisses) {
+    donnees.push({
+      caisse,
+      operations: await listTransactions(db, caisse.id),
+      repartition: await getDepensesParRubrique(db, caisse.id),
+      aujourdhui,
+      bilan: caisse.globale ? await getBilanGlobal(db, caisse.id) : null,
+    });
+  }
+  return donnees;
 }
 
 /** The workbook of the given caisses (one sheet each, in the Caisses tab's order), as .xlsx bytes. */
@@ -185,23 +283,12 @@ export async function classeurCaisses(
   caisseIds: number[],
   { aujourdhui, cree }: { aujourdhui: string; cree: Date },
 ): Promise<Uint8Array> {
-  const caisses = (await listCaisses(db)).filter((caisse) => caisseIds.includes(caisse.id));
-  if (caisses.length === 0) {
-    throw new DomainError("Aucune caisse à exporter : elle a peut-être été supprimée entre-temps.");
-  }
-  const noms = nomsFeuilles(caisses.map((caisse) => caisse.nom));
-  const feuilles: Feuille[] = [];
-  for (const [index, caisse] of caisses.entries()) {
-    feuilles.push(
-      feuilleCaisse(noms[index], {
-        caisse,
-        operations: await listTransactions(db, caisse.id),
-        repartition: await getDepensesParRubrique(db, caisse.id),
-        aujourdhui,
-      }),
-    );
-  }
-  return ecrireClasseur(feuilles, { cree });
+  const donnees = await donneesCaisses(db, caisseIds, aujourdhui);
+  const noms = nomsFeuilles(donnees.map(({ caisse }) => caisse.nom));
+  return ecrireClasseur(
+    donnees.map((d, index) => feuilleCaisse(noms[index], d)),
+    { cree },
+  );
 }
 
 /** For the self-check: the column letters of the solde and the first data row. */
