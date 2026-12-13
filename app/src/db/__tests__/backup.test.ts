@@ -13,10 +13,12 @@ import { createCaisse, deleteCaisse, listCaisses } from '../caisses';
 import { configureDatabase } from '../client';
 import { createApprovisionnement } from '../approvisionnement';
 import { runSqliteRoundTrip } from '../diagnostics';
+import { createEmploye, createVersement, getEmploye, setPointage } from '../employes';
 import { DomainError } from '../errors';
 import { migrate } from '../migrate';
 import { MIGRATIONS } from '../migrations';
 import { setRappelSettings } from '../parametres';
+import { createMouvement, createProduit, listStock, trouverOuCreerSite } from '../stock';
 import { getTotauxCredits } from '../stats';
 import { createTransaction } from '../transactions';
 import type { Db } from '../types';
@@ -39,6 +41,12 @@ const TABLES = [
   'credits',
   'paiements_credit',
   'parametres',
+  'produits',
+  'sites_stock',
+  'mouvements_stock',
+  'employes',
+  'pointages',
+  'versements_employe',
 ];
 
 const INFOS = { versionApplication: '1.0.0', plateforme: 'android', maintenant: new Date('2026-09-28T15:02:11.000Z') };
@@ -121,7 +129,7 @@ afterEach(() => {
 });
 
 describe('creerSauvegarde', () => {
-  it('carries the 11 tables of the data model, and not the database check log', async () => {
+  it('carries the 17 tables of the data model, and not the database check log', async () => {
     const db = await fermeComplete();
     const sauvegarde = await creerSauvegarde(db, INFOS);
     expect(Object.keys(sauvegarde.tables)).toEqual(expect.arrayContaining(TABLES));
@@ -153,6 +161,9 @@ describe('creerSauvegarde', () => {
       id: expect.any(Number),
       nom: 'Céréales',
       description: null,
+      globale: 0,
+      a_part: 0,
+      groupe_id: null,
       created_at: expect.any(String),
     });
   });
@@ -301,6 +312,50 @@ describe('restore (verifierSauvegarde + remplacerDonnees)', () => {
       expect(await getSiteTotals(cible, site.id)).toEqual(await getSiteTotals(source, site.id));
     }
     expect(await getTotauxCredits(cible, AUJOURDHUI)).toEqual(await getTotauxCredits(source, AUJOURDHUI));
+  });
+
+  it('puts back an entrée held by a project caisse next to a global one: the rule on new entrées (R28) is not applied to history', async () => {
+    const source = await nouvelleBase();
+    const globale = await createCaisse(source, { nom: 'Alimentation caisse', globale: true });
+    const vigne = await createCaisse(source, { nom: 'Vigne' });
+    await createTransaction(source, globale, { date: '2026-10-01', designation: 'alimentation', entreeMillimes: 9_000 });
+    await source.runAsync(
+      "INSERT INTO transactions (caisse_id, date, designation, entree_millimes, created_at) VALUES (?, '2026-10-02', 'ancienne entrée', 4000, '')",
+      [vigne],
+    );
+    const cible = await nouvelleBase();
+
+    await restaurer(cible, viaJson(await creerSauvegarde(source, INFOS)));
+
+    expect(await contenu(cible)).toEqual(await contenu(source));
+    expect((await listCaisses(cible)).map((c) => [c.nom, c.globale, c.totalEntreesMillimes])).toEqual([
+      ['Alimentation caisse', true, 9_000],
+      ['Vigne', false, 4_000],
+    ]);
+  });
+
+  it('puts the stock and the personnel back too, with what they add up to', async () => {
+    const source = await nouvelleBase();
+    const produit = await createProduit(source, { nom: 'soufre', unite: 'kg' });
+    const site = await trouverOuCreerSite(source, 'Mehrine');
+    await createMouvement(source, { produitId: produit, siteId: site, date: '2026-10-04', sens: 'entree', quantiteMilli: 740_500 });
+    await createMouvement(source, { produitId: produit, siteId: site, date: '2026-10-06', sens: 'sortie', quantiteMilli: 30_000 });
+    const ali = await createEmploye(source, { nom: 'Ali', salaireJourMillimes: 35_000 });
+    await setPointage(source, ali, '2026-10-05', 2);
+    await setPointage(source, ali, '2026-10-06', 1);
+    const vigne = await createCaisse(source, { nom: 'Vigne' });
+    await createVersement(source, ali, { date: '2026-10-07', type: 'avance', montantMillimes: 20_000, caisseId: vigne });
+    const cible = await nouvelleBase();
+
+    await restaurer(cible, viaJson(await creerSauvegarde(source, INFOS)));
+
+    expect(await contenu(cible)).toEqual(await contenu(source));
+    expect(await listStock(cible)).toEqual(await listStock(source));
+    expect((await listStock(cible))[0].totalMilli).toBe(710_500);
+    expect(await getEmploye(cible, ali)).toMatchObject({ gagneMillimes: 52_500, verseMillimes: 20_000, resteMillimes: 32_500 });
+    // The dépense written in the caisse for that payment comes back linked to it.
+    expect(await listCaisses(cible)).toMatchObject([{ nom: 'Vigne', soldeMillimes: -20_000 }]);
+    expect(await cible.getFirstAsync('SELECT versement_id FROM transactions', [])).toEqual({ versement_id: 1 });
   });
 
   it('replaces the default rubriques of a new phone: a default he deleted stays deleted', async () => {

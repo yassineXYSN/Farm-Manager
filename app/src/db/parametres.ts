@@ -51,3 +51,55 @@ export async function setRappelSettings(db: Db, settings: RappelSettings): Promi
     await db.runAsync(upsert, [HEURE, `${pad(settings.heure)}:${pad(settings.minute)}`]);
   });
 }
+
+// --- The bottom bar: which four destinations sit around Accueil (always in the middle).
+
+export type OngletBarre = 'Caisses' | 'StockTab' | 'Ventes' | 'Approvisionnement' | 'Credits';
+
+/** The destinations he can put in the bar, in the order the bar shows them. */
+export const ONGLETS_CHOIX: OngletBarre[] = ['Caisses', 'StockTab', 'Ventes', 'Approvisionnement', 'Credits'];
+export const NB_ONGLETS_BARRE = 4;
+/** Stock took Ventes' place at the update of 2026-10-29; Ventes stays one tap away on Accueil. */
+export const DEFAULT_ONGLETS_BARRE: OngletBarre[] = ['Caisses', 'StockTab', 'Approvisionnement', 'Credits'];
+
+const BARRE = 'barre_onglets';
+
+export async function getOngletsBarre(db: Db): Promise<OngletBarre[]> {
+  const row = await db.getFirstAsync<{ valeur: string }>('SELECT valeur FROM parametres WHERE cle = ?', [BARRE]);
+  const choisis = new Set((row?.valeur ?? '').split(','));
+  const liste = ONGLETS_CHOIX.filter((onglet) => choisis.has(onglet));
+  return liste.length === NB_ONGLETS_BARRE ? liste : DEFAULT_ONGLETS_BARRE;
+}
+
+export async function setOngletsBarre(db: Db, onglets: OngletBarre[]): Promise<void> {
+  const liste = ONGLETS_CHOIX.filter((onglet) => onglets.includes(onglet));
+  if (liste.length !== NB_ONGLETS_BARRE) {
+    throw new Error(`the bar holds exactly ${NB_ONGLETS_BARRE} destinations, got ${onglets.length}`);
+  }
+  await db.runAsync(
+    'INSERT INTO parametres (cle, valeur) VALUES (?, ?) ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur',
+    [BARRE, liste.join(',')],
+  );
+}
+
+// --- The partners of the global caisse, whose shares the bilan computes.
+
+const ASSOCIES = 'associes';
+export const MAX_ASSOCIES = 6;
+
+/** The partners' names, in the order he gave them; none until he names them. */
+export async function getAssocies(db: Db): Promise<string[]> {
+  const row = await db.getFirstAsync<{ valeur: string }>('SELECT valeur FROM parametres WHERE cle = ?', [ASSOCIES]);
+  return (row?.valeur ?? '').split('|').map((nom) => nom.trim()).filter(Boolean);
+}
+
+export async function setAssocies(db: Db, noms: string[]): Promise<void> {
+  const propres = noms.map((nom) => nom.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (propres.length > MAX_ASSOCIES) {
+    throw new Error(`at most ${MAX_ASSOCIES} partners, got ${propres.length}`);
+  }
+  await db.runAsync(
+    'INSERT INTO parametres (cle, valeur) VALUES (?, ?) ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur',
+    [ASSOCIES, propres.join('|')],
+  );
+}

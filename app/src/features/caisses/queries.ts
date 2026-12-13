@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { getBilanGlobal } from '../../db/bilanGlobal';
 import { createCaisse, deleteCaisse, getCaisse, listCaisses, updateCaisse, type CaisseInput } from '../../db/caisses';
+import { getAssocies, setAssocies } from '../../db/parametres';
 import {
   createRubrique,
   deleteRubrique,
@@ -39,6 +41,8 @@ export const caisseKeys = {
   transaction: (id: number | undefined) => ['caisses', 'transaction', id] as const,
   lastKind: (caisseId: number) => ['caisses', 'lastKind', caisseId] as const,
   apporteurs: ['caisses', 'apporteurs'] as const,
+  bilan: ['caisses', 'bilan'] as const,
+  associes: ['caisses', 'associes'] as const,
 };
 
 export const rubriqueKeys = {
@@ -53,8 +57,6 @@ function useInvalidate() {
     await Promise.all([
       client.invalidateQueries({ queryKey: caisseKeys.all }),
       client.invalidateQueries({ queryKey: rubriqueKeys.all }),
-      // Deleting a caisse leaves the purchases paid from it without a caisse.
-      client.invalidateQueries({ queryKey: ['approvisionnements'] }),
     ]);
   };
 }
@@ -229,4 +231,21 @@ export function useDeleteRubrique() {
     mutationFn: (id: number) => deleteRubrique(db, id),
     onSuccess: invalidate,
   });
+}
+
+/** A global caisse's analysis (the first one without `globaleId`; null when there is none). */
+export function useBilanGlobal(globaleId?: number) {
+  const db = useDb();
+  return useQuery({ queryKey: [...caisseKeys.bilan, globaleId ?? null], queryFn: () => getBilanGlobal(db, globaleId) });
+}
+
+export function useAssocies() {
+  const db = useDb();
+  return useQuery({ queryKey: caisseKeys.associes, queryFn: () => getAssocies(db) });
+}
+
+export function useSaveAssocies() {
+  const db = useDb();
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: (noms: string[]) => setAssocies(db, noms), onSuccess: invalidate });
 }

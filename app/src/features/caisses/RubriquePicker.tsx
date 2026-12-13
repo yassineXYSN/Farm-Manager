@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ErrorText } from '../../components/ErrorText';
 import { SelectModal, type SelectOption } from '../../components/SelectModal';
 import type { Rubrique } from '../../db/rubriques';
-import { colors, fontSize, minTouchSize, radius, spacing } from '../../theme';
+import { colors, fonts, fontSize, minTouchSize, radii, spacing } from '../../theme';
 import { errorMessage } from '../../utils/errors';
 
 // undefined = every rubrique (filter only), null = "sans rubrique".
@@ -114,28 +114,28 @@ function NewRubrique({ onCreate, onManage }: { onCreate: (nom: string) => Promis
 
 const styles = StyleSheet.create({
   footer: { gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
-  label: { fontSize: fontSize.label, fontWeight: '600', color: colors.text },
+  label: { fontFamily: fonts.semibold, fontSize: fontSize.label, color: colors.text },
   row: { flexDirection: 'row', gap: spacing.sm },
   input: {
+    fontFamily: fonts.regular,
     flex: 1,
     minHeight: minTouchSize,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius,
+    borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     fontSize: fontSize.body,
-    color: colors.text,
-  },
+    color: colors.text },
   add: {
     minHeight: minTouchSize,
     paddingHorizontal: spacing.md,
     justifyContent: 'center',
-    borderRadius: radius,
+    borderRadius: radii.md,
     backgroundColor: colors.primary,
   },
   addPressed: { backgroundColor: colors.primaryPressed },
   disabled: { opacity: 0.5 },
-  addLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.onPrimary },
+  addLabel: { fontFamily: fonts.semibold, fontSize: fontSize.body, color: colors.onPrimary },
   manage: { minHeight: 44, justifyContent: 'center' },
-  manageLabel: { fontSize: fontSize.label, color: colors.primary, textDecorationLine: 'underline' },
+  manageLabel: { fontFamily: fonts.regular, fontSize: fontSize.label, color: colors.primary, textDecorationLine: 'underline' },
 });

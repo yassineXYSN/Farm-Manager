@@ -1,5 +1,12 @@
 import { createMigratedTestDb, type TestDb } from '../../test-utils/createMigratedTestDb';
-import { DEFAULT_RAPPEL_SETTINGS, getRappelSettings, setRappelSettings } from '../parametres';
+import {
+  DEFAULT_ONGLETS_BARRE,
+  DEFAULT_RAPPEL_SETTINGS,
+  getOngletsBarre,
+  getRappelSettings,
+  setOngletsBarre,
+  setRappelSettings,
+} from '../parametres';
 
 describe('reminder settings', () => {
   let db: TestDb;
@@ -46,5 +53,25 @@ describe('reminder settings', () => {
     );
 
     expect(await getRappelSettings(db)).toEqual(DEFAULT_RAPPEL_SETTINGS);
+  });
+});
+
+describe('bottom bar setting', () => {
+  let db: TestDb;
+  beforeEach(async () => {
+    db = await createMigratedTestDb();
+  });
+  afterEach(() => db.close());
+
+  it('puts Stock where Ventes was until he chooses, and keeps the bar order', async () => {
+    expect(await getOngletsBarre(db)).toEqual(DEFAULT_ONGLETS_BARRE);
+    await setOngletsBarre(db, ['Credits', 'Ventes', 'Caisses', 'Approvisionnement']);
+    expect(await getOngletsBarre(db)).toEqual(['Caisses', 'Ventes', 'Approvisionnement', 'Credits']);
+  });
+
+  it('refuses a bar that is not four destinations, and ignores a damaged value', async () => {
+    await expect(setOngletsBarre(db, ['Caisses', 'Ventes'])).rejects.toThrow();
+    await db.runAsync("INSERT INTO parametres (cle, valeur) VALUES ('barre_onglets', 'Caisses,Nope')", []);
+    expect(await getOngletsBarre(db)).toEqual(DEFAULT_ONGLETS_BARRE);
   });
 });
