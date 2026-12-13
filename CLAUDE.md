@@ -78,6 +78,13 @@ modules and how they map to the old Excel sheets:
   "who owes / who we owe" view with due dates and partial payments.
 - **Statistiques** — derived views/aggregates over the above, no separate
   source data.
+- **Stock** (inventory, added 2026-10-16, R23) ← `reference/stock_organise.xlsx`:
+  produits, the sites that hold them, and entrée/sortie movements. The stock
+  is always the sum of the movements, never a stored number.
+- **Employés** (personnel, added 2026-10-16, R24): employees with a day rate,
+  daily pointage (absent / demi-journée / journée), and salary payments and
+  avances; what an employee is owed is earned minus paid. A payment can be
+  paid from a caisse: it is then also a dépense there (R25), like a purchase.
 
 ## Important product behaviors
 
@@ -101,8 +108,9 @@ modules and how they map to the old Excel sheets:
    son's request, `ARCHITECTURE.md` → "Resolved decisions" R19). Paramètres
    → "Importer depuis Excel" reads a workbook laid out like
    `reference/caisse 2025 - 2026.xlsx` into caisses, previewed and checked
-   against the solde Excel shows before anything is written. The ventes
-   workbook is not imported (yet).
+   against the solde Excel shows before anything is written. His stock
+   workbook's Mouvements sheet is imported from Stock → Excel (R23). The
+   ventes workbook is not imported (yet).
 6. **Updates never lose his data.** A new APK is installed over the old one:
    same package, same signing key (`app/android/app/debug.keystore`, the
    React Native template's), a higher `versionCode`. Migrations only ever
@@ -110,6 +118,11 @@ modules and how they map to the old Excel sheets:
    a migration runs on his database (R22).
 
 ## Working conventions
+
+- Git: `main` is what shipped (tagged `vX.Y.Z`), `dev` is where finished work
+  meets, each feature lives on `feature/<topic>` and is merged into `dev` with
+  a merge commit once `npm run typecheck` and `npm test` pass. Never commit an
+  APK or `dist/` (GitHub rejects files over 100 MB). See `docs/WORKFLOW.md`.
 
 - TypeScript everywhere, strict mode.
 - Keep a clean repository/data-access layer between SQLite and UI — screens

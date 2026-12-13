@@ -444,3 +444,91 @@ from a caisse — without his data ever being lost by an update.
       added to the home screen and each used end to end, the import of his
       workbook previewed (and, with the son's OK, imported), a purchase paid
       from a caisse.
+
+## Phase 11 — Stock et Employés (2026-10-16)
+
+Asked by the son: an employees-and-salaries module like the attendance-manager
+app he sent (`مدير الحضور`), an inventory section, and the import of his
+`stock_organise.xlsx` from its Mouvements sheet (its Stock actuel sheet is wrong).
+
+- [x] Read the APK with REA: Flutter app, no `lib/` in the split APK, so its
+      screens are not recoverable (R24); the Excel's two sheets and their
+      formulas read with openpyxl (R23).
+- [x] Migration 7 (only CREATE TABLE): `produits`, `sites_stock`,
+      `mouvements_stock`, `employes`, `pointages`, `versements_employe`;
+      version 1.2.0 / versionCode 3; upgrading a version 6 database tested
+      row for row; the backup carries the new tables (round trip tested).
+- [x] Stock: products with stock per site, movements (entrée / sortie, edit,
+      delete), search, negative stock flagged; `stockAttendu.json` check of
+      all 97 products of his workbook against a separate computation.
+- [x] Importer le stock depuis Excel: preview, rows not guessed are listed,
+      copy of his data first, no double import of the same movement.
+- [x] Employés: day rate kept per pointage, daily pointage in one tap per
+      employee, "Tout le monde est venu", month view, salary and avance
+      payments, reste à payer.
+- [x] A payment to an employee can be paid from a caisse (R25, the son's
+      request): migration 8 (only ADD COLUMN), the dépense "Salaire — Ali" in
+      rubrique Manœuvre kept in step with the payment (edit, move, delete, the
+      employee's rename and deletion), opened from the caisse through the
+      payment; upgrading a version 7 database and the backup round trip tested.
+- [x] Two more widgets, "+ Stock" and "+ Pointage" (R26, the son's request):
+      the quick stock screen (product found by search or among the last moved,
+      quantity in its unit, last site remembered), the day's attendance opened
+      from the widget with a "Terminé" button, their faces and previews,
+      listed in Paramètres → Widgets. Tested like the first three.
+- [ ] On-device check on the Galaxy A34: the update installed over 1.1.0 with
+      his data kept (rebuild with `npm run prebuild -- --clean` first: the two
+      new widgets are in the manifest), the stock workbook imported from the
+      phone's files, a day of pointage, a payment paid from a caisse, the five
+      widgets added and used. (This session had no phone.)
+
+## Phase 12 — Formulaires compacts, achats à crédit, caisse globale, Accueil, widget chiffres (2026-10-30)
+
+Asked by the son, away from the phone: tested on BlueStacks instead.
+
+- [x] 12.1 Compact inputs in every add form: a field is about 44–48 dp, not 58–84,
+      so a typical form (a caisse opération) shows its main fields without
+      scrolling on a 360×800 dp screen. Applies to the normal forms and to the
+      widget quick-add screens (`features/rapide`).
+- [x] 12.2 The normal add forms work like the widget ones (one-tap choices,
+      Aujourd'hui / Hier / Autre date, "Enregistrer et en ajouter une autre") and
+      type-ahead: a reusable autocomplete field (diacritics/case-insensitive,
+      matched part highlighted, recent first, "Créer « … »" row) used for the
+      stock product search, désignation, fournisseur, produit, client, personne.
+- [x] 12.3 Achats are no longer linked to caisses and are always à crédit (R27):
+      migration 10 detaches existing ones (their dépenses stay in the caisses as
+      ordinary dépenses), the purchase forms lose "Payé depuis la caisse" and the
+      payment mode, fournisseur required, repaid from Crédits.
+- [x] 12.4 Only the global caisse takes entrées (R28): a project caisse accepts
+      dépenses only (data layer refuses, forms hide the entrée choice); the
+      history stays editable; without any global caisse entrées stay allowed.
+- [x] 12.5 A home-screen widget showing a few figures (Total caisses, On nous doit,
+      Nous devons, dépenses du mois), read from the database, refreshed by the
+      app after each change.
+- [x] 12.6 Accueil restyled by an Opus 5.5 agent with `impeccable`,
+      `emil-design-eng` and `ui-ux-pro-max`: what he needs to see and do first.
+- [ ] 12.7 Release 1.3.0 / versionCode 7: typecheck + tests green, rebuilt
+      (`prebuild --clean`), installed on BlueStacks and walked through.
+      *Done:* tsc clean, 91 suites / 992 tests green, `Firemti-1.3.0-release.apk`
+      built (arm64 only, 56 MB, signed with the same debug key as the installed
+      app, widget in the manifest). *Not done:* never installed or walked
+      through (BlueStacks was closed; the phone was running a debug build).
+      Build notes: `expo prebuild --clean` fails with EBUSY when the shell's
+      working directory is inside `android/`, and building two ABIs at once ran
+      the C++ compiler out of memory with WSL + BlueStacks open: build
+      `-PreactNativeArchitectures=arm64-v8a`.
+- [ ] 12.8 On-device check on the Galaxy A34 (this session had no phone): update
+      installed over 1.2.2 with his data kept, the new widget added, an achat, a
+      dépense in a project caisse, an entrée in the global caisse.
+- [x] 12.9 Several global caisses (R32): migration 11 (`groupe_id`, unique index
+      dropped, existing caisses attached to the existing global caisse), the
+      caisse form chooses the global caisse / lists the caisses attached to a
+      global one, one bilan per global caisse. Release 1.5.0 / versionCode 9.
+- [x] 12.10 A total for each global caisse (R33), Caisses tab and Accueil; review
+      of R32 fixed (empty member list, rename detaching a caisse, non-atomic create)
+      with regression tests; typecheck clean, 94 suites / 1031 tests green.
+- [x] 12.11 Repository organized: LF line endings, build output ignored (APKs are
+      GitHub Release assets, never committed), `main` / `dev` / `feature/*`
+      branches, tags `v1.1.0` and `v1.5.0`, the rules in `docs/WORKFLOW.md`.
+      The 1.5.0 APK built before 12.10 does not contain its fixes: rebuild
+      (and raise `versionCode`) before the next install.
