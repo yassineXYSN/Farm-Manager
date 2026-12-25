@@ -168,7 +168,7 @@ describe('caisse statistics', () => {
 
   it('counts only dépenses in the breakdown: a caisse of entrées has none', async () => {
     const caisse = await createCaisse(db, { nom: 'Alimentation' });
-    await createTransaction(db, caisse, { date: '2026-01-02', designation: 'Amine', entreeMillimes: 5_000 * DT });
+    await createTransaction(db, caisse, { date: '2026-01-02', designation: 'Anis', entreeMillimes: 5_000 * DT });
 
     const stats = await getCaisseStats(db, caisse);
     expect(stats?.rubriques.lignes).toEqual([]);
@@ -227,8 +227,8 @@ describe('ventes statistics', () => {
     const debiteurs = await getDebiteurs(db, AUJOURDHUI);
 
     expect(lignes(debiteurs)).toEqual([
-      ['Kefi', 4_500, 3],
-      ['Chokri', 1_100, 1],
+      ['Karim', 4_500, 3],
+      ['Chedly', 1_100, 1],
     ]);
     expect(debiteurs.lignes.map((l) => l.enRetard)).toEqual([true, false]);
     expect(debiteurs.totalMillimes).toBe(5_600 * DT);
@@ -237,11 +237,11 @@ describe('ventes statistics', () => {
   it('flags a credit as late only once its due date is past', async () => {
     await remplirFerme(db);
 
-    // Chokri is due on 17/10: on the day it is not late yet, the day after it is.
-    expect((await getDebiteurs(db, '2026-10-17')).lignes[1]).toMatchObject({ nom: 'Chokri', enRetard: false });
-    expect((await getDebiteurs(db, '2026-10-18')).lignes[1]).toMatchObject({ nom: 'Chokri', enRetard: true });
-    // Kefi's sale credit was due on 01/09.
-    expect((await getDebiteurs(db, '2026-08-30')).lignes[0]).toMatchObject({ nom: 'Kefi', enRetard: false });
+    // Chedly is due on 17/10: on the day it is not late yet, the day after it is.
+    expect((await getDebiteurs(db, '2026-10-17')).lignes[1]).toMatchObject({ nom: 'Chedly', enRetard: false });
+    expect((await getDebiteurs(db, '2026-10-18')).lignes[1]).toMatchObject({ nom: 'Chedly', enRetard: true });
+    // Karim's sale credit was due on 01/09.
+    expect((await getDebiteurs(db, '2026-08-30')).lignes[0]).toMatchObject({ nom: 'Karim', enRetard: false });
   });
 });
 

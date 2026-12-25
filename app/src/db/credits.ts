@@ -199,7 +199,7 @@ async function prepareStandalone(db: Db, input: StandaloneCreditInput) {
   }
   const clientId = client ? await findOrCreateClient(db, nom) : null;
   const fournisseurId = client ? null : await findOrCreateFournisseur(db, nom);
-  // The name as first entered ("Kefi"), however it was typed this time ("KEFI").
+  // The name as first entered ("Karim"), however it was typed this time ("KARIM").
   const stored = await db.getFirstAsync<{ nom: string }>(
     client ? 'SELECT nom FROM clients WHERE id = ?' : 'SELECT nom FROM fournisseurs WHERE id = ?',
     [client ? clientId : fournisseurId],

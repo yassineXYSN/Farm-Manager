@@ -19,9 +19,9 @@ const AUJOURDHUI = '2026-10-15';
  *   « Céréales » dépenses 1 000 (03/10), 500 (14/10), 300 (05/09), 50 (30/08) → solde −1 850.
  *   « SGR » (à part) dépense 100 (10/10) → −100. Total caisses 9 800 − 1 850 − 100 = 7 850.
  *   Dépenses d'octobre 1 000 + 500 + 100 = 1 600; de septembre 200 + 300 = 500.
- * Ventes: « Mehrine » 3 000 cash (12/10), 1 200 all on credit to Chokri due 20/10 (13/10).
+ * Ventes: « Mehrine » 3 000 cash (12/10), 1 200 all on credit to Chedly due 20/10 (13/10).
  *   Total 4 200, encaissé 3 000, 1 site.
- * Crédits: Kefi 500 avance due 01/10, 100 repaid (15/10) → 400, 14 days late. Amine 2 000 repaid: settled.
+ * Crédits: Karim 500 avance due 01/10, 100 repaid (15/10) → 400, 14 days late. Anis 2 000 repaid: settled.
  *   Achat Engrais 1 000 from Coop (11/10, due 12/10): always à crédit → we owe 1 000, 3 days late.
  *   Station Agil 300 (pièces), no due date.
  *   On nous doit 1 200 + 400 = 1 600 (2, 1 late); nous devons 1 000 + 300 = 1 300 (2, 1 late).
@@ -49,21 +49,21 @@ async function remplir(db: TestDb) {
     date: '2026-10-13',
     montantMillimes: 1_200 * DT,
     montantCreditMillimes: 1_200 * DT,
-    clientNom: 'Chokri',
+    clientNom: 'Chedly',
     dateEcheance: '2026-10-20',
   });
 
-  const kefi = await createStandaloneCredit(db, {
+  const karim = await createStandaloneCredit(db, {
     type: 'client',
-    nom: 'Kefi',
+    nom: 'Karim',
     montantMillimes: 500 * DT,
     motif: 'avance',
     date: '2026-09-01',
     dateEcheance: '2026-10-01',
   });
-  await recordPaiement(db, kefi, { date: '2026-10-15', montantMillimes: 100 * DT });
-  const amine = await createStandaloneCredit(db, { type: 'client', nom: 'Amine', montantMillimes: 2_000 * DT, motif: 'avance', date: '2026-09-03' });
-  await recordPaiement(db, amine, { date: '2026-09-04', montantMillimes: 2_000 * DT });
+  await recordPaiement(db, karim, { date: '2026-10-15', montantMillimes: 100 * DT });
+  const anis = await createStandaloneCredit(db, { type: 'client', nom: 'Anis', montantMillimes: 2_000 * DT, motif: 'avance', date: '2026-09-03' });
+  await recordPaiement(db, anis, { date: '2026-09-04', montantMillimes: 2_000 * DT });
   const engrais = await createApprovisionnement(db, {
     source: 'externe',
     date: '2026-10-11',
@@ -89,7 +89,7 @@ async function remplir(db: TestDb) {
   await setPointage(db, salah, '2026-10-14', 1);
   await createVersement(db, ali, { date: '2026-10-14', type: 'avance', montantMillimes: 20 * DT });
 
-  return { caisse, cereales, sgr, mehrine, kefi, engrais, engraisStock };
+  return { caisse, cereales, sgr, mehrine, karim, engrais, engraisStock };
 }
 
 function lu<T>(bloc: { ok: true; data: T } | { ok: false; erreur: unknown }): T {
@@ -135,18 +135,18 @@ describe('getAccueilData', () => {
       nbDettesEnRetard: 1,
     });
     expect(credits.debiteurs.map((p) => [p.nom, p.totalMillimes, p.enRetard])).toEqual([
-      ['Chokri', 1_200 * DT, false],
-      ['Kefi', 400 * DT, true],
+      ['Chedly', 1_200 * DT, false],
+      ['Karim', 400 * DT, true],
     ]);
     expect(credits.crediteurs.map((p) => [p.nom, p.totalMillimes, p.enRetard])).toEqual([
       ['Coop', 1_000 * DT, true],
       ['Station Agil', 300 * DT, false],
     ]);
-    // Soonest due first, no due date last; Amine's is settled and left out.
+    // Soonest due first, no due date last; Anis's is settled and left out.
     expect(credits.ouverts.map((c) => [c.contrepartieNom, c.resteMillimes, c.dateEcheance])).toEqual([
-      ['Kefi', 400 * DT, '2026-10-01'],
+      ['Karim', 400 * DT, '2026-10-01'],
       ['Coop', 1_000 * DT, '2026-10-12'],
-      ['Chokri', 1_200 * DT, '2026-10-20'],
+      ['Chedly', 1_200 * DT, '2026-10-20'],
       ['Station Agil', 300 * DT, null],
     ]);
 
@@ -159,7 +159,7 @@ describe('getAccueilData', () => {
 
     // Newest date first; the four kinds that move money.
     expect(lu(data.activite)).toEqual([
-      { sorte: 'paiement', id: expect.any(Number), date: '2026-10-15', creditId: ids.kefi, type: 'client', nom: 'Kefi', montantMillimes: 100 * DT },
+      { sorte: 'paiement', id: expect.any(Number), date: '2026-10-15', creditId: ids.karim, type: 'client', nom: 'Karim', montantMillimes: 100 * DT },
       {
         sorte: 'operation',
         id: expect.any(Number),
@@ -175,7 +175,7 @@ describe('getAccueilData', () => {
         date: '2026-10-13',
         siteId: ids.mehrine,
         siteNom: 'Mehrine',
-        clientNom: 'Chokri',
+        clientNom: 'Chedly',
         montantMillimes: 1_200 * DT,
         creditMillimes: 1_200 * DT,
       },

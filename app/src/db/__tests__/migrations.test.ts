@@ -11,7 +11,7 @@ describe('migration 3: clients left without any sale', () => {
     await migrate(db, MIGRATIONS.slice(0, 2));
     const now = '2026-09-27T00:00:00.000Z';
     await db.runAsync("INSERT INTO sites_vente (nom, created_at) VALUES ('Test site', ?)", [now]);
-    await db.runAsync("INSERT INTO clients (id, nom, created_at) VALUES (1, 'Test Kefi', ?), (2, 'Kefi', ?)", [now, now]);
+    await db.runAsync("INSERT INTO clients (id, nom, created_at) VALUES (1, 'Test Karim', ?), (2, 'Karim', ?)", [now, now]);
     await db.runAsync(
       "INSERT INTO ventes (site_id, date, montant_millimes, client_id, created_at) VALUES (1, '2026-09-27', 1000, 2, ?)",
       [now],
@@ -19,7 +19,7 @@ describe('migration 3: clients left without any sale', () => {
 
     await migrate(db, MIGRATIONS.slice(0, 3));
 
-    expect(await db.getAllAsync('SELECT id, nom FROM clients', [])).toEqual([{ id: 2, nom: 'Kefi' }]);
+    expect(await db.getAllAsync('SELECT id, nom FROM clients', [])).toEqual([{ id: 2, nom: 'Karim' }]);
     expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []))?.user_version).toBe(3);
     db.close();
   });
@@ -42,7 +42,7 @@ describe('migration 4: credits that stand alone (decision R2)', () => {
     await migrate(db, MIGRATIONS.slice(0, 3));
     await db.execAsync(`
       INSERT INTO sites_vente (id, nom, created_at) VALUES (1, 'Mehrine', '${now}');
-      INSERT INTO clients (id, nom, created_at) VALUES (1, 'Kefi', '${now}');
+      INSERT INTO clients (id, nom, created_at) VALUES (1, 'Karim', '${now}');
       INSERT INTO fournisseurs (id, nom, created_at) VALUES (1, 'Station Agil', '${now}');
       INSERT INTO ventes (id, site_id, date, montant_millimes, client_id, montant_credit_millimes, created_at)
         VALUES (1, 1, '2026-08-22', 1700000, 1, 1700000, '${now}'),
@@ -51,9 +51,9 @@ describe('migration 4: credits that stand alone (decision R2)', () => {
         VALUES (1, 'externe', '2026-09-10', 'Mazout', 1200000, 1, 700000, '${now}');
       INSERT INTO credits (id, type, contrepartie_nom, client_id, fournisseur_id, source_type, source_id,
                            montant_total_millimes, montant_paye_millimes, date_creation, date_echeance, statut, created_at)
-        VALUES (1, 'client', 'Kefi', 1, NULL, 'vente', 1, 1700000, 1000000, '2026-08-22', '2026-09-30', 'partiel', '${now}'),
+        VALUES (1, 'client', 'Karim', 1, NULL, 'vente', 1, 1700000, 1000000, '2026-08-22', '2026-09-30', 'partiel', '${now}'),
                (2, 'fournisseur', 'Station Agil', NULL, 1, 'approvisionnement', 1, 700000, 700000, '2026-09-10', NULL, 'solde', '${now}'),
-               (3, 'client', 'Kefi', 1, NULL, 'vente', 2, 500000, 0, '2026-08-23', NULL, 'ouvert', '${now}');
+               (3, 'client', 'Karim', 1, NULL, 'vente', 2, 500000, 0, '2026-08-23', NULL, 'ouvert', '${now}');
       INSERT INTO paiements_credit (id, credit_id, date, montant_millimes, note, created_at)
         VALUES (1, 1, '2026-08-27', 600000, NULL, '${now}'),
                (2, 1, '2026-09-02', 400000, 'espèces', '${now}'),
@@ -99,7 +99,7 @@ describe('migration 4: credits that stand alone (decision R2)', () => {
       db.runAsync(
         `INSERT INTO credits (type, contrepartie_nom, client_id, source_type, source_id, motif,
                               montant_total_millimes, date_creation, statut, created_at)
-         VALUES (?, 'Kefi', 1, ?, ?, 'avance', 1000, '2026-09-27', 'ouvert', ?)`,
+         VALUES (?, 'Karim', 1, ?, ?, 'avance', 1000, '2026-09-27', 'ouvert', ?)`,
         [type, sourceType, sourceId, now],
       );
 

@@ -8,7 +8,7 @@ import { createSite, createVente } from '../db/ventes';
 
 const DT = 1000;
 
-/** The day the statistics are read: Kefi's sale credit (due 01/09) and standalone one (20/09) are overdue, as is Coop's. */
+/** The day the statistics are read: Karim's sale credit (due 01/09) and standalone one (20/09) are overdue, as is Coop's. */
 export const AUJOURDHUI = '2026-09-28';
 
 /**
@@ -21,13 +21,13 @@ export const AUJOURDHUI = '2026-09-28';
  * Caisse « Vignes »: one Mazout dépense of 999 (must never leak into Céréales). Solde −999.
  * Caisse « Vide »: nothing. Total caisses = 3 500 − 999 = 2 501.
  *
- * Site « Mehrine »: 1 500 cash (13/08); 1 700 all on credit to Kefi, due 01/09, 700 repaid (22/08);
- *   4 110 with 1 100 on credit to Chokri, due 17/10 (05/09).
+ * Site « Mehrine »: 1 500 cash (13/08); 1 700 all on credit to Karim, due 01/09, 700 repaid (22/08);
+ *   4 110 with 1 100 on credit to Chedly, due 17/10 (05/09).
  *   Total ventes 7 310, encaissé 1 500 + 3 010 + 700 = 5 210, reste 1 000 + 1 100 = 2 100.
- * Site « Borj Touta »: 3 000 all on credit to Kefi, no due date (10/09). Ventes 3 000, encaissé 0, reste 3 000.
+ * Site « Borj Touta »: 3 000 all on credit to Karim, no due date (10/09). Ventes 3 000, encaissé 0, reste 3 000.
  * Site « L0 »: nothing. All sites: ventes 10 310, encaissé 5 210, reste 5 100.
- * Standalone "on nous doit": « kefi » 500 (avance, due 20/09) — the same client as Kefi; Amine 2 000, paid (settled).
- *   Debtors: Kefi 1 000 + 3 000 + 500 = 4 500 (3 credits, overdue), Chokri 1 100 (1). Créances 5 600, 4 credits, 2 overdue.
+ * Standalone "on nous doit": « karim » 500 (avance, due 20/09) — the same client as Karim; Anis 2 000, paid (settled).
+ *   Debtors: Karim 1 000 + 3 000 + 500 = 4 500 (3 credits, overdue), Chedly 1 100 (1). Créances 5 600, 4 credits, 2 overdue.
  *
  * Achats de notre société: Semences 2 000 cash from Coop (01/09); « semences » 1 000 all on credit from Coop, due 20/09 (15/09).
  * Hors société: Mazout 1 200,500 from Station Agil, 700 on credit, 200 repaid (10/08); Engrais 3 500 cash, no supplier (12/09).
@@ -72,40 +72,40 @@ export async function remplirFerme(db: Db) {
     date: '2026-08-22',
     montantMillimes: 1_700 * DT,
     montantCreditMillimes: 1_700 * DT,
-    clientNom: 'Kefi',
+    clientNom: 'Karim',
     dateEcheance: '2026-09-01',
   });
-  const [kefiMehrine] = await listCredits(db, { type: 'client' });
-  await recordPaiement(db, kefiMehrine.id, { date: '2026-08-27', montantMillimes: 700 * DT });
+  const [karimMehrine] = await listCredits(db, { type: 'client' });
+  await recordPaiement(db, karimMehrine.id, { date: '2026-08-27', montantMillimes: 700 * DT });
   await createVente(db, mehrine, {
     date: '2026-09-05',
     montantMillimes: 4_110 * DT,
     montantCreditMillimes: 1_100 * DT,
-    clientNom: 'Chokri',
+    clientNom: 'Chedly',
     dateEcheance: '2026-10-17',
   });
   await createVente(db, borjTouta, {
     date: '2026-09-10',
     montantMillimes: 3_000 * DT,
     montantCreditMillimes: 3_000 * DT,
-    clientNom: 'Kefi',
+    clientNom: 'Karim',
   });
   await createStandaloneCredit(db, {
     type: 'client',
-    nom: 'kefi',
+    nom: 'karim',
     montantMillimes: 500 * DT,
     motif: 'avance',
     date: '2026-09-02',
     dateEcheance: '2026-09-20',
   });
-  const amine = await createStandaloneCredit(db, {
+  const anis = await createStandaloneCredit(db, {
     type: 'client',
-    nom: 'Amine',
+    nom: 'Anis',
     montantMillimes: 2_000 * DT,
     motif: 'avance',
     date: '2026-09-03',
   });
-  await recordPaiement(db, amine, { date: '2026-09-04', montantMillimes: 2_000 * DT });
+  await recordPaiement(db, anis, { date: '2026-09-04', montantMillimes: 2_000 * DT });
 
   // Since R27 an achat is entirely à crédit; the ones already paid (cash or part) are history, written with their credit.
   await insertApprovisionnement(

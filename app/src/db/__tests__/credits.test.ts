@@ -42,47 +42,47 @@ describe('credits', () => {
   });
 
   it('becomes partiel after a partial repayment, then soldé when fully repaid', async () => {
-    const kefi = await venteACredit('Kefi', 6300);
+    const karim = await venteACredit('Karim', 6300);
 
-    await recordPaiement(db, kefi, { date: '2026-08-28', montantMillimes: 3700 * DT });
-    const partiel = (await getCredit(db, kefi))!.credit;
-    await recordPaiement(db, kefi, { date: '2026-08-31', montantMillimes: 2600 * DT });
-    const solde = (await getCredit(db, kefi))!.credit;
+    await recordPaiement(db, karim, { date: '2026-08-28', montantMillimes: 3700 * DT });
+    const partiel = (await getCredit(db, karim))!.credit;
+    await recordPaiement(db, karim, { date: '2026-08-31', montantMillimes: 2600 * DT });
+    const solde = (await getCredit(db, karim))!.credit;
 
     expect(partiel).toMatchObject({ statut: 'partiel', montantPayeMillimes: 3700 * DT, resteMillimes: 2600 * DT });
     expect(solde).toMatchObject({ statut: 'solde', montantPayeMillimes: 6300 * DT, resteMillimes: 0 });
   });
 
   it('refuses a repayment larger than what is still owed, and records nothing', async () => {
-    const kefi = await venteACredit('Kefi', 1700);
+    const karim = await venteACredit('Karim', 1700);
 
-    await expect(recordPaiement(db, kefi, { date: '2026-08-27', montantMillimes: 1800 * DT })).rejects.toThrow(
+    await expect(recordPaiement(db, karim, { date: '2026-08-27', montantMillimes: 1800 * DT })).rejects.toThrow(
       DomainError,
     );
-    expect((await getCredit(db, kefi))!.paiements).toEqual([]);
+    expect((await getCredit(db, karim))!.paiements).toEqual([]);
   });
 
   it('refuses a repayment of zero', async () => {
-    const kefi = await venteACredit('Kefi', 1700);
+    const karim = await venteACredit('Karim', 1700);
 
-    await expect(recordPaiement(db, kefi, { date: '2026-08-27', montantMillimes: 0 })).rejects.toThrow(DomainError);
+    await expect(recordPaiement(db, karim, { date: '2026-08-27', montantMillimes: 0 })).rejects.toThrow(DomainError);
   });
 
   it('reopens the credit when a repayment typed by mistake is deleted', async () => {
-    const kefi = await venteACredit('Kefi', 1700);
-    const paiement = await recordPaiement(db, kefi, { date: '2026-08-27', montantMillimes: 1700 * DT });
+    const karim = await venteACredit('Karim', 1700);
+    const paiement = await recordPaiement(db, karim, { date: '2026-08-27', montantMillimes: 1700 * DT });
 
     await deletePaiement(db, paiement);
 
-    expect((await getCredit(db, kefi))!.credit).toMatchObject({ statut: 'ouvert', montantPayeMillimes: 0 });
+    expect((await getCredit(db, karim))!.credit).toMatchObject({ statut: 'ouvert', montantPayeMillimes: 0 });
   });
 
   it('keeps the repayment history in date order', async () => {
-    const kefi = await venteACredit('Kefi', 10_000);
-    await recordPaiement(db, kefi, { date: '2026-09-03', montantMillimes: 2 * DT, note: 'deuxième' });
-    await recordPaiement(db, kefi, { date: '2026-08-28', montantMillimes: 1 * DT, note: 'premier' });
+    const karim = await venteACredit('Karim', 10_000);
+    await recordPaiement(db, karim, { date: '2026-09-03', montantMillimes: 2 * DT, note: 'deuxième' });
+    await recordPaiement(db, karim, { date: '2026-08-28', montantMillimes: 1 * DT, note: 'premier' });
 
-    expect((await getCredit(db, kefi))!.paiements.map((p) => [p.date, p.note])).toEqual([
+    expect((await getCredit(db, karim))!.paiements.map((p) => [p.date, p.note])).toEqual([
       ['2026-08-28', 'premier'],
       ['2026-09-03', 'deuxième'],
     ]);
@@ -118,9 +118,9 @@ const domainError = (message: string) => ({ name: 'DomainError', message });
 describe('standalone credits (decision R2)', () => {
   let db: TestDb;
 
-  const kefi: StandaloneCreditInput = {
+  const karim: StandaloneCreditInput = {
     type: 'client',
-    nom: ' Kefi ',
+    nom: ' Karim ',
     montantMillimes: 1700 * DT,
     motif: ' avance ',
     date: '2026-09-01',
@@ -143,12 +143,12 @@ describe('standalone credits (decision R2)', () => {
   });
 
   it('records who owes us what, and why, tied to no sale', async () => {
-    const id = await createStandaloneCredit(db, kefi);
+    const id = await createStandaloneCredit(db, karim);
 
     expect(await credit(id)).toEqual({
       id,
       type: 'client',
-      contrepartieNom: 'Kefi',
+      contrepartieNom: 'Karim',
       clientId: expect.any(Number),
       fournisseurId: null,
       sourceType: null,
@@ -165,12 +165,12 @@ describe('standalone credits (decision R2)', () => {
       sourceAppro: null,
       nbPaiements: 0,
     });
-    expect(await noms()).toEqual({ clients: ['Kefi'], fournisseurs: [] });
+    expect(await noms()).toEqual({ clients: ['Karim'], fournisseurs: [] });
   });
 
   it('records what we owe a supplier the same way', async () => {
     const id = await createStandaloneCredit(db, {
-      ...kefi,
+      ...karim,
       type: 'fournisseur',
       nom: 'Station Agil',
       motif: 'mazout de juin',
@@ -189,13 +189,13 @@ describe('standalone credits (decision R2)', () => {
 
   it('finds the client of a sale however the name is typed, and keeps the name as first entered', async () => {
     const site = await createSite(db, 'Mehrine');
-    await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Kefi' });
+    await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Karim' });
     const [venteCredit] = await listCredits(db);
 
-    const id = await createStandaloneCredit(db, { ...kefi, nom: 'KEFI' });
+    const id = await createStandaloneCredit(db, { ...karim, nom: 'KARIM' });
 
-    expect(await credit(id)).toMatchObject({ clientId: venteCredit.clientId, contrepartieNom: 'Kefi' });
-    expect((await noms()).clients).toEqual(['Kefi']);
+    expect(await credit(id)).toMatchObject({ clientId: venteCredit.clientId, contrepartieNom: 'Karim' });
+    expect((await noms()).clients).toEqual(['Karim']);
   });
 
   it.each<[Partial<StandaloneCreditInput>, string]>([
@@ -204,14 +204,14 @@ describe('standalone credits (decision R2)', () => {
     [{ motif: '  ' }, 'Indiquez le motif.'],
     [{ montantMillimes: 0 }, 'Le montant doit être supérieur à zéro.'],
   ])('refuses %j in French and records nothing', async (changes, message) => {
-    await expect(createStandaloneCredit(db, { ...kefi, ...changes })).rejects.toMatchObject(domainError(message));
+    await expect(createStandaloneCredit(db, { ...karim, ...changes })).rejects.toMatchObject(domainError(message));
 
     expect(await count('credits')).toBe(0);
     expect(await noms()).toEqual({ clients: [], fournisseurs: [] });
   });
 
   it('is paid like any other credit, in several goes', async () => {
-    const id = await createStandaloneCredit(db, kefi);
+    const id = await createStandaloneCredit(db, karim);
 
     await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 700 * DT });
     expect(await credit(id)).toMatchObject({ statut: 'partiel', resteMillimes: 1000 * DT, nbPaiements: 1 });
@@ -222,10 +222,10 @@ describe('standalone credits (decision R2)', () => {
 
   describe('editing', () => {
     it('changes the amount, the motif, the date and the due date', async () => {
-      const id = await createStandaloneCredit(db, kefi);
+      const id = await createStandaloneCredit(db, karim);
 
       await updateStandaloneCredit(db, id, {
-        ...kefi,
+        ...karim,
         montantMillimes: 2000 * DT,
         motif: 'avance et gasoil',
         date: '2026-09-02',
@@ -242,33 +242,33 @@ describe('standalone credits (decision R2)', () => {
     });
 
     it('cannot lower the amount below what is already paid, and changes nothing', async () => {
-      const id = await createStandaloneCredit(db, kefi);
+      const id = await createStandaloneCredit(db, karim);
       await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 1000 * DT });
 
       await expect(
-        updateStandaloneCredit(db, id, { ...kefi, nom: 'Ali', montantMillimes: 999 * DT }),
+        updateStandaloneCredit(db, id, { ...karim, nom: 'Ali', montantMillimes: 999 * DT }),
       ).rejects.toMatchObject(
         domainError(`Le montant ne peut pas être inférieur à ce qui a déjà été payé (${formatDinars(1000 * DT)}).`),
       );
 
-      expect(await credit(id)).toMatchObject({ montantTotalMillimes: 1700 * DT, contrepartieNom: 'Kefi' });
-      expect((await noms()).clients).toEqual(['Kefi']);
+      expect(await credit(id)).toMatchObject({ montantTotalMillimes: 1700 * DT, contrepartieNom: 'Karim' });
+      expect((await noms()).clients).toEqual(['Karim']);
     });
 
     it('becomes paid when the amount is brought down to what was already paid', async () => {
-      const id = await createStandaloneCredit(db, kefi);
+      const id = await createStandaloneCredit(db, karim);
       await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 1000 * DT });
 
-      await updateStandaloneCredit(db, id, { ...kefi, montantMillimes: 1000 * DT });
+      await updateStandaloneCredit(db, id, { ...karim, montantMillimes: 1000 * DT });
 
       expect(await credit(id)).toMatchObject({ statut: 'solde', resteMillimes: 0 });
     });
 
     it('moves the person to the other side with the payments, removing the client left with nothing', async () => {
-      const id = await createStandaloneCredit(db, kefi);
+      const id = await createStandaloneCredit(db, karim);
       await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 200 * DT });
 
-      await updateStandaloneCredit(db, id, { ...kefi, type: 'fournisseur' });
+      await updateStandaloneCredit(db, id, { ...karim, type: 'fournisseur' });
 
       expect(await credit(id)).toMatchObject({
         type: 'fournisseur',
@@ -276,20 +276,20 @@ describe('standalone credits (decision R2)', () => {
         fournisseurId: expect.any(Number),
         montantPayeMillimes: 200 * DT,
       });
-      expect(await noms()).toEqual({ clients: [], fournisseurs: ['Kefi'] });
+      expect(await noms()).toEqual({ clients: [], fournisseurs: ['Karim'] });
     });
 
     it('forgets a name typed wrong once corrected', async () => {
-      const id = await createStandaloneCredit(db, { ...kefi, nom: 'Kefii' });
+      const id = await createStandaloneCredit(db, { ...karim, nom: 'Karimm' });
 
-      await updateStandaloneCredit(db, id, kefi);
+      await updateStandaloneCredit(db, id, karim);
 
-      expect((await noms()).clients).toEqual(['Kefi']);
+      expect((await noms()).clients).toEqual(['Karim']);
     });
 
     it('refuses a credit that comes from a sale or a purchase: those change from the sale or the purchase', async () => {
       const site = await createSite(db, 'Mehrine');
-      await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Kefi' });
+      await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Karim' });
       await createApprovisionnement(db, {
         source: 'externe',
         date: '2026-09-10',
@@ -299,7 +299,7 @@ describe('standalone credits (decision R2)', () => {
       });
       const [vente, achat] = (await listCredits(db)).sort((a, b) => a.id - b.id);
 
-      await expect(updateStandaloneCredit(db, vente.id, kefi)).rejects.toMatchObject(
+      await expect(updateStandaloneCredit(db, vente.id, karim)).rejects.toMatchObject(
         domainError("Ce crédit vient d'une vente : modifiez-le ou supprimez-le depuis la vente."),
       );
       await expect(deleteStandaloneCredit(db, achat.id)).rejects.toMatchObject(
@@ -309,7 +309,7 @@ describe('standalone credits (decision R2)', () => {
     });
 
     it('says so when the credit was deleted meanwhile', async () => {
-      await expect(updateStandaloneCredit(db, 999, kefi)).rejects.toMatchObject(
+      await expect(updateStandaloneCredit(db, 999, karim)).rejects.toMatchObject(
         domainError("Ce crédit n'existe plus : il a été supprimé entre-temps."),
       );
     });
@@ -317,7 +317,7 @@ describe('standalone credits (decision R2)', () => {
 
   describe('deleting', () => {
     it('removes the credit with its payments, and the person left with nothing', async () => {
-      const id = await createStandaloneCredit(db, kefi);
+      const id = await createStandaloneCredit(db, karim);
       await recordPaiement(db, id, { date: '2026-09-10', montantMillimes: 200 * DT });
       await recordPaiement(db, id, { date: '2026-09-11', montantMillimes: 300 * DT });
 
@@ -329,13 +329,13 @@ describe('standalone credits (decision R2)', () => {
 
     it('keeps a client who still has a sale, and the other credits', async () => {
       const site = await createSite(db, 'Mehrine');
-      await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Kefi' });
-      const other = await createStandaloneCredit(db, { ...kefi, nom: 'Ali' });
-      const id = await createStandaloneCredit(db, kefi);
+      await createVente(db, site, { date: '2026-08-22', montantMillimes: 500 * DT, montantCreditMillimes: 500 * DT, clientNom: 'Karim' });
+      const other = await createStandaloneCredit(db, { ...karim, nom: 'Ali' });
+      const id = await createStandaloneCredit(db, karim);
 
       await deleteStandaloneCredit(db, id);
 
-      expect((await noms()).clients).toEqual(['Ali', 'Kefi']);
+      expect((await noms()).clients).toEqual(['Ali', 'Karim']);
       const ids = (await listCredits(db)).map((c) => c.id);
       expect(ids).not.toContain(id);
       expect(ids).toContain(other);
@@ -356,7 +356,7 @@ describe('payments', () => {
     db = await createMigratedTestDb();
     creditId = await createStandaloneCredit(db, {
       type: 'client',
-      nom: 'Kefi',
+      nom: 'Karim',
       montantMillimes: 1700 * DT,
       motif: 'avance',
       date: '2026-09-01',
@@ -436,7 +436,7 @@ describe('reading credits', () => {
       date: '2026-08-22',
       montantMillimes: 500 * DT,
       montantCreditMillimes: 500 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
       dateEcheance: '2026-09-01',
     });
     await createApprovisionnement(db, {
@@ -449,7 +449,7 @@ describe('reading credits', () => {
     });
 
     expect((await listCredits(db)).map((c) => [c.contrepartieNom, c.origine, c.sourceSiteId, c.sourceAppro])).toEqual([
-      ['Kefi', 'Mehrine', site, null],
+      ['Karim', 'Mehrine', site, null],
       ['Agil', 'Mazout', null, 'externe'],
     ]);
   });
@@ -460,12 +460,12 @@ describe('reading credits', () => {
       date: '2026-08-22',
       montantMillimes: 500 * DT,
       montantCreditMillimes: 500 * DT,
-      clientNom: 'Chokri',
+      clientNom: 'Chedly',
       dateEcheance: '2026-09-20',
     });
     const paye = await createStandaloneCredit(db, {
       type: 'client',
-      nom: 'Kefi',
+      nom: 'Karim',
       montantMillimes: 100 * DT,
       motif: 'avance',
       date: '2026-08-01',
@@ -481,7 +481,7 @@ describe('reading credits', () => {
       dateEcheance: '2026-10-15',
     });
 
-    expect((await listCredits(db, { includeSoldes: true })).map((c) => c.contrepartieNom)).toEqual(['Chokri', 'Ali', 'Kefi']);
-    expect((await listCredits(db)).map((c) => c.contrepartieNom)).toEqual(['Chokri', 'Ali']);
+    expect((await listCredits(db, { includeSoldes: true })).map((c) => c.contrepartieNom)).toEqual(['Chedly', 'Ali', 'Karim']);
+    expect((await listCredits(db)).map((c) => c.contrepartieNom)).toEqual(['Chedly', 'Ali']);
   });
 });

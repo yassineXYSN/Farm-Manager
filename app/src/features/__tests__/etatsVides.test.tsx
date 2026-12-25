@@ -98,13 +98,13 @@ describe('Crédits', () => {
   it('says what to change when the chosen side has none', async () => {
     await createStandaloneCredit(mockDb, {
       type: 'client',
-      nom: 'Test Kefi',
+      nom: 'Test Karim',
       montantMillimes: 1_700_000,
       motif: 'raisin',
       date: '2026-09-20',
     });
     await afficher(<CreditsScreen />);
-    expect(await screen.findByText('Test Kefi')).toBeTruthy();
+    expect(await screen.findByText('Test Karim')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Nous devons' }));
     expect(await screen.findByText('Aucun crédit avec ce choix')).toBeTruthy();

@@ -43,17 +43,17 @@ describe('nomsFeuilles', () => {
   });
 
   it('cuts a long name to 31 characters and names a blank one', () => {
-    const [long, vide] = nomsFeuilles(['Caisse projet céréales Abouda et Amine 2025', '  ']);
-    expect(long).toBe('Caisse projet céréales Abouda e');
+    const [long, vide] = nomsFeuilles(['Caisse projet céréales Karima et Anis 2025', '  ']);
+    expect(long).toBe('Caisse projet céréales Karima e');
     expect(long).toHaveLength(31);
     expect(vide).toBe('Caisse');
   });
 
   it('never gives two sheets the same name, whatever the case', () => {
-    const long = 'Caisse projet céréales Abouda et Amine';
+    const long = 'Caisse projet céréales Karima et Anis';
     const noms = nomsFeuilles([`${long} 2025`, `${long} 2026`, 'history', 'A/B', 'A:B']);
-    expect(noms[0]).toBe('Caisse projet céréales Abouda e');
-    expect(noms[1]).toBe('Caisse projet céréales Abou (2)');
+    expect(noms[0]).toBe('Caisse projet céréales Karima e');
+    expect(noms[1]).toBe('Caisse projet céréales Kari (2)');
     expect(noms[1]).toHaveLength(31);
     expect(noms[2]).toBe('history (2)');
     expect(noms[3]).toBe('A-B');

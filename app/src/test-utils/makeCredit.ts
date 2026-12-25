@@ -5,7 +5,7 @@ export function makeCredit(changes: Partial<Credit> = {}): Credit {
   return {
     id: 1,
     type: 'client',
-    contrepartieNom: 'Kefi',
+    contrepartieNom: 'Karim',
     clientId: 1,
     fournisseurId: null,
     sourceType: null,

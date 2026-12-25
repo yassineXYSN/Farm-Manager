@@ -15,7 +15,7 @@ describe('planifierRappels', () => {
       {
         creditId: 7,
         date: new Date(2026, 9, 2, 8, 0),
-        titre: `Kefi nous doit ${formatDinars(1_700_000)}`,
+        titre: `Karim nous doit ${formatDinars(1_700_000)}`,
         texte: 'À payer avant le 05/10/2026 — dans 3 jours.',
       },
     ]);
@@ -53,7 +53,7 @@ describe('planifierRappels', () => {
 
 describe('titreRappel', () => {
   it('says who owes whom what is still owed', () => {
-    expect(titreRappel(makeCredit({ resteMillimes: 1_000_000 }))).toBe(`Kefi nous doit ${formatDinars(1_000_000)}`);
+    expect(titreRappel(makeCredit({ resteMillimes: 1_000_000 }))).toBe(`Karim nous doit ${formatDinars(1_000_000)}`);
     expect(titreRappel(makeCredit({ type: 'fournisseur', contrepartieNom: 'Station Agil', resteMillimes: 700_000 }))).toBe(
       `Nous devons ${formatDinars(700_000)} à Station Agil`,
     );

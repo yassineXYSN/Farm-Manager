@@ -107,7 +107,7 @@ move here from `ventes.ts` / `approvisionnement.ts` (which import them):
 
 - `features/credits/rappels.ts` (pure): `planifierRappels(credits, settings,
   now) → { creditId, date, titre, texte }[]` and the texts:
-  "Kefi nous doit 1 700,000 DT" / "Nous devons 700,000 DT à Station Agil",
+  "Karim nous doit 1 700,000 DT" / "Nous devons 700,000 DT à Station Agil",
   then "À payer avant le 30/09/2026 — dans 3 jours." ("aujourd'hui",
   "demain").
 - `features/credits/notifications.ts` (the only file importing

@@ -33,9 +33,9 @@ function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-const kefi: StandaloneCreditInput = {
+const karim: StandaloneCreditInput = {
   type: 'client',
-  nom: 'Test Kefi',
+  nom: 'Test Karim',
   montantMillimes: 1_700_000,
   motif: 'avance',
   date: '2026-09-01',
@@ -51,7 +51,7 @@ afterEach(() => {
 
 it('a payment on a sale credit refreshes the credit, the credits list, the site totals and the site card', async () => {
   const siteId = await createSite(mockDb, 'Mehrine');
-  await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' });
+  await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' });
   const [{ id: creditId }] = await listCredits(mockDb);
   const { result } = await renderHook(
     () => ({
@@ -96,7 +96,7 @@ it('a payment to a supplier refreshes what is still owed on that side', async ()
 
 it('correcting then deleting a payment reopens the credit everywhere', async () => {
   const siteId = await createSite(mockDb, 'Mehrine');
-  await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 1_700_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' });
+  await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 1_700_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' });
   const [{ id: creditId }] = await listCredits(mockDb);
   const paiementId = await recordPaiement(mockDb, creditId, { date: '2026-09-01', montantMillimes: 1_700_000 });
   const { result } = await renderHook(
@@ -139,15 +139,15 @@ it('a standalone credit shows in the list and its person in every suggestion; de
 
   let id = 0;
   await act(async () => {
-    id = await result.current.save.mutateAsync({ input: kefi });
+    id = await result.current.save.mutateAsync({ input: karim });
   });
 
-  await waitFor(() => expect(result.current.list.data?.map((c) => c.contrepartieNom)).toEqual(['Test Kefi']));
-  expect(result.current.noms.data).toEqual({ clients: ['Test Kefi'], fournisseurs: [] });
-  expect(result.current.venteClients.data).toEqual(['Test Kefi']);
+  await waitFor(() => expect(result.current.list.data?.map((c) => c.contrepartieNom)).toEqual(['Test Karim']));
+  expect(result.current.noms.data).toEqual({ clients: ['Test Karim'], fournisseurs: [] });
+  expect(result.current.venteClients.data).toEqual(['Test Karim']);
 
-  await act(() => result.current.save.mutateAsync({ id, input: { ...kefi, type: 'fournisseur' } }));
-  await waitFor(() => expect(result.current.noms.data).toEqual({ clients: [], fournisseurs: ['Test Kefi'] }));
+  await act(() => result.current.save.mutateAsync({ id, input: { ...karim, type: 'fournisseur' } }));
+  await waitFor(() => expect(result.current.noms.data).toEqual({ clients: [], fournisseurs: ['Test Karim'] }));
 
   await act(() => result.current.remove.mutateAsync(id));
   await waitFor(() => expect(result.current.list.data).toEqual([]));
@@ -158,7 +158,7 @@ it('reads a credit fresh for a delete confirmation, with payments made since the
   const { result } = await renderHook(() => ({ read: useReadCredit(), save: useSaveStandaloneCredit() }), { wrapper });
   let id = 0;
   await act(async () => {
-    id = await result.current.save.mutateAsync({ input: kefi });
+    id = await result.current.save.mutateAsync({ input: karim });
   });
   await expect(result.current.read(id)).resolves.toMatchObject({ credit: { nbPaiements: 0 } });
 

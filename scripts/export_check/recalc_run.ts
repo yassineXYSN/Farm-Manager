@@ -23,7 +23,7 @@ async function main() {
   const accent = await createRubrique(db, { nom: 'électricité', sens: 'depense' });
   const [electricite] = await db.getAllAsync<{ id: number }>("SELECT id FROM rubriques WHERE nom = 'Électricité'", []);
   const ops: [string, number | null, number, number, string?][] = [
-    ['2026-02-01', null, 5_000_000, 0, 'Amine'],
+    ['2026-02-01', null, 5_000_000, 0, 'Anis'],
     ['2026-02-01', etoile, 0, 7_125],
     ['2026-02-02', nombre, 0, 1_000_500],
     ['2026-02-03', accent, 0, 120_000],

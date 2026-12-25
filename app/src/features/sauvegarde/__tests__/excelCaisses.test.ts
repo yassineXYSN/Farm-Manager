@@ -182,12 +182,12 @@ describe('la caisse globale', () => {
     const vignes = await createCaisse(db, { nom: 'Vignes' });
     const sgr = await createCaisse(db, { nom: 'SGR', aPart: true });
     const jour = { date: '2026-10-01', designation: 'x' };
-    await createTransaction(db, globale, { ...jour, designation: 'alimentation', entreeMillimes: dt(85_520), apporteur: 'association' });
-    await createTransaction(db, globale, { ...jour, designation: 'alimentation', entreeMillimes: dt(52_430), apporteur: 'association' });
-    await createTransaction(db, cereales, { ...jour, depenseMillimes: dt(33_474) });
-    await createTransaction(db, vignes, { ...jour, depenseMillimes: dt(31_170) });
-    await createTransaction(db, sgr, { ...jour, depenseMillimes: dt(7_204) });
-    await setAssocies(db, ['Amine Chtourou', 'Abouda Chtourou']);
+    await createTransaction(db, globale, { ...jour, designation: 'alimentation', entreeMillimes: dt(70_000), apporteur: 'association' });
+    await createTransaction(db, globale, { ...jour, designation: 'alimentation', entreeMillimes: dt(50_000), apporteur: 'association' });
+    await createTransaction(db, cereales, { ...jour, depenseMillimes: dt(30_000) });
+    await createTransaction(db, vignes, { ...jour, depenseMillimes: dt(20_000) });
+    await createTransaction(db, sgr, { ...jour, depenseMillimes: dt(6_000) });
+    await setAssocies(db, ['Anis Trabelsi', 'Adel Trabelsi']);
 
     const [feuille] = lire(await classeurCaisses(db, [globale], OPTIONS));
     // A label in column C → the cell to its right (column D) and the cell itself.
@@ -197,20 +197,20 @@ describe('la caisse globale', () => {
       return { d: feuille.cellules[`D${(ref as string).slice(1)}`], ligne: (ref as string).slice(1) };
     };
 
-    expect(ligne('association').d.valeur).toBe('137950');
-    expect(ligne('DEPENSES CÉRÉALES').d.valeur).toBe('33474');
-    expect(ligne('DEPENSES VIGNES').d.valeur).toBe('31170');
-    expect(ligne('TOTAL').d).toMatchObject({ valeur: '64644', formule: expect.stringMatching(/^SUM\(D\d+:D\d+\)$/) });
-    expect(ligne('reste')).toMatchObject({ d: { valeur: '73306', formule: expect.stringMatching(/^D\d+-D\d+$/) } });
-    expect(ligne('CAISSE  SGR').d.valeur).toBe('7204');
-    expect(ligne('TOTAL CAISSES').d.valeur).toBe('66102');
-    expect(ligne('Part de Amine Chtourou').d.valeur).toBe('0');
-    const amine = ligne('Part de Amine Chtourou').ligne;
-    expect(feuille.cellules[`E${amine}`]).toMatchObject({ valeur: '36653', formule: expect.stringMatching(/^D\d+\/2$/) });
-    expect(feuille.cellules[`F${amine}`]).toMatchObject({ valeur: '36653', formule: `SUM(D${amine}:E${amine})` });
-    expect(feuille.cellules[`H${amine}`].valeur).toBe('36653');
-    expect(ligne('Solde recette apres remboursement').d.valeur).toBe('137950');
-    expect(ligne('Bénéfices').d.valeur).toBe('73306');
+    expect(ligne('association').d.valeur).toBe('120000');
+    expect(ligne('DEPENSES CÉRÉALES').d.valeur).toBe('30000');
+    expect(ligne('DEPENSES VIGNES').d.valeur).toBe('20000');
+    expect(ligne('TOTAL').d).toMatchObject({ valeur: '50000', formule: expect.stringMatching(/^SUM\(D\d+:D\d+\)$/) });
+    expect(ligne('reste')).toMatchObject({ d: { valeur: '70000', formule: expect.stringMatching(/^D\d+-D\d+$/) } });
+    expect(ligne('CAISSE  SGR').d.valeur).toBe('6000');
+    expect(ligne('TOTAL CAISSES').d.valeur).toBe('64000');
+    expect(ligne('Part de Anis Trabelsi').d.valeur).toBe('0');
+    const anis = ligne('Part de Anis Trabelsi').ligne;
+    expect(feuille.cellules[`E${anis}`]).toMatchObject({ valeur: '35000', formule: expect.stringMatching(/^D\d+\/2$/) });
+    expect(feuille.cellules[`F${anis}`]).toMatchObject({ valeur: '35000', formule: `SUM(D${anis}:E${anis})` });
+    expect(feuille.cellules[`H${anis}`].valeur).toBe('35000');
+    expect(ligne('Solde recette apres remboursement').d.valeur).toBe('120000');
+    expect(ligne('Bénéfices').d.valeur).toBe('70000');
   });
 
   it('leaves the other caisses\' sheets without any analysis', async () => {

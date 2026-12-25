@@ -45,14 +45,14 @@ describe('ventes', () => {
       date: '2026-08-17',
       montantMillimes: 4110 * DT,
       montantCreditMillimes: 1100 * DT,
-      clientNom: 'Chokri Belhadj',
+      clientNom: 'Chedly Mabrouk',
       dateEcheance: '2026-09-17',
     });
 
     expect(await listCredits(db)).toEqual([
       expect.objectContaining({
         type: 'client',
-        contrepartieNom: 'Chokri Belhadj',
+        contrepartieNom: 'Chedly Mabrouk',
         sourceType: 'vente',
         sourceId: vente,
         montantTotalMillimes: 1100 * DT,
@@ -77,7 +77,7 @@ describe('ventes', () => {
         date: '2026-08-22',
         montantMillimes: 100 * DT,
         montantCreditMillimes: 101 * DT,
-        clientNom: 'Kefi',
+        clientNom: 'Karim',
       }),
     ).rejects.toThrow(DomainError);
   });
@@ -88,10 +88,10 @@ describe('ventes', () => {
 
   it('recognizes a returning client whatever the spelling case', async () => {
     const credit = { montantMillimes: 10 * DT, montantCreditMillimes: 10 * DT };
-    await createVente(db, mehrine, { date: '2026-08-17', ...credit, clientNom: 'Kefi' });
-    await createVente(db, mehrine, { date: '2026-08-22', ...credit, clientNom: ' kefi ' });
+    await createVente(db, mehrine, { date: '2026-08-17', ...credit, clientNom: 'Karim' });
+    await createVente(db, mehrine, { date: '2026-08-22', ...credit, clientNom: ' karim ' });
 
-    expect((await listClients(db)).map((client) => client.nom)).toEqual(['Kefi']);
+    expect((await listClients(db)).map((client) => client.nom)).toEqual(['Karim']);
   });
 
   it('keeps the linked credit in step when the sale is edited', async () => {
@@ -99,14 +99,14 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
 
     await updateVente(db, vente, {
       date: '2026-08-23',
       montantMillimes: 2000 * DT,
       montantCreditMillimes: 500 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
 
     expect(await listCredits(db)).toEqual([
@@ -119,10 +119,10 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
 
-    await updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1700 * DT, clientNom: 'Kefi' });
+    await updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1700 * DT, clientNom: 'Karim' });
 
     expect(await listCredits(db, { includeSoldes: true })).toEqual([]);
   });
@@ -132,7 +132,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
     const [credit] = await listCredits(db);
     await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
@@ -142,7 +142,7 @@ describe('ventes', () => {
         date: '2026-08-22',
         montantMillimes: 1700 * DT,
         montantCreditMillimes: 900 * DT,
-        clientNom: 'Kefi',
+        clientNom: 'Karim',
       }),
     ).rejects.toThrow(DomainError);
     expect((await getCredit(db, credit.id))?.credit.montantTotalMillimes).toBe(1700 * DT);
@@ -153,7 +153,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
     const [credit] = await listCredits(db);
     await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
@@ -171,7 +171,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
     const [credit] = await listCredits(db);
     await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
@@ -186,7 +186,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1200 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
       dateEcheance: '2026-09-30',
       note: 'raisin',
     });
@@ -200,7 +200,7 @@ describe('ventes', () => {
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1200 * DT,
       clientId: expect.any(Number),
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
       note: 'raisin',
       creditId: credit.id,
       creditStatut: 'partiel',
@@ -228,7 +228,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
 
     await deleteVente(db, vente);
@@ -244,16 +244,16 @@ describe('ventes', () => {
         date: '2026-08-22',
         montantMillimes: 1700 * DT,
         montantCreditMillimes: 1700 * DT,
-        clientNom: 'Kefi',
+        clientNom: 'Karim',
       });
       await createVente(db, mehrine, {
         date: '2026-08-25',
         montantMillimes: 4000 * DT,
         montantCreditMillimes: 1000 * DT,
-        clientNom: 'Chokri Belhadj',
+        clientNom: 'Chedly Mabrouk',
       });
-      const kefi = (await listCredits(db)).find((credit) => credit.contrepartieNom === 'Kefi');
-      await recordPaiement(db, kefi!.id, { date: '2026-08-27', montantMillimes: 1700 * DT, note: 'remboursement kefi' });
+      const karim = (await listCredits(db)).find((credit) => credit.contrepartieNom === 'Karim');
+      await recordPaiement(db, karim!.id, { date: '2026-08-27', montantMillimes: 1700 * DT, note: 'remboursement karim' });
     });
 
     it('counts value sold as Total ventes and cash collected, repayments included, as Total encaissé', async () => {
@@ -273,16 +273,16 @@ describe('ventes', () => {
     it('lists sales by date with a running Total ventes, like the "Total en dinars" column', async () => {
       expect((await listVentes(db, mehrine)).map((v) => [v.date, v.clientNom, v.totalVentesCumuleMillimes / DT])).toEqual([
         ['2026-08-13', null, 1500],
-        ['2026-08-22', 'Kefi', 3200],
-        ['2026-08-25', 'Chokri Belhadj', 7200],
+        ['2026-08-22', 'Karim', 3200],
+        ['2026-08-25', 'Chedly Mabrouk', 7200],
       ]);
     });
 
     it('shows each sale with the state of its credit', async () => {
-      const [, kefi, chokri] = await listVentes(db, mehrine);
+      const [, karim, chedly] = await listVentes(db, mehrine);
 
-      expect(kefi).toMatchObject({ creditStatut: 'solde', creditResteMillimes: 0 });
-      expect(chokri).toMatchObject({ creditStatut: 'ouvert', creditResteMillimes: 1000 * DT });
+      expect(karim).toMatchObject({ creditStatut: 'solde', creditResteMillimes: 0 });
+      expect(chedly).toMatchObject({ creditStatut: 'ouvert', creditResteMillimes: 1000 * DT });
     });
 
     it('keeps each site separate', async () => {
@@ -323,7 +323,7 @@ describe('ventes', () => {
         date: '2026-08-13',
         montantMillimes: 2900 * DT,
         montantCreditMillimes: 900 * DT,
-        clientNom: 'Kefi',
+        clientNom: 'Karim',
       });
       const [borjCredit] = (await listCredits(db)).filter((c) => c.montantTotalMillimes === 900 * DT);
       await recordPaiement(db, borjCredit.id, { date: '2026-08-20', montantMillimes: 100 * DT });
@@ -342,7 +342,7 @@ describe('ventes', () => {
       date: '2026-08-22',
       montantMillimes: 1700 * DT,
       montantCreditMillimes: 1700 * DT,
-      clientNom: 'Kefi',
+      clientNom: 'Karim',
     });
 
     await deleteSite(db, mehrine);
@@ -360,7 +360,7 @@ describe('ventes', () => {
     await deleteVente(db, vente);
 
     await expect(
-      updateVente(db, vente, { date: '2026-08-13', montantMillimes: 1500 * DT, montantCreditMillimes: 1500 * DT, clientNom: 'Kefi' }),
+      updateVente(db, vente, { date: '2026-08-13', montantMillimes: 1500 * DT, montantCreditMillimes: 1500 * DT, clientNom: 'Karim' }),
     ).rejects.toThrow();
     expect(await listCredits(db)).toEqual([]);
   });
@@ -375,7 +375,7 @@ describe('ventes', () => {
     });
 
     it('forgets a client once their last sale is deleted', async () => {
-      const vente = await createVente(db, mehrine, onCredit('Kefii'));
+      const vente = await createVente(db, mehrine, onCredit('Karimm'));
 
       await deleteVente(db, vente);
 
@@ -383,18 +383,18 @@ describe('ventes', () => {
     });
 
     it('keeps a client who still has another sale', async () => {
-      const first = await createVente(db, mehrine, onCredit('Kefi'));
-      await createVente(db, mehrine, onCredit('Kefi'));
+      const first = await createVente(db, mehrine, onCredit('Karim'));
+      await createVente(db, mehrine, onCredit('Karim'));
 
       await deleteVente(db, first);
 
-      expect(await clientNoms()).toEqual(['Kefi']);
+      expect(await clientNoms()).toEqual(['Karim']);
     });
 
     it('forgets the client of a sale changed to comptant or to another client', async () => {
-      const vente = await createVente(db, mehrine, onCredit('Kefii'));
-      await updateVente(db, vente, onCredit('Kefi'));
-      expect(await clientNoms()).toEqual(['Kefi']);
+      const vente = await createVente(db, mehrine, onCredit('Karimm'));
+      await updateVente(db, vente, onCredit('Karim'));
+      expect(await clientNoms()).toEqual(['Karim']);
 
       await updateVente(db, vente, { date: '2026-08-22', montantMillimes: 1000 * DT });
 
@@ -403,13 +403,13 @@ describe('ventes', () => {
 
     it("forgets the clients of a deleted site, but keeps those buying on another site", async () => {
       const borjTouta = await createSite(db, 'Borj Touta');
-      await createVente(db, mehrine, onCredit('Kefi'));
-      await createVente(db, mehrine, onCredit('Chokri'));
-      await createVente(db, borjTouta, onCredit('Kefi'));
+      await createVente(db, mehrine, onCredit('Karim'));
+      await createVente(db, mehrine, onCredit('Chedly'));
+      await createVente(db, borjTouta, onCredit('Karim'));
 
       await deleteSite(db, mehrine);
 
-      expect(await clientNoms()).toEqual(['Kefi']);
+      expect(await clientNoms()).toEqual(['Karim']);
     });
   });
 });

@@ -53,7 +53,7 @@ it('refreshes the running totals, the site totals and the sites list after a cre
   await act(() =>
     result.current.save.mutateAsync({
       siteId,
-      input: { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' },
+      input: { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' },
     }),
   );
 
@@ -70,7 +70,7 @@ it('refreshes the running totals, the site totals and the sites list after a cre
   });
   expect(result.current.sites.data?.[0]).toMatchObject({ nbVentes: 2, resteACreditMillimes: 1_700_000 });
   expect(await listCredits(mockDb)).toEqual([
-    expect.objectContaining({ type: 'client', sourceType: 'vente', contrepartieNom: 'Kefi', montantTotalMillimes: 1_700_000 }),
+    expect.objectContaining({ type: 'client', sourceType: 'vente', contrepartieNom: 'Karim', montantTotalMillimes: 1_700_000 }),
   ]);
 });
 
@@ -80,7 +80,7 @@ it('refreshes everything after an edit to comptant, then after a delete', async 
     date: '2026-08-22',
     montantMillimes: 5_000_000,
     montantCreditMillimes: 1_700_000,
-    clientNom: 'Kefi',
+    clientNom: 'Karim',
   });
   const { result } = await renderSiteHooks(siteId);
   await waitFor(() => expect(result.current.totals.data?.resteACreditMillimes).toBe(1_700_000));
@@ -108,7 +108,7 @@ it('refuses, in French, an edit that would drop repayments', async () => {
     date: '2026-08-22',
     montantMillimes: 1_700_000,
     montantCreditMillimes: 1_700_000,
-    clientNom: 'Kefi',
+    clientNom: 'Karim',
   });
   const [credit] = await listCredits(mockDb);
   await recordPaiement(mockDb, credit.id, { date: '2026-08-27', montantMillimes: 1_000_000 });
@@ -128,7 +128,7 @@ it('reads a sale afresh when asked, so a delete confirmation counts the latest r
     date: '2026-08-22',
     montantMillimes: 1_700_000,
     montantCreditMillimes: 1_700_000,
-    clientNom: 'Kefi',
+    clientNom: 'Karim',
   });
   const { result } = await renderHook(() => ({ opened: useVente(id), readVente: useReadVente() }), { wrapper });
   await waitFor(() => expect(result.current.opened.data?.nbRemboursements).toBe(0));

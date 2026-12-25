@@ -2,7 +2,7 @@ import type { Credit } from '../../../db/credits';
 import { emptyCreditForm, fromCredit, nomLabel, sideLabel, toStandaloneCreditInput } from '../creditForm';
 
 const base = emptyCreditForm('2026-09-27');
-const kefi = { ...base, nom: ' Kefi ', montant: '1 700', motif: ' avance ' };
+const karim = { ...base, nom: ' Karim ', montant: '1 700', motif: ' avance ' };
 
 const credit: Credit = {
   id: 4,
@@ -36,11 +36,11 @@ describe('credit form', () => {
   });
 
   it('saves who, how much, why and when', () => {
-    expect(toStandaloneCreditInput({ ...kefi, dateEcheance: '2026-10-15' })).toEqual({
+    expect(toStandaloneCreditInput({ ...karim, dateEcheance: '2026-10-15' })).toEqual({
       ok: true,
       input: {
         type: 'client',
-        nom: 'Kefi',
+        nom: 'Karim',
         montantMillimes: 1_700_000,
         motif: 'avance',
         date: '2026-09-27',
@@ -54,11 +54,11 @@ describe('credit form', () => {
       ok: false,
       errors: { nom: 'Indiquez le nom de la personne.', montant: 'Indiquez le montant.', motif: 'Indiquez le motif.' },
     });
-    expect(toStandaloneCreditInput({ ...kefi, type: 'fournisseur', nom: ' ', montant: 'abc' })).toEqual({
+    expect(toStandaloneCreditInput({ ...karim, type: 'fournisseur', nom: ' ', montant: 'abc' })).toEqual({
       ok: false,
       errors: { nom: 'Indiquez le fournisseur.', montant: 'Montant invalide (exemple : 1 500,250).' },
     });
-    expect(toStandaloneCreditInput({ ...kefi, montant: '0' })).toEqual({
+    expect(toStandaloneCreditInput({ ...karim, montant: '0' })).toEqual({
       ok: false,
       errors: { montant: 'Le montant doit être supérieur à zéro.' },
     });

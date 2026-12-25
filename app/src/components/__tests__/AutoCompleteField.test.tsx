@@ -8,7 +8,7 @@ import { FormScroll } from '../FormScroll';
 
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: Object.assign(() => null, { glyphMap: {} }) }));
 
-const FOURNISSEURS = ['Station Agil', 'Coopérative', 'Société Agil Énergie', 'Kefi', 'Amine', 'Zitouna Agri'];
+const FOURNISSEURS = ['Station Agil', 'Coopérative', 'Société Agil Énergie', 'Karim', 'Anis', 'Zitouna Agri'];
 
 function Champ({ onNext, creatable = true }: { onNext?: () => void; creatable?: boolean }) {
   const [nom, setNom] = useState('');
@@ -26,7 +26,7 @@ it('offers the first names (the most recent) as soon as the field is focused, fi
   await render(<Champ />);
   expect(proposes()).toEqual([]);
   await fireEvent(champ(), 'focus');
-  expect(proposes()).toEqual(['Station Agil', 'Coopérative', 'Société Agil Énergie', 'Kefi', 'Amine']);
+  expect(proposes()).toEqual(['Station Agil', 'Coopérative', 'Société Agil Énergie', 'Karim', 'Anis']);
 });
 
 it('narrows to what he types, start of a word first, with the matched part in bold', async () => {
@@ -64,8 +64,8 @@ it('has no « Créer » row on a field that only takes known names, and closes w
   await render(<Champ creatable={false} />);
   await fireEvent.changeText(champ(), 'Ben');
   expect(screen.queryByText(/^Créer/)).toBeNull();
-  await fireEvent.changeText(champ(), 'ke');
-  expect(proposes()).toEqual(['Kefi']);
+  await fireEvent.changeText(champ(), 'ka');
+  expect(proposes()).toEqual(['Karim']);
   await fireEvent(champ(), 'blur');
   expect(proposes()).toEqual([]);
 });

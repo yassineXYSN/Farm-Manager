@@ -80,10 +80,10 @@ demoable state after each phase.
       sites card, site cascade delete, database check 6/6. Every table
       compared before/after: his "Vigne" caisse, rubriques and everything
       else unchanged; only the check's diagnostic ping was added, plus the
-      test client "Test Kefi", which led to decision R7 (next item).
+      test client "Test Karim", which led to decision R7 (next item).
 - [x] Clients left with no sale (a deleted test, a typo) are removed with
       their last sale (decision R7); migration 3 removed the walkthrough's
-      "Test Kefi" from the phone.
+      "Test Karim" from the phone.
 
 ## Phase 4 — Approvisionnement module
 - [x] Two-tab screen: "De notre société" / "Hors société", same list/detail
@@ -147,7 +147,7 @@ demoable state after each phase.
       now 8 checks (standalone credit, credits rebuild on repaid credits).
 - [x] On-device check (Galaxy A34, dev client rebuilt for
       `expo-notifications`, installed in place): a standalone credit each
-      way ("Test Kefi" On nous doit, "Test Agil" Nous devons), French
+      way ("Test Karim" On nous doit, "Test Agil" Nous devons), French
       errors, a payment above the reste refused, a partial payment, its
       correction and deletion (credit reopened), full repayment with "Tout
       le reste" (Payé, reminder cancelled, shown only with "Afficher les

@@ -114,7 +114,7 @@ export function sommeMillimes(montants: number[]): number {
 }
 
 /**
- * A number read from a spreadsheet cell (dinars, e.g. 336184.5) → millimes,
+ * A number read from a spreadsheet cell (dinars, e.g. 250000.5) → millimes,
  * rounded to the millime; null when it is not a finite amount.
  */
 export function nombreEnMillimes(dinars: number): number | null {

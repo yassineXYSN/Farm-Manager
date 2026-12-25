@@ -11,7 +11,7 @@ the planning docs — read them first, in this order:
 3. `TASKS.md` — the phased build plan. Work through it phase by phase,
    in order, keeping the app runnable after each phase.
 
-There are also two real Excel files in `reference/` (his actual 2025-2026
+There are also two real Excel files in `reference/`, on his computer only (his actual 2025-2026
 bookkeeping). Inspect them yourself (openpyxl or a Node xlsx reader) before
 building the data layer — they're the ground truth for field names, category
 values, and how running balances are tracked, not just a nice-to-have.

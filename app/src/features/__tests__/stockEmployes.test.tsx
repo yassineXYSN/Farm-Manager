@@ -187,7 +187,7 @@ describe('Employés', () => {
   it('records the day with one tap per employee and adds up the day', async () => {
     await createEmploye(mockDb, { nom: 'Ali', salaireJourMillimes: 35_000 });
     await createEmploye(mockDb, { nom: 'Béchir', salaireJourMillimes: 40_000 });
-    await createEmploye(mockDb, { nom: 'Chokri', salaireJourMillimes: 30_000 });
+    await createEmploye(mockDb, { nom: 'Chedly', salaireJourMillimes: 30_000 });
 
     await afficher(<PointageScreen navigation={mockNavigation as never} route={{ params: undefined } as never} />);
     expect(await screen.findByText('Ali')).toBeTruthy();

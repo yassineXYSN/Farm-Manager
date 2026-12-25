@@ -19,7 +19,7 @@ describe('lireAppro', () => {
       {
         nom: 'Appro interne',
         rangees: [
-          [t('01/09/2026'), t('Dap 30 tonnes'), { valeur: { nombre: '23700' } }, t('sscc'), t('BL-1'), t('Céréales ')],
+          [t('01/09/2026'), t('Dap 30 tonnes'), { valeur: { nombre: '23700' } }, t('abcd'), t('BL-1'), t('Céréales ')],
           [undefined, t('5 kg floria'), { valeur: { nombre: '391' } }, t('fertipest')],
         ],
       },

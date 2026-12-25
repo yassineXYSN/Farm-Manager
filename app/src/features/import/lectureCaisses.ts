@@ -57,7 +57,7 @@ export interface CaissesLues {
 const texteDe = (valeur: ValeurCellule | undefined) =>
   valeur === undefined || typeof valeur === 'boolean' ? '' : String(valeur).replace(/\s+/g, ' ').trim();
 
-/** "association" → "Association": his sheet typed "amine" and "Amine" for the same person. */
+/** "association" → "Association": his sheet typed "anis" and "Anis" for the same person. */
 const majuscule = (texte: string) => (texte ? texte[0].toLocaleUpperCase('fr') + texte.slice(1) : texte);
 
 type Montant = { ok: true; millimes: number } | { ok: false };

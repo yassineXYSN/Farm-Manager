@@ -51,7 +51,7 @@ describe('formatDinars', () => {
   });
 
   it('keeps the sign of a negative solde, with the same minus sign as a dépense (−, not -)', () => {
-    expect(formatDinars(-162_886_000)).toBe(`−162${NBSP}886,000${NBSP}DT`);
+    expect(formatDinars(-150_250_000)).toBe(`−150${NBSP}250,000${NBSP}DT`);
   });
 
   it('formats zero and sub-dinar amounts', () => {
@@ -104,7 +104,7 @@ describe('graduations', () => {
 
   it('takes fewer steps rather than leaving half the chart empty', () => {
     expect(graduations(dinars(10_001))).toMatchObject({ maxMillimes: dinars(15_000), pasMillimes: dinars(5_000) });
-    expect(graduations(dinars(162_886))).toMatchObject({ maxMillimes: dinars(200_000), pasMillimes: dinars(50_000) });
+    expect(graduations(dinars(150_250))).toMatchObject({ maxMillimes: dinars(200_000), pasMillimes: dinars(50_000) });
     expect(graduations(dinars(31_000))).toMatchObject({ maxMillimes: dinars(40_000), pasMillimes: dinars(10_000) });
   });
 

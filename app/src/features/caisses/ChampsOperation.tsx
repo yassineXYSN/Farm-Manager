@@ -143,7 +143,7 @@ export function ChampsOperation({
         onChangeText={changerDesignation}
         onPick={choisirDesignation}
         options={designations.map((d) => d.designation)}
-        placeholder={valeurs.type === 'depense' ? 'Ex. : mazout tracteur, ouvriers…' : "Ex. : versement d'Amine"}
+        placeholder={valeurs.type === 'depense' ? 'Ex. : mazout tracteur, ouvriers…' : "Ex. : versement d'Anis"}
         onNext={apresDesignation}
       />
 

@@ -146,13 +146,13 @@ describe('+ Vente', () => {
     await ouvrirVente();
     await fireEvent.changeText(await screen.findByLabelText('Montant de la vente'), '1700');
     await fireEvent.press(screen.getByText('À crédit'));
-    await fireEvent.changeText(screen.getByLabelText('Client'), 'Kefi');
+    await fireEvent.changeText(screen.getByLabelText('Client'), 'Karim');
     await fireEvent.changeText(screen.getByLabelText("Payé aujourd'hui"), '500');
     await fireEvent.press(screen.getByText('Enregistrer'));
 
     await waitFor(() => expect(sortie).toHaveBeenCalled());
-    expect(await listVentes(mockDb, site)).toMatchObject([{ montantMillimes: 1_700_000, montantCreditMillimes: 1_200_000, clientNom: 'Kefi' }]);
-    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Kefi doit 1'), ToastAndroid.LONG);
+    expect(await listVentes(mockDb, site)).toMatchObject([{ montantMillimes: 1_700_000, montantCreditMillimes: 1_200_000, clientNom: 'Karim' }]);
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Karim doit 1'), ToastAndroid.LONG);
   });
 });
 
