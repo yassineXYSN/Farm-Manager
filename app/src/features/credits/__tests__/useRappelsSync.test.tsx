@@ -31,9 +31,9 @@ function wrapper({ children }: { children: ReactNode }) {
 /** The day `days` days from today, on the test machine's clock. */
 const inDays = (days: number) => todayIso(localDateTime(todayIso(), 12, 0, days));
 
-const kefi = (dateEcheance: string | null): StandaloneCreditInput => ({
+const karim = (dateEcheance: string | null): StandaloneCreditInput => ({
   type: 'client',
-  nom: 'Test Kefi',
+  nom: 'Test Karim',
   montantMillimes: 1_700_000,
   motif: 'avance',
   date: todayIso(),
@@ -62,7 +62,7 @@ afterEach(() => {
 
 it('schedules the reminder of an open credit, and drops it once the credit is paid', async () => {
   const due = inDays(10);
-  const id = await createStandaloneCredit(mockDb, kefi(due));
+  const id = await createStandaloneCredit(mockDb, karim(due));
   const { result } = await renderSync();
 
   await waitFor(() =>
@@ -76,7 +76,7 @@ it('schedules the reminder of an open credit, and drops it once the credit is pa
 
 it('moves the reminders when the settings change', async () => {
   const due = inDays(10);
-  await createStandaloneCredit(mockDb, kefi(due));
+  await createStandaloneCredit(mockDb, karim(due));
   const { result } = await renderSync();
   await waitFor(() => expect(mockSync).toHaveBeenCalled());
 
@@ -90,7 +90,7 @@ it('moves the reminders when the settings change', async () => {
 it('asks for permission once there is something to remind of, then schedules', async () => {
   mockRead.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
   mockRequest.mockResolvedValue({ status: 'granted', canAskAgain: true });
-  await createStandaloneCredit(mockDb, kefi(inDays(10)));
+  await createStandaloneCredit(mockDb, karim(inDays(10)));
 
   await renderSync();
 
@@ -101,7 +101,7 @@ it('asks for permission once there is something to remind of, then schedules', a
 it('asks on Android 13+, which reports notifications off, not undetermined, before the first question', async () => {
   mockRead.mockResolvedValue({ status: 'denied', canAskAgain: true });
   mockRequest.mockResolvedValue({ status: 'granted', canAskAgain: true });
-  await createStandaloneCredit(mockDb, kefi(inDays(10)));
+  await createStandaloneCredit(mockDb, karim(inDays(10)));
 
   await renderSync();
 
@@ -112,7 +112,7 @@ it('asks on Android 13+, which reports notifications off, not undetermined, befo
 it('asks only once while the app is open, even if he says no', async () => {
   mockRead.mockResolvedValue({ status: 'denied', canAskAgain: true });
   mockRequest.mockResolvedValue({ status: 'denied', canAskAgain: true });
-  const id = await createStandaloneCredit(mockDb, kefi(inDays(10)));
+  const id = await createStandaloneCredit(mockDb, karim(inDays(10)));
   const { result } = await renderSync();
   await waitFor(() => expect(mockRequest).toHaveBeenCalledTimes(1));
 
@@ -124,7 +124,7 @@ it('asks only once while the app is open, even if he says no', async () => {
 
 it('does not ask while there is nothing to remind of', async () => {
   mockRead.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
-  await createStandaloneCredit(mockDb, kefi(null));
+  await createStandaloneCredit(mockDb, karim(null));
 
   await renderSync();
 
@@ -135,7 +135,7 @@ it('does not ask while there is nothing to remind of', async () => {
 
 it('schedules nothing, and does not insist, when notifications are blocked', async () => {
   mockRead.mockResolvedValue({ status: 'denied', canAskAgain: false });
-  await createStandaloneCredit(mockDb, kefi(inDays(10)));
+  await createStandaloneCredit(mockDb, karim(inDays(10)));
 
   await renderSync();
 

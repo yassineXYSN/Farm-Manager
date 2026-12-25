@@ -333,11 +333,11 @@ describe('toTransactionInput', () => {
     expect(toTransactionInput({ ...base, montant })).toEqual({ ok: false, errors: { montant: message } });
   });
   it('puts an entrée in entreeMillimes and keeps its apporteur', () => {
-    const r = toTransactionInput({ ...base, type: 'entree', montant: '100', apporteur: ' Amine ' });
-    expect(r).toEqual({ ok: true, input: expect.objectContaining({ entreeMillimes: 100_000, depenseMillimes: 0, apporteur: 'Amine' }) });
+    const r = toTransactionInput({ ...base, type: 'entree', montant: '100', apporteur: ' Anis ' });
+    expect(r).toEqual({ ok: true, input: expect.objectContaining({ entreeMillimes: 100_000, depenseMillimes: 0, apporteur: 'Anis' }) });
   });
   it('drops the apporteur of a dépense', () => {
-    const r = toTransactionInput({ ...base, montant: '100', apporteur: 'Amine' });
+    const r = toTransactionInput({ ...base, montant: '100', apporteur: 'Anis' });
     expect(r.ok && r.input.apporteur).toBeNull();
   });
   it('passes date, désignation, rubrique, note and photo through', () => {
@@ -693,7 +693,7 @@ Behavior:
 - [ ] **Step 2: Walkthrough** — each with a screenshot checked:
   1. Caisses tab empty state (if empty) → create "Test Phase 2" → lands on its detail, solde 0,000 DT.
   2. Add dépense 1500 (rubrique Mazout, today) → solde −1 500,000.
-  3. "Enregistrer et ajouter une autre": entrée 2000,5 with apporteur "Amine" (yesterday) → list newest first, each row's solde correct.
+  3. "Enregistrer et ajouter une autre": entrée 2000,5 with apporteur "Anis" (yesterday) → list newest first, each row's solde correct.
   4. Back-dated dépense (date picker, a month ago) → placed at its date, later soldes shifted.
   5. Edit the first dépense to 1000 → every later solde recalculated; header solde updated; Caisses tab card updated.
   6. Delete one entry → soldes recalculated.

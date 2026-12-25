@@ -43,7 +43,7 @@ async function renderAccueil() {
 /**
  * « Caisse » (globale): entrée 10 000 (01/10) → solde 10 000. « Céréales »: dépenses 1 000 (03/10),
  * 300 (05/09) → dépensé 1 300. Total caisses 8 700; dépenses d'octobre 1 000, septembre 300.
- * Kefi owes 500 − 100 = 400, due 01/10 (14 days late); Chokri 1 200 on a sale, due 20/10 (5 days).
+ * Karim owes 500 − 100 = 400, due 01/10 (14 days late); Chedly 1 200 on a sale, due 20/10 (5 days).
  * Achat Engrais 1 000 from Coop, due 12/10 (3 days late). Engrais stock −20 kg. Ali: one day today, 30 owed.
  */
 async function remplir() {
@@ -53,16 +53,16 @@ async function remplir() {
   await createTransaction(mockDb, cereales, { date: '2026-10-03', designation: 'Mazout', depenseMillimes: 1_000 * DT });
   await createTransaction(mockDb, cereales, { date: '2026-09-05', designation: 'Semences', depenseMillimes: 300 * DT });
   const site = await createSite(mockDb, 'Mehrine');
-  await createVente(mockDb, site, { date: '2026-10-13', montantMillimes: 1_200 * DT, montantCreditMillimes: 1_200 * DT, clientNom: 'Chokri', dateEcheance: '2026-10-20' });
-  const kefi = await createStandaloneCredit(mockDb, {
+  await createVente(mockDb, site, { date: '2026-10-13', montantMillimes: 1_200 * DT, montantCreditMillimes: 1_200 * DT, clientNom: 'Chedly', dateEcheance: '2026-10-20' });
+  const karim = await createStandaloneCredit(mockDb, {
     type: 'client',
-    nom: 'Kefi',
+    nom: 'Karim',
     montantMillimes: 500 * DT,
     motif: 'avance',
     date: '2026-09-01',
     dateEcheance: '2026-10-01',
   });
-  await recordPaiement(mockDb, kefi, { date: '2026-10-15', montantMillimes: 100 * DT });
+  await recordPaiement(mockDb, karim, { date: '2026-10-15', montantMillimes: 100 * DT });
   await createApprovisionnement(mockDb, {
     source: 'externe',
     date: '2026-10-11',
@@ -76,7 +76,7 @@ async function remplir() {
   await createMouvement(mockDb, { produitId: engrais, siteId: hangar, date: '2026-10-05', sens: 'sortie', quantiteMilli: 20_000 });
   const ali = await createEmploye(mockDb, { nom: 'Ali', salaireJourMillimes: 30 * DT });
   await setPointage(mockDb, ali, '2026-10-15', 2);
-  return { caisse, cereales, site, kefi, engrais };
+  return { caisse, cereales, site, karim, engrais };
 }
 
 beforeEach(async () => {
@@ -142,7 +142,7 @@ describe('a farm with data', () => {
     expect(screen.getByText('Stock négatif : une entrée manque ?')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('On nous doit · en retard de 14 jours'));
-    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('CreditDetail', { creditId: ids.kefi });
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('CreditDetail', { creditId: ids.karim });
     await fireEvent.press(screen.getByText('Stock négatif : une entrée manque ?'));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('ProduitDetail', { produitId: ids.engrais });
     await fireEvent.press(screen.getByText('Aucune sauvegarde'));
@@ -165,7 +165,7 @@ describe('a farm with data', () => {
     const totaux = await getTotauxCredits(mockDb, '2026-10-15');
     expect(totaux).toMatchObject({ creancesMillimes: 1_600 * DT, dettesMillimes: 1_000 * DT });
     expect(screen.getByText(formatDinars(1_600 * DT))).toBeTruthy();
-    expect(screen.getByText(`Chokri ${formatDinars(1_200 * DT)} · Kefi ${formatDinars(400 * DT)}`)).toBeTruthy();
+    expect(screen.getByText(`Chedly ${formatDinars(1_200 * DT)} · Karim ${formatDinars(400 * DT)}`)).toBeTruthy();
     expect(screen.getByText(`Coop ${formatDinars(1_000 * DT)}`)).toBeTruthy();
     expect(screen.getAllByText('1 en retard')).toHaveLength(2);
     expect(screen.getByText(`Encaissé ${formatDinars(0)} · 1 site`)).toBeTruthy();
@@ -193,15 +193,15 @@ describe('a farm with data', () => {
     await renderAccueil();
     await screen.findByText('Dernières opérations');
 
-    expect(screen.getByText('Reçu de Kefi')).toBeTruthy();
+    expect(screen.getByText('Reçu de Karim')).toBeTruthy();
     expect(screen.getByText("Aujourd'hui · Paiement de crédit")).toBeTruthy();
     expect(screen.getByText('Vente Mehrine')).toBeTruthy();
-    expect(screen.getByText('13/10/2026 · Chokri · à crédit')).toBeTruthy();
+    expect(screen.getByText('13/10/2026 · Chedly · à crédit')).toBeTruthy();
     expect(screen.getByText('11/10/2026 · Achat à crédit · Coop')).toBeTruthy();
     expect(screen.getByText('Mazout')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Reçu de Kefi'));
-    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('CreditDetail', { creditId: ids.kefi });
+    await fireEvent.press(screen.getByText('Reçu de Karim'));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('CreditDetail', { creditId: ids.karim });
     await fireEvent.press(screen.getByText('Vente Mehrine'));
     expect(mockNavigation.navigate).toHaveBeenLastCalledWith('SiteDetail', { siteId: ids.site });
     await fireEvent.press(screen.getByText('Mazout'));
@@ -229,8 +229,8 @@ describe('a farm with data', () => {
     await appuyer("Paiement d'un crédit, reçu ou versé");
     expect(screen.getByText('Paiement de quel crédit ?')).toBeTruthy();
     expect(screen.getByText(`Coop — ${formatDinars(1_000 * DT)}`)).toBeTruthy();
-    await fireEvent.press(screen.getByText(`Kefi — ${formatDinars(400 * DT)}`));
-    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('PaiementForm', { creditId: ids.kefi });
+    await fireEvent.press(screen.getByText(`Karim — ${formatDinars(400 * DT)}`));
+    expect(mockNavigation.navigate).toHaveBeenLastCalledWith('PaiementForm', { creditId: ids.karim });
   });
 
   it('reads its figures again each time he comes back to it', async () => {

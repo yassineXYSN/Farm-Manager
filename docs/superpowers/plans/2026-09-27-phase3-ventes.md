@@ -27,7 +27,7 @@
 1. **Credit fields typed wrong** (credit larger than the sale, "abc", empty client while "À crédit") → a French message on the right field and nothing saved. Test: Task 3 `toVenteInput` cases.
 2. **"À crédit" filled in, then switched back to "Comptant"** → saved fully paid, no `credits` row. Test: Task 3 `toVenteInput` + Task 4 hook test (no credit row created).
 3. **Editing a repaid sale down to Comptant** → refused with the French message, repayments intact (an edit never drops repayments). Test: Task 1 repository test.
-4. **Returning client typed another way** ("kefi", "KEF") → suggestion chips offer "Kefi" (accent/case-insensitive prefix), and the same client row is reused. Test: Task 2 `suggestions` tests (existing repository test covers case).
+4. **Returning client typed another way** ("karim", "KEF") → suggestion chips offer "Karim" (accent/case-insensitive prefix), and the same client row is reused. Test: Task 2 `suggestions` tests (existing repository test covers case).
 5. **Deleting one site while another exists** → only that site's ventes, credits and repayments go. Test: Task 1 repository test.
 
 ---
@@ -71,7 +71,7 @@ const count = async (table: string) =>
   (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`, []))!.n;
 
 it('refuses an edit that would drop a repaid credit, even to comptant', async () => {
-  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1700 * DT, clientNom: 'Kefi' });
+  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1700 * DT, clientNom: 'Karim' });
   const [credit] = await listCredits(db);
   await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
 
@@ -80,7 +80,7 @@ it('refuses an edit that would drop a repaid credit, even to comptant', async ()
 });
 
 it('deletes a sale together with its credit and the repayments already received', async () => {
-  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1700 * DT, clientNom: 'Kefi' });
+  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1700 * DT, clientNom: 'Karim' });
   const [credit] = await listCredits(db);
   await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 1000 * DT });
 
@@ -90,13 +90,13 @@ it('deletes a sale together with its credit and the repayments already received'
 });
 
 it('reads one sale with its credit details for editing', async () => {
-  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1200 * DT, clientNom: 'Kefi', dateEcheance: '2026-09-30', note: 'raisin' });
+  const vente = await createVente(db, mehrine, { date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1200 * DT, clientNom: 'Karim', dateEcheance: '2026-09-30', note: 'raisin' });
   const [credit] = await listCredits(db);
   await recordPaiement(db, credit.id, { date: '2026-08-27', montantMillimes: 200 * DT });
 
   expect(await getVente(db, vente)).toEqual({
     id: vente, siteId: mehrine, date: '2026-08-22', montantMillimes: 1700 * DT, montantCreditMillimes: 1200 * DT,
-    clientId: expect.any(Number), clientNom: 'Kefi', note: 'raisin', creditId: credit.id, creditStatut: 'partiel',
+    clientId: expect.any(Number), clientNom: 'Karim', note: 'raisin', creditId: credit.id, creditStatut: 'partiel',
     creditResteMillimes: 1000 * DT, creditPayeMillimes: 200 * DT, creditDateEcheance: '2026-09-30', nbRemboursements: 1,
   });
   expect(await getVente(db, 999)).toBeNull();
@@ -108,7 +108,7 @@ it('reads a cash sale with no credit details', async () => {
 });
 ```
 
-Inside `describe('site totals')` (whose `beforeEach` has Kefi repaid 1700 and Chokri owing 1000):
+Inside `describe('site totals')` (whose `beforeEach` has Karim repaid 1700 and Chedly owing 1000):
 
 ```ts
 it('lists each site with what is still owed on it', async () => {
@@ -127,7 +127,7 @@ it('counts what deleting the site would remove', async () => {
 
 it('deletes a site with its sales, their credits and repayments, and nothing of another site', async () => {
   const borjTouta = await createSite(db, 'Borj Touta');
-  await createVente(db, borjTouta, { date: '2026-08-13', montantMillimes: 2900 * DT, montantCreditMillimes: 900 * DT, clientNom: 'Kefi' });
+  await createVente(db, borjTouta, { date: '2026-08-13', montantMillimes: 2900 * DT, montantCreditMillimes: 900 * DT, clientNom: 'Karim' });
   const [borjCredit] = (await listCredits(db)).filter((c) => c.montantTotalMillimes === 900 * DT);
   await recordPaiement(db, borjCredit.id, { date: '2026-08-20', montantMillimes: 100 * DT });
 
@@ -198,16 +198,16 @@ it('uses the field’s own wording when given', () => {
 });
 
 // suggestions.test.ts
-const noms = ['Kefi', 'Chokri Belhadj', 'Kéfi Ahmed', 'Amine', 'association', 'Abouda', 'Ali', 'Anis'];
+const noms = ['Karim', 'Chedly Mabrouk', 'Kéfi Ahmed', 'Anis', 'association', 'Adel', 'Ali', 'Anis'];
 it('offers names starting like what is typed, ignoring case and accents', () => {
-  expect(suggestions(noms, 'kef')).toEqual(['Kefi', 'Kéfi Ahmed']);
+  expect(suggestions(noms, 'kef')).toEqual(['Karim', 'Kéfi Ahmed']);
 });
 it('hides the name once typed exactly', () => {
-  expect(suggestions(noms, 'kefi')).toEqual(['Kéfi Ahmed']);
+  expect(suggestions(noms, 'karim')).toEqual(['Kéfi Ahmed']);
 });
 it('offers at most five names, in the given order, when nothing is typed', () => {
-  expect(suggestions(noms, '')).toEqual(['Kefi', 'Chokri Belhadj', 'Kéfi Ahmed', 'Amine', 'association']);
-  expect(suggestions(noms, 'a', 2)).toEqual(['Amine', 'association']);
+  expect(suggestions(noms, '')).toEqual(['Karim', 'Chedly Mabrouk', 'Kéfi Ahmed', 'Anis', 'association']);
+  expect(suggestions(noms, 'a', 2)).toEqual(['Anis', 'association']);
 });
 ```
 
@@ -239,7 +239,7 @@ it('offers at most five names, in the given order, when nothing is typed', () =>
 
 ```ts
 const base = emptyVenteForm('2026-09-27');
-const credit = { ...base, montant: '5000', mode: 'credit' as const, montantCredit: '1700', clientNom: ' Kefi ' };
+const credit = { ...base, montant: '5000', mode: 'credit' as const, montantCredit: '1700', clientNom: ' Karim ' };
 
 it('saves a cash sale with nothing on credit', () => {
   expect(toVenteInput({ ...base, montant: '1500', note: ' ' })).toEqual({
@@ -248,7 +248,7 @@ it('saves a cash sale with nothing on credit', () => {
 });
 it('saves the credit part, the client and the due date', () => {
   expect(toVenteInput({ ...credit, dateEcheance: '2026-10-15', note: 'raisin' })).toEqual({
-    ok: true, input: { date: '2026-09-27', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi', dateEcheance: '2026-10-15', note: 'raisin' },
+    ok: true, input: { date: '2026-09-27', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim', dateEcheance: '2026-10-15', note: 'raisin' },
   });
 });
 it('forgets the credit fields once switched back to comptant', () => {
@@ -271,9 +271,9 @@ it('accepts a sale entirely on credit', () => {
   expect(toVenteInput({ ...credit, montantCredit: '5000' })).toMatchObject({ ok: true, input: { montantCreditMillimes: 5_000_000 } });
 });
 it('round-trips a sale being edited', () => {
-  const v: Vente = { id: 1, siteId: 1, date: '2026-08-22', montantMillimes: 4_110_000, montantCreditMillimes: 1_100_500, clientId: 2, clientNom: 'Chokri Belhadj', note: null, creditId: 3, creditStatut: 'ouvert', creditResteMillimes: 1_100_500, creditPayeMillimes: 0, creditDateEcheance: '2026-09-17', nbRemboursements: 0 };
+  const v: Vente = { id: 1, siteId: 1, date: '2026-08-22', montantMillimes: 4_110_000, montantCreditMillimes: 1_100_500, clientId: 2, clientNom: 'Chedly Mabrouk', note: null, creditId: 3, creditStatut: 'ouvert', creditResteMillimes: 1_100_500, creditPayeMillimes: 0, creditDateEcheance: '2026-09-17', nbRemboursements: 0 };
   const s = fromVente(v);
-  expect(s).toEqual({ date: '2026-08-22', montant: '4110', mode: 'credit', montantCredit: '1100,5', clientNom: 'Chokri Belhadj', dateEcheance: '2026-09-17', note: '' });
+  expect(s).toEqual({ date: '2026-08-22', montant: '4110', mode: 'credit', montantCredit: '1100,5', clientNom: 'Chedly Mabrouk', dateEcheance: '2026-09-17', note: '' });
   expect(toVenteInput(s)).toMatchObject({ ok: true, input: { montantMillimes: 4_110_000, montantCreditMillimes: 1_100_500 } });
 });
 it('reads a cash sale as comptant', () => {
@@ -342,17 +342,17 @@ it('refreshes the running totals, the site totals and the sites list after a cre
   const { result } = await renderSiteHooks(siteId);
   await waitFor(() => expect(cumuls(result.current.rows.data)).toEqual([[1_500_000, 1_500_000]]));
 
-  await act(() => result.current.save.mutateAsync({ siteId, input: { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' } }));
+  await act(() => result.current.save.mutateAsync({ siteId, input: { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' } }));
 
   await waitFor(() => expect(cumuls(result.current.rows.data)).toEqual([[5_000_000, 6_500_000], [1_500_000, 1_500_000]]));
   expect(result.current.totals.data).toEqual({ totalVentesMillimes: 6_500_000, totalEncaisseMillimes: 4_800_000, resteACreditMillimes: 1_700_000 });
   expect(result.current.sites.data?.[0]).toMatchObject({ nbVentes: 2, resteACreditMillimes: 1_700_000 });
-  expect(await listCredits(mockDb)).toEqual([expect.objectContaining({ type: 'client', sourceType: 'vente', contrepartieNom: 'Kefi', montantTotalMillimes: 1_700_000 })]);
+  expect(await listCredits(mockDb)).toEqual([expect.objectContaining({ type: 'client', sourceType: 'vente', contrepartieNom: 'Karim', montantTotalMillimes: 1_700_000 })]);
 });
 
 it('refreshes everything after an edit to comptant and after a delete', async () => {
   const siteId = await createSite(mockDb, 'Mehrine');
-  const id = await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' });
+  const id = await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 5_000_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' });
   const { result } = await renderSiteHooks(siteId);
   await waitFor(() => expect(result.current.totals.data?.resteACreditMillimes).toBe(1_700_000));
 
@@ -367,7 +367,7 @@ it('refreshes everything after an edit to comptant and after a delete', async ()
 
 it('refuses, in French, an edit that would drop repayments', async () => {
   const siteId = await createSite(mockDb, 'Mehrine');
-  const id = await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 1_700_000, montantCreditMillimes: 1_700_000, clientNom: 'Kefi' });
+  const id = await createVente(mockDb, siteId, { date: '2026-08-22', montantMillimes: 1_700_000, montantCreditMillimes: 1_700_000, clientNom: 'Karim' });
   const [credit] = await listCredits(mockDb);
   await recordPaiement(mockDb, credit.id, { date: '2026-08-27', montantMillimes: 1_000_000 });
   const { result } = await renderSiteHooks(siteId);
@@ -444,8 +444,8 @@ No native change → no rebuild: start Metro (watch mode, **not** `CI=1`), `adb 
 - [ ] **Step 1: Walkthrough**, a screenshot/dump checked at each step:
   1. Ventes tab empty state → "Nouveau site" "Test site" → detail with three zero totals.
   2. Cash sale 1500 (today) → Total ventes = Total encaissé = 1 500,000, Reste 0, row Total 1 500,000.
-  3. "À crédit": 5000 with 1700 à crédit, client "Test Kefi", due date picked, note → header 6 500 / 4 800 / 1 700; row shows "Test Kefi · dont 1 700,000 à crédit — À payer"; phone DB has the `credits` row (type client, source vente, 1 700 000, due date).
-  4. "Enregistrer et ajouter une autre" keeps date and À crédit; typing "test k" offers the "Test Kefi" chip; save → same client id reused (DB).
+  3. "À crédit": 5000 with 1700 à crédit, client "Test Karim", due date picked, note → header 6 500 / 4 800 / 1 700; row shows "Test Karim · dont 1 700,000 à crédit — À payer"; phone DB has the `credits` row (type client, source vente, 1 700 000, due date).
+  4. "Enregistrer et ajouter une autre" keeps date and À crédit; typing "test k" offers the "Test Karim" chip; save → same client id reused (DB).
   5. Back-dated cash sale → placed at its date, later running totals shifted.
   6. Errors: À crédit with empty client, credit > montant → French messages on the fields, nothing saved.
   7. Edit the credit sale to Comptant → Reste à crédit drops, its `credits` row is gone (DB).

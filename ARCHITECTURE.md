@@ -151,7 +151,7 @@ rubriques
 transactions
   id, caisse_id FK, date, designation, rubrique_id FK nullable,
   entree_millimes INTEGER default 0, depense_millimes INTEGER default 0,
-  apporteur nullable,                    -- who put the money in: "association", "Amine", "Abouda"…
+  apporteur nullable,                    -- who put the money in: "association", "Anis", "Adel"…
   note nullable, photo_uri nullable, created_at
   -- a row has an entrée or a dépense (or neither, for a memo line), never both
   -- solde is NOT stored; compute as a running sum ordered by (date, id)
@@ -202,7 +202,7 @@ credits
   date_creation, date_echeance nullable,
   statut ['ouvert' | 'partiel' | 'solde'],
   created_at
-  -- Standalone credits (R2, Phase 5): not tied to a vente/appro, e.g. "Kefi
+  -- Standalone credits (R2, Phase 5): not tied to a vente/appro, e.g. "Karim
   -- owes 1700 DT" entered directly. Schema v1 had source_type/source_id
   -- NOT NULL; migration 4 rebuilt the table (with foreign keys off, see R2).
   -- A standalone credit's person is a client or a fournisseur row, found or
@@ -458,13 +458,17 @@ All three actions are in Paramètres, whose first card is the backup.
 
 ## Reference workbooks (inspected in Phase 0)
 
+The workbooks hold the farm's real accounts, so they are kept on the
+computer in `reference/` and are not in the repository. Names below are
+invented.
+
 Reproduce with `python scripts/inspect_reference.py`. What the two files in
 `reference/` actually contain:
 
 ### `caisse 2025 - 2026.xlsx`
 
 - Sheets `céréales`, `Vignes`, `SGR`, `Caisse`, plus an empty `Feuil1`.
-  Each has a title ("CAISSE PROJET CEREALES ABOUDA & AMINE DEPENSES ET
+  Each has a title ("CAISSE PROJET CEREALES ADEL & ANIS DEPENSES ET
   RECETTES"), a season line ("SAISON 2025-2026 du 15-09-2025") and the
   header `Date | Désignation | Rubrique | Entrée | Dépenses | Solde` (row 7;
   `SGR` is on row 11, shifted to columns D–J).
@@ -474,24 +478,20 @@ Reproduce with `python scripts/inspect_reference.py`. What the two files in
 - About half the rows have an **empty Date**, meaning "same day as the row
   above". Anything importing these sheets must carry the date forward.
 - `céréales` (192 rows), `Vignes` (409) and `SGR` (64) contain **only
-  dépenses — not a single entrée**. Their solde just goes negative
-  (−162 886, −336 184.5 and −103 752 DT).
-- `Caisse` (titled "Alimentation caisse") contains **only entrées**: 47 rows,
-  602 842 DT, rubrique always "alimentation caisse". An unlabeled column E
-  says **who put the money in** (`association`, `Amine`, `Abouda`); column I
-  holds a free-text origin ("espece", "Ben Jdidia", "chèque sscc", "virement…").
+  dépenses — not a single entrée**. Their solde just goes negative.
+- `Caisse` (titled "Alimentation caisse") contains **only entrées**: 47 rows, rubrique always "alimentation caisse". An unlabeled column E
+  says **who put the money in** (`association`, `Anis`, `Adel`); column I
+  holds a free-text origin ("espece", "Ben Salem", "chèque abcd", "virement…").
 - The `Caisse` footer reconciles everything: total alimentation − (dépenses
-  céréales + dépenses vignes) = "reste", + solde SGR = "TOTAL CAISSES"
-  (19.5 DT). It also splits results between the two partners ("Part de
-  Amine", "Part de Abouda", "Bénéfice" ÷ 2, "Avances").
+  céréales + dépenses vignes) = "reste", + solde SGR = "TOTAL CAISSES". It also splits results between the two partners ("Part de
+  Anis", "Part de Adel", "Bénéfice" ÷ 2, "Avances").
 - Each project sheet ends with a "Répartition des dépenses" table: SUMIFS
   over a *different*, tidier category list (Matériels, Gasoil, Main d'œuvre,
   Location Engins, Réparation, Achats Divers, Dépenses extra, Engrais,
   Entretien, Pièces de rechange, STEG, construction, Transport, Semences,
   pesticides, loyer, frais Moisson, Zaket; `Vignes` adds Eau d'irrigation,
   plantes, palissage, plantation, sondage, station). The rows use other
-  spellings, so these SUMIFS mostly return 0 — in `céréales` only 3 495 of
-  162 886 DT gets categorized. **The per-rubrique breakdown he wanted is
+  spellings, so these SUMIFS mostly return 0 — in `céréales` only a small part of the total gets categorized. **The per-rubrique breakdown he wanted is
   broken in Excel today**; a rubrique picker in the app fixes it.
 - Rubriques actually typed in the rows (raw spellings, trailing spaces and
   typos included): `céréales` — Manœuvre 45, reparation et entretien 30,
@@ -509,22 +509,22 @@ Reproduce with `python scripts/inspect_reference.py`. What the two files in
   Credit | Total en dinars | Total credits en dinars | Persone` (row 2).
   "Total en dinars" is the running sum of "vente du jour". "Total credits
   en dinars" is never filled in; "Persone" once.
-- **The Credit column is free text**: "kefi :1700 d", "chokri belhadj
-  :1100", "remboursement kefi 1700", "après paiement ouvriers", once a bare
+- **The Credit column is free text**: "karim :1700 d", "chedly mabrouk
+  :1100", "remboursement karim 1700", "après paiement ouvriers", once a bare
   number (240). Name, amount, repayments and unrelated notes all share it —
   this is the credit-tracking pain point in the flesh.
-- A day with only "kefi :1700 d" and no vente du jour, and repayment rows
-  ("remboursement kefi 6300") whose amount **is** in vente du jour, show that
+- A day with only "karim :1700 d" and no vente du jour, and repayment rows
+  ("remboursement karim 6300") whose amount **is** in vente du jour, show that
   **"vente du jour" = cash received that day, repayments included.**
 - `Borj Touta` has stray keystrokes far to the right (N1=3, AM1="4r(＾▽＾)",
   AN1=36204540…). Only columns B–G are meaningful.
 - A third sheet, **`Depense recette`**, is not covered by this document:
-  "MONTANT DU RECETTE" = total of both sites (359 495 DT), then a
-  DATE / DESIGANTION / MONTANT list of where the grape money went — Amine,
-  Abouda, zakat, "alientation caisse", "caisse 2027 (Ben Jdidia)" — and
-  "RESTE EN CAISSE" = recette − that list (7 985 DT). The "alientation
+  "MONTANT DU RECETTE" = total of both sites, then a
+  DATE / DESIGANTION / MONTANT list of where the grape money went — Anis,
+  Adel, zakat, "alientation caisse", "caisse 2027 (Ben Salem)" — and
+  "RESTE EN CAISSE" = recette − that list. The "alientation
   caisse" amounts reappear as entrées in the `Caisse` sheet on the same
-  dates (03/09 10 830, 05/09 3 800, 08/09 5 930): money moving between
+  dates: money moving between
   ledgers is entered twice, once in each workbook.
 
 ## Resolved decisions
@@ -536,7 +536,7 @@ Confirmed by the son on 2026-09-27 (they were raised at the end of Phase 1).
   "comptant" just means 0 owed.
 - **R2. Standalone credits: yes. Legacy import: no** (the import part
   reversed by R19, 2026-09-29). A credit not tied to an
-  in-app vente/approvisionnement (a verbal or off-app debt such as "Kefi
+  in-app vente/approvisionnement (a verbal or off-app debt such as "Karim
   owes 1700 DT") is a general feature, built in Phase 5 with the Crédits
   screens. The farmer restarts his bookkeeping fresh each season, so there
   is no 2025-2026 debt, balance or history to import: the Phase 8 legacy
@@ -687,8 +687,7 @@ with the son like the rest of the Phase 8 design:
   old spelling (`trouverRubrique`): his file needs no new one. An operation
   already in the target caisse (same day, désignation and amounts, counted
   as a multiset) is not written again, so a second import adds only what
-  is new. On his file: 161 / 374 / 63 / 47 operations, soldes −162 886,
-  −336 184,500, −103 752 and 602 842 DT, as Excel shows. The ventes workbook
+  is new. On his file: 161 / 374 / 63 / 47 operations, with the soldes Excel shows. The ventes workbook
   is not imported.
 - **R20. A purchase de notre société can be paid from a caisse** (2026-09-29,
   the son; *withdrawn by R27*, 2026-10-30: achats no longer touch a caisse).
@@ -846,14 +845,13 @@ with the son like the rest of the Phase 8 design:
   reste → CAISSE (à part) → TOTAL CAISSES → "Part de …" per partner
   (Dépenses = what he put in, Bénéfice = bénéfices ÷ number of partners, Total)
   → Solde recette après remboursement → Dépenses → Bénéfices. Checked against
-  his figures: 137 950 − 64 644 = reste 73 306; − SGR 7 204 = 66 102; each
-  partner 36 653. The Excel export of the global caisse writes the same blocks
+  his figures. The Excel export of the global caisse writes the same blocks
   under its table (sums and differences as formulas, caisse totals as numbers
   because his went to other sheets). *Assumptions to confirm:* the partners
   are named once in the Bilan screen (`parametres.associes`) and an apporteur
-  is matched to one by first name ("amine" = "Amine Chtourou"); the split is
+  is matched to one by first name ("anis" = "Anis Trabelsi"); the split is
   equal; his "Avances" column is written but empty (not yet an input); his
-  Abouda line, which Excel computes as dépenses − Amine − association rather
+  Adel line, which Excel computes as dépenses − Anis − association rather
   than reading it, is read from the entrées like the others.
 - **R30. Exports are PDF by default, Excel on request** (2026-11-02, the son:
   files sent from a caisse export "a lot of people can't open"). An .xlsx
@@ -947,13 +945,13 @@ with the farmer and update this list.
    through one "Alimentation caisse" sheet and goes out through per-project
    sheets, so every project caisse has a negative solde. *Built as:* the same
    shape — separate caisses, negative soldes allowed — plus a consolidated
-   "Total caisses" (sum of every solde, the footer's 19.5 DT) on the Accueil
+   "Total caisses" (sum of every solde, the footer's total) on the Accueil
    dashboard. *Built in Phase 7:* under the caisses' soldes on the Accueil,
    captioned "Somme des soldes de toutes les caisses"; not yet shown to him.
    *Ask:* is that consolidated figure the one he actually watches?
 2. ⏳ **Who funded an entrée ("apporteur") and the partner split.** The
-   `Caisse` sheet records who put the money in (association / Amine /
-   Abouda) in an unlabeled column, and the footer totals it per person.
+   `Caisse` sheet records who put the money in (association / Anis /
+   Adel) in an unlabeled column, and the footer totals it per person.
    *Built as:* an optional free-text `apporteur` column on `transactions`
    (Phase 1). The partner profit split ("Part de chacun", "Bénéfice" ÷ 2)
    is built since 2026-10-29 (R29); "Avances" is not an input yet.

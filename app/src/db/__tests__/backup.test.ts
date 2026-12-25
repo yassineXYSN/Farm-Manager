@@ -93,8 +93,8 @@ async function fermeComplete() {
     date: '2026-01-21',
     designation: 'Réparation « puits »\nligne 2 — 🚜',
     entreeMillimes: 1_000,
-    apporteur: 'Amine',
-    note: 'chèque "sscc"',
+    apporteur: 'Anis',
+    note: 'chèque "abcd"',
     photoUri: 'file:///data/user/0/com.gestionferme.app/files/photos/1.jpg',
   });
   await createApprovisionnement(db, {
@@ -489,13 +489,13 @@ describe('restore (verifierSauvegarde + remplacerDonnees)', () => {
     const ancienne = await nouvelleBaseVersion(2);
     await ancienne.execAsync(`
       INSERT INTO sites_vente (id, nom, created_at) VALUES (1, 'Mehrine', '2026-09-27');
-      INSERT INTO clients (id, nom, created_at) VALUES (1, 'Kefi', '2026-09-27');
+      INSERT INTO clients (id, nom, created_at) VALUES (1, 'Karim', '2026-09-27');
       INSERT INTO clients (id, nom, created_at) VALUES (2, 'Oublié', '2026-09-27');
       INSERT INTO ventes (id, site_id, date, montant_millimes, client_id, montant_credit_millimes, created_at)
         VALUES (1, 1, '2026-08-22', 1700000, 1, 1700000, '2026-09-27');
       INSERT INTO credits (id, type, contrepartie_nom, client_id, source_type, source_id,
                            montant_total_millimes, montant_paye_millimes, date_creation, statut, created_at)
-        VALUES (1, 'client', 'Kefi', 1, 'vente', 1, 1700000, 700000, '2026-08-22', 'partiel', '2026-09-27');
+        VALUES (1, 'client', 'Karim', 1, 'vente', 1, 1700000, 700000, '2026-08-22', 'partiel', '2026-09-27');
       INSERT INTO paiements_credit (id, credit_id, date, montant_millimes, created_at)
         VALUES (1, 1, '2026-08-27', 700000, '2026-09-27');
     `);
@@ -510,7 +510,7 @@ describe('restore (verifierSauvegarde + remplacerDonnees)', () => {
     const credit = await cible.getFirstAsync<Record<string, unknown>>('SELECT * FROM credits', []);
     expect(credit).toMatchObject({ id: 1, motif: null, montant_paye_millimes: 700_000, statut: 'partiel' });
     expect(await cible.getAllAsync('SELECT * FROM parametres', [])).toEqual([]);
-    expect(await cible.getAllAsync('SELECT nom FROM clients', [])).toEqual([{ nom: 'Kefi' }]);
+    expect(await cible.getAllAsync('SELECT nom FROM clients', [])).toEqual([{ nom: 'Karim' }]);
     expect(await cible.getAllAsync('SELECT * FROM paiements_credit', [])).toHaveLength(1);
     expect(await cible.getFirstAsync('PRAGMA user_version', [])).toEqual({ user_version: MIGRATIONS.length });
   });

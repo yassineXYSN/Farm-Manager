@@ -92,7 +92,7 @@ describe('employés', () => {
   it('lists the day for every active employee, and a full day for those not recorded yet', async () => {
     const ali = await createEmploye(db, { nom: 'Ali', salaireJourMillimes: 30 * DT });
     const bechir = await createEmploye(db, { nom: 'Béchir', salaireJourMillimes: 40 * DT });
-    await createEmploye(db, { nom: 'Chokri', salaireJourMillimes: 30 * DT, actif: false });
+    await createEmploye(db, { nom: 'Chedly', salaireJourMillimes: 30 * DT, actif: false });
     await setPointage(db, ali, '2026-10-05', 1);
 
     expect(await pointerTous(db, '2026-10-05')).toBe(1);
@@ -105,16 +105,16 @@ describe('employés', () => {
   });
 
   it('keeps a past day of an employee who has left, lists active employees first, and refuses a name twice', async () => {
-    const chokri = await createEmploye(db, { nom: 'Chokri', salaireJourMillimes: 30 * DT });
+    const chedly = await createEmploye(db, { nom: 'Chedly', salaireJourMillimes: 30 * DT });
     await createEmploye(db, { nom: 'Ali', salaireJourMillimes: 30 * DT });
-    await setPointage(db, chokri, '2026-10-05', 2);
-    await updateEmploye(db, chokri, { nom: 'Chokri', salaireJourMillimes: 30 * DT, actif: false });
+    await setPointage(db, chedly, '2026-10-05', 2);
+    await updateEmploye(db, chedly, { nom: 'Chedly', salaireJourMillimes: 30 * DT, actif: false });
 
     expect((await listEmployes(db)).map((e) => [e.nom, e.actif])).toEqual([
       ['Ali', true],
-      ['Chokri', false],
+      ['Chedly', false],
     ]);
-    expect((await listPointagesDuJour(db, '2026-10-05')).map((p) => p.nom)).toEqual(['Ali', 'Chokri']);
+    expect((await listPointagesDuJour(db, '2026-10-05')).map((p) => p.nom)).toEqual(['Ali', 'Chedly']);
     expect((await listPointagesDuJour(db, '2026-10-06')).map((p) => p.nom)).toEqual(['Ali']);
     await expect(createEmploye(db, { nom: ' ali ', salaireJourMillimes: 0 })).rejects.toThrow('existe déjà');
   });

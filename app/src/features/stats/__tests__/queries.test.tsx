@@ -109,7 +109,7 @@ it('refreshes the ventes statistics, the debtors and Créances after a sale on c
   await act(() =>
     result.current.saveVente.mutateAsync({
       siteId: ids.l0,
-      input: { date: '2026-09-27', montantMillimes: 2_000 * DT, montantCreditMillimes: 2_000 * DT, clientNom: 'Chokri' },
+      input: { date: '2026-09-27', montantMillimes: 2_000 * DT, montantCreditMillimes: 2_000 * DT, clientNom: 'Chedly' },
     }),
   );
 
@@ -121,8 +121,8 @@ it('refreshes the ventes statistics, the debtors and Créances after a sale on c
   });
   expect(result.current.mois.data).toEqual([{ mois: '2026-09', montantMillimes: 2_000 * DT }]);
   expect(result.current.debiteurs.data?.lignes.map((l) => [l.nom, l.totalMillimes / DT])).toEqual([
-    ['Kefi', 4_500],
-    ['Chokri', 3_100],
+    ['Karim', 4_500],
+    ['Chedly', 3_100],
   ]);
 
   const credit = (await listCredits(mockDb, { type: 'client' })).find((c) => c.origine === 'L0');
@@ -130,7 +130,7 @@ it('refreshes the ventes statistics, the debtors and Créances after a sale on c
 
   await waitFor(() => expect(result.current.totaux.data?.creancesMillimes).toBe(7_100 * DT));
   expect(result.current.ventes.data?.total.totalEncaisseMillimes).toBe(5_710 * DT);
-  expect(result.current.debiteurs.data?.lignes[1]).toMatchObject({ nom: 'Chokri', totalMillimes: 2_600 * DT });
+  expect(result.current.debiteurs.data?.lignes[1]).toMatchObject({ nom: 'Chedly', totalMillimes: 2_600 * DT });
 });
 
 it('drops a deleted site from the ventes statistics', async () => {

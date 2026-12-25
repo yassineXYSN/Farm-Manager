@@ -56,7 +56,7 @@ describe('graphiqueMois', () => {
 
   it('makes the axis wide enough for its longest label', () => {
     const petit = graphiqueMois(['2026-01'], [{ nom: 'x', couleur: vert, valeursMillimes: [3 * DT] }])!;
-    const grand = graphiqueMois(['2026-01'], [{ nom: 'x', couleur: vert, valeursMillimes: [162_886 * DT] }])!;
+    const grand = graphiqueMois(['2026-01'], [{ nom: 'x', couleur: vert, valeursMillimes: [150_250 * DT] }])!;
 
     expect(grand.graduations.libelles.at(-1)).toBe('200 000');
     expect(grand.largeurAxe).toBeGreaterThan(petit.largeurAxe);

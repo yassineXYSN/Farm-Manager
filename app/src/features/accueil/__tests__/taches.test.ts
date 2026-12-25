@@ -11,9 +11,9 @@ describe('taches', () => {
     const liste = taches({
       today,
       credits: [
-        makeCredit({ id: 1, contrepartieNom: 'Kefi', dateEcheance: '2026-10-12' }),
+        makeCredit({ id: 1, contrepartieNom: 'Karim', dateEcheance: '2026-10-12' }),
         makeCredit({ id: 2, contrepartieNom: 'Coop', type: 'fournisseur', dateEcheance: '2026-10-01', resteMillimes: 1_000_000 }),
-        makeCredit({ id: 3, contrepartieNom: 'Chokri', dateEcheance: '2026-10-22' }),
+        makeCredit({ id: 3, contrepartieNom: 'Chedly', dateEcheance: '2026-10-22' }),
         makeCredit({ id: 4, contrepartieNom: 'Salah', dateEcheance: '2026-10-15' }),
         makeCredit({ id: 5, contrepartieNom: 'Loin', dateEcheance: '2026-10-23' }),
         makeCredit({ id: 6, contrepartieNom: 'Sans date', dateEcheance: null }),
@@ -23,9 +23,9 @@ describe('taches', () => {
     });
     expect(resume(liste)).toEqual([
       ['Coop', 'Nous devons · en retard de 14 jours', 'danger'],
-      ['Kefi', 'On nous doit · en retard de 3 jours', 'danger'],
+      ['Karim', 'On nous doit · en retard de 3 jours', 'danger'],
       ['Salah', "On nous doit · échéance aujourd'hui", 'warning'],
-      ['Chokri', 'On nous doit · échéance dans 7 jours', 'warning'],
+      ['Chedly', 'On nous doit · échéance dans 7 jours', 'warning'],
       ['Engrais', 'Stock négatif : une entrée manque ?', 'warning'],
     ]);
     expect(liste[0].valeur?.texte).toBe(formatDinars(1_000_000));

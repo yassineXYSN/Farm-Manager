@@ -29,57 +29,57 @@ describe('bilan de la caisse globale', () => {
     const cereales = await createCaisse(db, { nom: 'Céréales' });
     const vignes = await createCaisse(db, { nom: 'Vignes' });
     const sgr = await createCaisse(db, { nom: 'SGR', aPart: true });
-    await apport(globale, 'association ', 85_520);
-    await apport(globale, 'Association', 52_430);
-    await depense(cereales, 33_474);
-    await depense(vignes, 31_170);
-    await depense(sgr, 7_204);
-    await setAssocies(db, ['Amine Chtourou', 'Abouda Chtourou']);
+    await apport(globale, 'association ', 70_000);
+    await apport(globale, 'Association', 50_000);
+    await depense(cereales, 30_000);
+    await depense(vignes, 20_000);
+    await depense(sgr, 6_000);
+    await setAssocies(db, ['Anis Trabelsi', 'Adel Trabelsi']);
 
     const bilan = await getBilanGlobal(db);
     expect(bilan).toMatchObject({
       caisseNom: 'Alimentation caisse',
-      alimentation: [{ nom: expect.stringMatching(/^association$/i), millimes: dt(137_950) }],
-      totalAlimentationMillimes: dt(137_950),
-      totalDepensesMillimes: dt(64_644),
-      resteMillimes: dt(73_306),
-      caissesAPart: [{ nom: 'SGR', millimes: dt(7_204) }],
-      totalCaissesMillimes: dt(66_102),
-      recetteApresRemboursementMillimes: dt(137_950),
-      beneficesMillimes: dt(73_306),
+      alimentation: [{ nom: expect.stringMatching(/^association$/i), millimes: dt(120_000) }],
+      totalAlimentationMillimes: dt(120_000),
+      totalDepensesMillimes: dt(50_000),
+      resteMillimes: dt(70_000),
+      caissesAPart: [{ nom: 'SGR', millimes: dt(6_000) }],
+      totalCaissesMillimes: dt(64_000),
+      recetteApresRemboursementMillimes: dt(120_000),
+      beneficesMillimes: dt(70_000),
     });
-    expect(bilan?.depenses.map((l) => [l.nom, l.millimes])).toEqual([['Céréales', dt(33_474)], ['Vignes', dt(31_170)]]);
+    expect(bilan?.depenses.map((l) => [l.nom, l.millimes])).toEqual([['Céréales', dt(30_000)], ['Vignes', dt(20_000)]]);
     expect(bilan?.associes).toEqual([
-      { nom: 'Amine Chtourou', apportMillimes: 0, beneficeMillimes: dt(36_653), totalMillimes: dt(36_653) },
-      { nom: 'Abouda Chtourou', apportMillimes: 0, beneficeMillimes: dt(36_653), totalMillimes: dt(36_653) },
+      { nom: 'Anis Trabelsi', apportMillimes: 0, beneficeMillimes: dt(35_000), totalMillimes: dt(35_000) },
+      { nom: 'Adel Trabelsi', apportMillimes: 0, beneficeMillimes: dt(35_000), totalMillimes: dt(35_000) },
     ]);
   });
 
   it('takes what a partner put in out of the recette, and the parts always add up', async () => {
     const globale = await createCaisse(db, { nom: 'Alimentation caisse', globale: true });
     const vignes = await createCaisse(db, { nom: 'Vignes' });
-    await apport(globale, 'Amine', 10_000);
+    await apport(globale, 'Anis', 10_000);
     await apport(globale, 'association', 5_001);
     await depense(vignes, 1_000);
-    await setAssocies(db, ['Amine Chtourou', 'Abouda Chtourou']);
+    await setAssocies(db, ['Anis Trabelsi', 'Adel Trabelsi']);
 
     const bilan = await getBilanGlobal(db);
     expect(bilan?.recetteApresRemboursementMillimes).toBe(dt(5_001));
     expect(bilan?.beneficesMillimes).toBe(dt(4_001));
-    const [amine, abouda] = bilan?.associes ?? [];
-    expect(amine.apportMillimes).toBe(dt(10_000));
-    expect(amine.beneficeMillimes + abouda.beneficeMillimes).toBe(dt(4_001));
-    expect(amine.totalMillimes).toBe(dt(10_000) + amine.beneficeMillimes);
+    const [anis, adel] = bilan?.associes ?? [];
+    expect(anis.apportMillimes).toBe(dt(10_000));
+    expect(anis.beneficeMillimes + adel.beneficeMillimes).toBe(dt(4_001));
+    expect(anis.totalMillimes).toBe(dt(10_000) + anis.beneficeMillimes);
   });
 
   it('counts an entrée with no apporteur under its désignation, as his SUMIFS did', async () => {
     const globale = await createCaisse(db, { nom: 'Alimentation caisse', globale: true });
     await createTransaction(db, globale, { date: '2026-10-01', designation: 'association ', entreeMillimes: dt(7_210) });
     await createTransaction(db, globale, { date: '2026-10-02', designation: 'Association', entreeMillimes: dt(2_800), apporteur: '' });
-    await createTransaction(db, globale, { date: '2026-10-03', designation: 'alimentation', entreeMillimes: dt(500), apporteur: 'Amine' });
+    await createTransaction(db, globale, { date: '2026-10-03', designation: 'alimentation', entreeMillimes: dt(500), apporteur: 'Anis' });
 
     const bilan = await getBilanGlobal(db);
-    expect(bilan?.alimentation.map((l) => [l.nom.toLowerCase(), l.millimes])).toEqual([['association', dt(10_010)], ['amine', dt(500)]]);
+    expect(bilan?.alimentation.map((l) => [l.nom.toLowerCase(), l.millimes])).toEqual([['association', dt(10_010)], ['anis', dt(500)]]);
   });
 
   it('allows several global caisses, but never a global caisse à part', async () => {

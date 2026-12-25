@@ -28,7 +28,7 @@ const sauvegarde: Sauvegarde = {
     caisses: [{ id: 1, nom: 'Céréales', description: null, created_at: '2026-09-27T10:12:00.000Z' }],
     transactions: [
       { id: 1, caisse_id: 1, date: '2025-10-06', designation: 'Réparation « puits »\nligne 2 — 🚜', depense_millimes: 1_200_500, entree_millimes: 0 },
-      { id: 2, caisse_id: 1, date: '2025-10-07', designation: 'chèque "sscc"', depense_millimes: 0, entree_millimes: 1_000 },
+      { id: 2, caisse_id: 1, date: '2025-10-07', designation: 'chèque "abcd"', depense_millimes: 0, entree_millimes: 1_000 },
     ],
   },
 };
@@ -62,7 +62,7 @@ const feuille = feuilleCaisse('Céréales', {
   operations: [
     { id: 1, caisseId: 1, date: '2025-10-06', designation: 'réparation puit', rubriqueId: 1, rubriqueNom: 'Divers', entreeMillimes: 0, depenseMillimes: 950_000, apporteur: null, note: null, photoUri: null, soldeMillimes: -950_000 },
     { id: 2, caisseId: 1, date: '2025-10-07', designation: 'location', rubriqueId: 2, rubriqueNom: 'Ma*out "x"', entreeMillimes: 0, depenseMillimes: 32_820_000, apporteur: null, note: 'espèce', photoUri: null, soldeMillimes: -33_770_000 },
-    { id: 3, caisseId: 1, date: '2026-01-20', designation: 'alimentation', rubriqueId: null, rubriqueNom: null, entreeMillimes: 40_000_000, depenseMillimes: 0, apporteur: 'Amine', note: null, photoUri: null, soldeMillimes: 6_230_000 },
+    { id: 3, caisseId: 1, date: '2026-01-20', designation: 'alimentation', rubriqueId: null, rubriqueNom: null, entreeMillimes: 40_000_000, depenseMillimes: 0, apporteur: 'Anis', note: null, photoUri: null, soldeMillimes: 6_230_000 },
   ],
   repartition: [
     { rubriqueId: 2, nom: 'Ma*out "x"', totalMillimes: 32_820_000, nb: 1 },

@@ -36,20 +36,19 @@ describe('transactions and the running solde', () => {
     db.close();
   });
 
-  it('matches the soldes his céréales sheet computed for its first rows', async () => {
-    // reference/caisse 2025 - 2026.xlsx, céréales rows 8–12; blank dates carry the day above
-    await add({ date: '2025-10-06', designation: 'réparation puit', rubriqueId: rubrique['Divers'], depenseMillimes: 950 * DT });
-    await add({ date: '2025-10-07', designation: 'location lot technicien', rubriqueId: rubrique['Location'], depenseMillimes: 31_000 * DT });
-    await add({ date: '2025-10-07', designation: 'mazout', rubriqueId: rubrique['Mazout'], depenseMillimes: 2770 * DT });
-    await add({ date: '2025-10-09', designation: 'mohcen masrouf', rubriqueId: rubrique['Manœuvre'], depenseMillimes: 50 * DT });
-    await add({ date: '2025-10-09', designation: 'reparation roue', rubriqueId: rubrique['Réparation et entretien'], depenseMillimes: 75 * DT });
+  it('keeps a running solde over several dépenses, two on the same day', async () => {
+    await add({ date: '2025-10-06', designation: 'réparation puit', rubriqueId: rubrique['Divers'], depenseMillimes: 900 * DT });
+    await add({ date: '2025-10-07', designation: 'location lot technicien', rubriqueId: rubrique['Location'], depenseMillimes: 12_000 * DT });
+    await add({ date: '2025-10-07', designation: 'mazout', rubriqueId: rubrique['Mazout'], depenseMillimes: 1500 * DT });
+    await add({ date: '2025-10-09', designation: 'avance ouvrier', rubriqueId: rubrique['Manœuvre'], depenseMillimes: 40 * DT });
+    await add({ date: '2025-10-09', designation: 'reparation roue', rubriqueId: rubrique['Réparation et entretien'], depenseMillimes: 60 * DT });
 
     expect(await soldes()).toEqual([
-      ['réparation puit', -950],
-      ['location lot technicien', -31_950],
-      ['mazout', -34_720],
-      ['mohcen masrouf', -34_770],
-      ['reparation roue', -34_845],
+      ['réparation puit', -900],
+      ['location lot technicien', -12_900],
+      ['mazout', -14_400],
+      ['avance ouvrier', -14_440],
+      ['reparation roue', -14_500],
     ]);
   });
 
@@ -171,13 +170,13 @@ describe('transactions and the running solde', () => {
   });
 
   it('stores who put the money in and suggests the names already used', async () => {
-    await add({ date: '2025-12-19', designation: 'reçu de Amine', entreeMillimes: 20_000 * DT, apporteur: 'Amine' });
+    await add({ date: '2025-12-19', designation: 'reçu de Anis', entreeMillimes: 20_000 * DT, apporteur: 'Anis' });
     await add({ date: '2025-12-20', designation: 'subvention', entreeMillimes: 1 * DT, apporteur: ' association ' });
-    await add({ date: '2025-12-21', designation: 'reçu de Amine', entreeMillimes: 1 * DT, apporteur: 'Amine' });
+    await add({ date: '2025-12-21', designation: 'reçu de Anis', entreeMillimes: 1 * DT, apporteur: 'Anis' });
     await add({ date: '2025-12-22', designation: 'mazout', depenseMillimes: 1 * DT, apporteur: '' });
 
-    expect((await listTransactions(db, cereales))[0].apporteur).toBe('Amine');
-    expect(await listApporteurs(db)).toEqual(['Amine', 'association']);
+    expect((await listTransactions(db, cereales))[0].apporteur).toBe('Anis');
+    expect(await listApporteurs(db)).toEqual(['Anis', 'association']);
   });
 
   it('filters the entries without a rubrique, keeping their true solde', async () => {
@@ -301,7 +300,7 @@ describe('only the global caisse takes entrées (R28)', () => {
   });
 
   it('keeps an entrée already on a project caisse editable (history, Excel import), and lets it become a dépense', async () => {
-    const ancienne = await insertTransaction(db, vigne, { ...entree, apporteur: 'Amine' });
+    const ancienne = await insertTransaction(db, vigne, { ...entree, apporteur: 'Anis' });
 
     await updateTransaction(db, ancienne, { ...entree, entreeMillimes: 7 * DT, note: 'corrigé' });
     expect(await getTransaction(db, ancienne)).toMatchObject({ entreeMillimes: 7 * DT, note: 'corrigé' });
@@ -312,7 +311,7 @@ describe('only the global caisse takes entrées (R28)', () => {
   });
 
   it('does not block history: the Excel import writes entrées in any caisse', async () => {
-    const ligne = { ligneExcel: 8, ...entree, rubrique: null, depenseMillimes: 0, apporteur: 'Amine', note: null };
+    const ligne = { ligneExcel: 8, ...entree, rubrique: null, depenseMillimes: 0, apporteur: 'Anis', note: null };
 
     await importerCaisses(db, [{ cible: { type: 'existante', caisseId: vigne }, lignes: [ligne] }]);
 

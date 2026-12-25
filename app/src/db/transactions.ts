@@ -9,7 +9,7 @@ export interface TransactionInput {
   rubriqueId?: number | null;
   entreeMillimes?: number;
   depenseMillimes?: number;
-  /** Who put the money in (association, Amine, Abouda…), for entrées. */
+  /** Who put the money in (association, Anis, Adel…), for entrées. */
   apporteur?: string | null;
   note?: string | null;
   photoUri?: string | null;

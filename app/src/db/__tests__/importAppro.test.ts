@@ -10,7 +10,7 @@ const ligne = (surcharge: Partial<LigneAppro>): LigneAppro => ({
   date: '2026-09-01',
   produit: 'Dap 30 tonnes',
   valeurMillimes: 23700000,
-  fournisseur: 'sscc',
+  fournisseur: 'abcd',
   numBonLivraison: 'BL-1',
   ...surcharge,
 });

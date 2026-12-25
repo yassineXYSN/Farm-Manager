@@ -54,13 +54,13 @@ describe('lireChiffresFerme', () => {
     await mouvement(db, vignes, '2026-10-03', { depense: 1_250_500 });
     await mouvement(db, vignes, '2025-10-20', { depense: 300 * DT });
 
-    // Créances: Kefi 1 700 − 700 repaid = 1 000 (due 01/10: overdue), Chokri 500 (due 01/11), Amine 300 settled → 1 500.
+    // Créances: Karim 1 700 − 700 repaid = 1 000 (due 01/10: overdue), Chedly 500 (due 01/11), Anis 300 settled → 1 500.
     // Dettes: Coop 800 (due 10/10: overdue), Station Agil 250 (no due date) → 1 050.
-    const kefi = await credit(db, { type: 'client', nom: 'Kefi', montantMillimes: 1_700 * DT, date: '2026-09-02', dateEcheance: '2026-10-01' });
-    await recordPaiement(db, kefi, { date: '2026-09-20', montantMillimes: 700 * DT });
-    await credit(db, { type: 'client', nom: 'Chokri', montantMillimes: 500 * DT, date: '2026-09-05', dateEcheance: '2026-11-01' });
-    const amine = await credit(db, { type: 'client', nom: 'Amine', montantMillimes: 300 * DT, date: '2026-09-06' });
-    await recordPaiement(db, amine, { date: '2026-09-07', montantMillimes: 300 * DT });
+    const karim = await credit(db, { type: 'client', nom: 'Karim', montantMillimes: 1_700 * DT, date: '2026-09-02', dateEcheance: '2026-10-01' });
+    await recordPaiement(db, karim, { date: '2026-09-20', montantMillimes: 700 * DT });
+    await credit(db, { type: 'client', nom: 'Chedly', montantMillimes: 500 * DT, date: '2026-09-05', dateEcheance: '2026-11-01' });
+    const anis = await credit(db, { type: 'client', nom: 'Anis', montantMillimes: 300 * DT, date: '2026-09-06' });
+    await recordPaiement(db, anis, { date: '2026-09-07', montantMillimes: 300 * DT });
     await credit(db, { type: 'fournisseur', nom: 'Coop', montantMillimes: 800 * DT, date: '2026-09-08', dateEcheance: '2026-10-10' });
     await credit(db, { type: 'fournisseur', nom: 'Station Agil', montantMillimes: 250 * DT, date: '2026-09-09' });
 
@@ -79,7 +79,7 @@ describe('lireChiffresFerme', () => {
     const vignes = await caisse(db, 'Vignes');
     await mouvement(db, globale, '2026-10-01', { entree: 800 * DT });
     await mouvement(db, vignes, '2026-10-02', { depense: 1_250 * DT });
-    await credit(db, { type: 'client', nom: 'Kefi', montantMillimes: 90 * DT, date: '2026-10-03', dateEcheance: '2026-10-04' });
+    await credit(db, { type: 'client', nom: 'Karim', montantMillimes: 90 * DT, date: '2026-10-03', dateEcheance: '2026-10-04' });
 
     const chiffres = await lireChiffresFerme(db, AUJOURDHUI);
     const credits = await getTotauxCredits(db, AUJOURDHUI);

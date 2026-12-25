@@ -54,7 +54,7 @@ describe('a fuel receipt', () => {
   });
 
   it('names a supplier already in the app, spelled as he typed it', () => {
-    const champs = extractFields(documentFromMlKit([ticketAgil]), { today, fournisseursConnus: ['Kefi', 'Station Agil'] });
+    const champs = extractFields(documentFromMlKit([ticketAgil]), { today, fournisseursConnus: ['Karim', 'Station Agil'] });
     expect(champs.fournisseur).toEqual({ valeur: 'Station Agil', ligne: 'STATION AGIL EL MENZAH' });
   });
 });

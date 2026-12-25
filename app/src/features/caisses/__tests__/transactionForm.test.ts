@@ -42,14 +42,14 @@ describe('toTransactionInput', () => {
   });
 
   it('puts an entrée in entreeMillimes and keeps its apporteur', () => {
-    expect(toTransactionInput({ ...base, type: 'entree', montant: '100', apporteur: ' Amine ' })).toEqual({
+    expect(toTransactionInput({ ...base, type: 'entree', montant: '100', apporteur: ' Anis ' })).toEqual({
       ok: true,
-      input: expect.objectContaining({ entreeMillimes: 100_000, depenseMillimes: 0, apporteur: 'Amine' }),
+      input: expect.objectContaining({ entreeMillimes: 100_000, depenseMillimes: 0, apporteur: 'Anis' }),
     });
   });
 
   it('drops the apporteur of a dépense', () => {
-    const result = toTransactionInput({ ...base, montant: '100', apporteur: 'Amine' });
+    const result = toTransactionInput({ ...base, montant: '100', apporteur: 'Anis' });
 
     expect(result.ok && result.input.apporteur).toBeNull();
   });
@@ -124,7 +124,7 @@ describe('fromTransaction', () => {
       rubriqueNom: null,
       entreeMillimes: 2_000_500,
       depenseMillimes: 0,
-      apporteur: 'Amine',
+      apporteur: 'Anis',
       note: 'chèque',
       photoUri: null,
       approvisionnementId: null,
@@ -132,7 +132,7 @@ describe('fromTransaction', () => {
       versementEmployeId: null,
     });
 
-    expect(state).toMatchObject({ type: 'entree', montant: '2000,5', apporteur: 'Amine', note: 'chèque' });
+    expect(state).toMatchObject({ type: 'entree', montant: '2000,5', apporteur: 'Anis', note: 'chèque' });
   });
 });
 

@@ -14,11 +14,11 @@ describe('toVenteRapide', () => {
   });
 
   it('on credit, owes what was not paid today', () => {
-    expect(toVenteRapide(1, { ...base, mode: 'credit', clientNom: ' Kefi ', paye: '500' })).toMatchObject({
+    expect(toVenteRapide(1, { ...base, mode: 'credit', clientNom: ' Karim ', paye: '500' })).toMatchObject({
       ok: true,
-      input: { montantCreditMillimes: 1_200_000, clientNom: 'Kefi' },
+      input: { montantCreditMillimes: 1_200_000, clientNom: 'Karim' },
     });
-    expect(toVenteRapide(1, { ...base, mode: 'credit', clientNom: 'Kefi' })).toMatchObject({
+    expect(toVenteRapide(1, { ...base, mode: 'credit', clientNom: 'Karim' })).toMatchObject({
       ok: true,
       input: { montantCreditMillimes: 1_700_000 },
     });

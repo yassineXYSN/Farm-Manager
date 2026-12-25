@@ -33,3 +33,6 @@ build-apk.log
 .impeccable/
 .deck/
 .deck.sqlite*
+
+# The farm’s real accounts: kept on the computer, never committed
+/reference/*.xlsx

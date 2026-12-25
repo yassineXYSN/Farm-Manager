@@ -1,6 +1,6 @@
 import type { Migration } from '../migrate';
 
-// Decision R2: a credit can stand alone ("Kefi nous doit 1 700 DT", a verbal
+// Decision R2: a credit can stand alone ("Karim nous doit 1 700 DT", a verbal
 // debt), tied to no vente or approvisionnement. SQLite cannot drop a NOT NULL
 // in place, so the table is rebuilt: source_type / source_id become nullable
 // (both set or both empty) and `motif` says what the debt is for.

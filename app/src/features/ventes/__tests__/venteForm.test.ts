@@ -2,7 +2,7 @@ import type { Vente } from '../../../db/ventes';
 import { emptyVenteForm, fromVente, nextVenteAfterSave, toVenteInput } from '../venteForm';
 
 const base = emptyVenteForm('2026-09-27');
-const credit = { ...base, montant: '5000', mode: 'credit' as const, montantCredit: '1700', clientNom: ' Kefi ' };
+const credit = { ...base, montant: '5000', mode: 'credit' as const, montantCredit: '1700', clientNom: ' Karim ' };
 
 describe('toVenteInput', () => {
   it('saves a cash sale with nothing on credit', () => {
@@ -26,7 +26,7 @@ describe('toVenteInput', () => {
         date: '2026-09-27',
         montantMillimes: 5_000_000,
         montantCreditMillimes: 1_700_000,
-        clientNom: 'Kefi',
+        clientNom: 'Karim',
         dateEcheance: '2026-10-15',
         note: 'raisin',
       },
@@ -71,7 +71,7 @@ describe('fromVente', () => {
     montantMillimes: 4_110_000,
     montantCreditMillimes: 1_100_500,
     clientId: 2,
-    clientNom: 'Chokri Belhadj',
+    clientNom: 'Chedly Mabrouk',
     note: null,
     creditId: 3,
     creditStatut: 'ouvert',
@@ -89,7 +89,7 @@ describe('fromVente', () => {
       montant: '4110',
       mode: 'credit',
       montantCredit: '1100,5',
-      clientNom: 'Chokri Belhadj',
+      clientNom: 'Chedly Mabrouk',
       dateEcheance: '2026-09-17',
       note: '',
     });

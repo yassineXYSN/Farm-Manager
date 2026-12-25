@@ -159,7 +159,7 @@ describe('on a farm with data', () => {
     expect(screen.getByText(dt('7 310,000'))).toBeTruthy();
     expect(screen.getByText(dt('2 100,000'))).toBeTruthy();
     expect(screen.getByText('Aucune vente')).toBeTruthy(); // L0
-    // Debtors: Kefi's sale and standalone credits together, late.
+    // Debtors: Karim's sale and standalone credits together, late.
     expect(screen.getByText(dt('4 500,000'))).toBeTruthy();
     expect(screen.getByText('3 crédits')).toBeTruthy();
     expect(screen.getAllByText('En retard')).toHaveLength(1);

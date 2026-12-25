@@ -48,7 +48,7 @@ export interface BilanGlobal {
 
 const SANS_APPORTEUR = 'Sans apporteur';
 
-/** Whether an apporteur typed "amine" is the partner "Amine Chtourou" (one is the start of the other). */
+/** Whether an apporteur typed "anis" is the partner "Anis Trabelsi" (one is the start of the other). */
 function memePersonne(apporteur: string, associe: string): boolean {
   const a = normalizeLabel(apporteur);
   const b = normalizeLabel(associe);
@@ -63,12 +63,12 @@ export async function getBilanGlobal(db: Db, globaleId?: number): Promise<BilanG
     return null;
   }
   const lignes = await db.getAllAsync<{ apporteur: string | null; total: number }>(
-    // His SUMIFS read the Désignation ("association", "amine"): an entrée with no apporteur is counted under it.
+    // His SUMIFS read the Désignation ("association", "anis"): an entrée with no apporteur is counted under it.
     `SELECT ifnull(nullif(trim(apporteur), ''), trim(designation)) AS apporteur, SUM(entree_millimes) AS total FROM transactions
       WHERE caisse_id = ? AND entree_millimes > 0 GROUP BY 1`,
     [globale.id],
   );
-  // One line per person whatever the case or spelling ("Amine", "amine ").
+  // One line per person whatever the case or spelling ("Anis", "anis ").
   const parPersonne = new Map<string, LigneBilan>();
   for (const ligne of lignes) {
     const nom = ligne.apporteur?.trim() || SANS_APPORTEUR;

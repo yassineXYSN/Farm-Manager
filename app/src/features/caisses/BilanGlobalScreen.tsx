@@ -140,10 +140,10 @@ function Associes({ bilan }: { bilan: BilanGlobal }) {
       <View style={styles.card}>
         <Text style={styles.titre}>Associés</Text>
         <Text style={type.muted}>
-          Un nom par ligne (ex. : Amine Chtourou). Ce qu'un associé met dans la caisse est retrouvé par son prénom dans
+          Un nom par ligne (ex. : Anis Trabelsi). Ce qu'un associé met dans la caisse est retrouvé par son prénom dans
           « apporteur », et le bénéfice est partagé à parts égales.
         </Text>
-        <TextField label="Noms des associés" value={texte} onChangeText={setTexte} multiline placeholder={'Amine Chtourou\nAbouda Chtourou'} />
+        <TextField label="Noms des associés" value={texte} onChangeText={setTexte} multiline placeholder={'Anis Trabelsi\nAdel Trabelsi'} />
         {save.error ? <ErrorText message={errorMessage(save.error)} /> : null}
         <BigButton
           icon="content-save-outline"

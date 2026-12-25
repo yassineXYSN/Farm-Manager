@@ -80,7 +80,7 @@ describe('spreadsheet dates and amounts', () => {
   });
 
   it('turns a cell number into millimes', () => {
-    expect(nombreEnMillimes(336184.5)).toBe(336_184_500);
+    expect(nombreEnMillimes(250000.5)).toBe(250_000_500);
     expect(nombreEnMillimes(12.345000000000001)).toBe(12_345);
     expect(nombreEnMillimes(-0.0001)).toBe(0);
     expect(nombreEnMillimes(Number.NaN)).toBeNull();

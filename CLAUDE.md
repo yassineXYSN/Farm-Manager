@@ -8,7 +8,7 @@ end user) currently tracks everything in loose Excel workbooks. His son
 (the person commissioning this app) is not a developer — he is briefing a
 coding agent (you) to build this from scratch.
 
-Two real Excel workbooks are in `reference/` (`caisse 2025 - 2026.xlsx` and
+Two real Excel workbooks sit in `reference/` on his computer, not in git (`caisse 2025 - 2026.xlsx` and
 `vente vigne 2026.xlsx`). **Read them before building the data layer** — they
 are the ground truth for what fields matter and how this farm actually works.
 Use `openpyxl` (Python) or a Node xlsx reader to inspect them; don't guess.
